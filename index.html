@@ -1062,6 +1062,12 @@ html.mcap{background:var(--paper)}
       <div class="tblwrap"><table id="tDate"></table></div>
     </div>
 
+    <div class="card" id="sec-sales-mon">   <!-- v1.7.361 -->
+      <div class="ct">Bán theo món <span class="nt">· luôn đủ món trong kỳ (theo bộ lọc nhân viên / thanh toán / giờ) · click dòng để lọc cả dashboard · ＋ xem theo ngày · so kỳ liền trước cùng số ngày · giá vốn / lãi từng món ở tab Món</span></div>
+      <div class="tblwrap" style="max-height:420px"><table id="tSalesMon"></table></div>
+      <div class="cmt" id="salesMonCmt"></div>
+    </div>
+
     <div class="g2">
       <div class="card">
         <div class="ct">Nhân viên nhập đơn <span class="nt">· click dòng để lọc · không tính đơn chủ nhập</span></div>
@@ -2606,6 +2612,43 @@ const dlt = (cur, prev, goodUp = true) => { if (prev == null || !prev || cur == 
   return `<span class="dl ${good ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${pct(Math.abs(d))}</span>`; };
 
 /* ============ render: sales ============ */
+/** v1.7.361 (chủ 29/11/2026: "tab bán hàng thêm bảng Bán theo món") — lõi thuần: L = đơn kỳ (không lọc món), P = đơn kỳ liền trước, nd = số ngày bán trong kỳ.
+ *  Mỗi món: ly, %ly, ly size L (1 < hệ số < 2, như tab Hiệu suất), doanh thu, %DT, giá TB, ly/ngày bán, ly kỳ trước, ± ly. Tổng ly / doanh thu = agg(L) (bất biến 104). */
+function banTheoMonCore(L, P, nd){
+  const A = agg(L), lyP = {}, out = new Map();
+  P.forEach(o => lyP[o.mon] = (lyP[o.mon] || 0) + o.sl);
+  L.forEach(o => { const r = out.get(o.mon) || {mon:o.mon, ly:0, L:0, dt:0}; r.ly += o.sl; r.dt += o.tt; if (o.hs > 1 && o.hs < 2) r.L += o.sl; out.set(o.mon, r); });
+  const rows = [...out.values()].map(r => Object.assign(r, {nhom:(D.menu[r.mon] || {}).nhom || '', shareLy: A.ly ? r.ly / A.ly : null, share: A.dt ? r.dt / A.dt : null, asp: r.ly ? r.dt / r.ly : null,
+    lyNgay: nd ? r.ly / nd : null, lyP: lyP[r.mon] || 0, dLy: r.ly - (lyP[r.mon] || 0)}));
+  Object.keys(lyP).filter(m => !out.has(m)).forEach(m => rows.push({mon:m, nhom:(D.menu[m] || {}).nhom || '', ly:0, L:0, dt:0, shareLy:0, share:0, asp:null, lyNgay:0, lyP:lyP[m], dLy:-lyP[m], chiTruoc:true}));
+  const tP = P.reduce((t, o) => t + o.sl, 0);
+  return {rows, A, total:{ly:A.ly, L:rows.reduce((t, r) => t + r.L, 0), dt:A.dt, shareLy: A.ly ? 1 : null, share: A.dt ? 1 : null, asp:A.asp, lyNgay: nd ? A.ly / nd : null, lyP:tP, dLy:A.ly - tP}};
+}
+function renderSalesMon(pFrom, pTo){
+  const L = sel(new Set(['mon'])), P = sel(new Set(['mon']), pFrom, pTo), nd = agg(L).nd, B = banTheoMonCore(L, P, nd), byMon = groupBy(L, o => o.mon);
+  const dLyF = v => v == null ? '—' : v === 0 ? '0' : `<span class="dl ${v > 0 ? 'up' : 'dn'}">${v > 0 ? '▲' : '▼'} ${fmt(Math.abs(v))}</span>`;
+  table({id:'tSalesMon', rows:B.rows, sortDefault:{k:'ly', d:-1}, rowKey:r => r.mon, selKey:S.mon,
+    onRow:k => { if (B.rows.some(r => r.mon === k && r.chiTruoc)) return; S.mon = S.mon === k ? '' : k; syncFilters(); render(); },
+    child:r => r.chiTruoc ? [] : [...groupBy(byMon.get(r.mon), o => o.k)].sort((a, b) => b[0].localeCompare(a[0])).map(([k, l]) => { const a = agg(l);
+      return {mon:`${thu(k)} ${dShort(k)}`, ly:a.ly, L:l.filter(o => o.hs > 1 && o.hs < 2).reduce((t, o) => t + o.sl, 0), dt:a.dt, share: r.dt ? a.dt / r.dt : null, asp:a.asp}; }),
+    total:B.total, cols:[
+      {k:'mon', l:'Món', f:(v, r) => r && r.chiTruoc ? `<span class="muted">${esc(v)}</span> <span class="pill neu">chỉ kỳ trước</span>` : esc(v)},
+      {k:'nhom', l:'Nhóm', f:v => v ? `<span class="muted">${esc(v)}</span>` : ''},
+      {k:'ly', l:'Ly', r:1, heat:1, f:v => fmt(v)},
+      {k:'shareLy', l:'%Ly', r:1, f:v => v == null ? '' : pct(v)},
+      {k:'L', l:'Size L', r:1, f:v => v ? fmt(v) : '—'},
+      {k:'dt', l:'Doanh thu', r:1, heat:1, f:v => v == null ? '' : fmt(v)},
+      {k:'share', l:'%DT', r:1, f:v => v == null ? '' : pct(v)},
+      {k:'asp', l:'Giá TB', r:1, f:v => v == null ? '—' : fmt(v)},
+      {k:'lyNgay', l:'Ly / ngày', r:1, f:v => v == null ? '' : v.toLocaleString('vi-VN', {maximumFractionDigits:1})},
+      {k:'lyP', l:'Kỳ trước', r:1, f:v => v == null ? '' : fmt(v)},
+      {k:'dLy', l:'± Ly', r:1, f:dLyF}]});
+  const ban = B.rows.filter(r => r.ly > 0).sort((a, b) => b.ly - a.ly), top3 = ban.slice(0, 3), t3 = top3.reduce((t, r) => t + r.ly, 0);
+  const tang = B.rows.filter(r => r.dLy > 0).sort((a, b) => b.dLy - a.dLy)[0], giam = B.rows.filter(r => r.dLy < 0).sort((a, b) => a.dLy - b.dLy)[0];
+  $('salesMonCmt').innerHTML = !ban.length ? '' : [`<b>${ban.length} món</b> có bán trong kỳ; 3 món nhiều nhất (${top3.map(r => esc(r.mon)).join(', ')}) chiếm <b>${pct(B.A.ly ? t3 / B.A.ly : null)}</b> số ly.`,
+    B.total.lyP ? `So kỳ liền trước (${dShort(pFrom)}–${dShort(pTo)}): ${tang ? `tăng nhiều nhất <b>${esc(tang.mon)}</b> +${fmt(tang.dLy)} ly` : 'không món nào tăng'}${giam ? `, giảm nhiều nhất <b>${esc(giam.mon)}</b> −${fmt(-giam.dLy)} ly` : ''}.` : 'Kỳ liền trước chưa có đơn để so.',
+    S.mon ? `Đang lọc món <b>${esc(S.mon)}</b> — các thẻ khác chỉ tính món này; bảng này vẫn hiện đủ món, click lại dòng để bỏ lọc.` : ''].filter(Boolean).join(' ');
+}
 function renderSales(){
   { // v1.7.110: thẻ thành viên — số ly, đơn, tiền đã giảm (2.000đ/ly) trong kỳ
     /* v1.7.290 (chủ 16/11/2026, cùng bot uudai-v1 @276 — /checkca, tóm tắt 12:00, báo cáo ngày, /tuan): khối 🎁 Ưu đãi đã bán — thẻ TV · mang ly · tặng · free upsize · giá Kai / Lẩu · size lớn khách trả.
@@ -2615,6 +2658,7 @@ function renderSales(){
   const n = rangeDays(S.from, S.to).length;
   const pFrom = addDays(S.from, -n), pTo = addDays(S.from, -1);
   const P = agg(sel(new Set(), pFrom, pTo));
+  renderSalesMon(pFrom, pTo);   // v1.7.361
   // Tháng chứa ngày "đến". Hoà vốn là chỉ số cả quán → KHÔNG áp bộ lọc nhân viên/món/thanh toán/giờ.
   // Quán mở giữa tháng → chỉ tính các ngày từ ngày mở bán (D.first), không chia cho cả những ngày chưa mở.
   const mStart = S.to.slice(0,8) + '01', mDays = new Date(+S.to.slice(0,4), +S.to.slice(5,7), 0).getDate(), mEnd = S.to.slice(0,8) + p2(mDays);
@@ -4082,7 +4126,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.360';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.361';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4140,6 +4184,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.361', ngay:'29/11/2026', nd:['Bán hàng: thêm bảng Bán theo món — ly, %ly, size L, doanh thu, giá TB, ly/ngày, so kỳ liền trước (± ly); click dòng để lọc món, ＋ xem theo ngày']},
   {v:'v1.7.360', ngay:'26/11/2026', nd:['Phiếu lương: thêm nút 🖼 Ảnh PNG — xem phiếu dạng ảnh, Copy ảnh để dán vào Zalo / Telegram hoặc tải file PNG']},
   {v:'v1.7.359', ngay:'26/11/2026', nd:['Nhân sự: thêm Phiếu lương in A4 kiểu công ty — chọn người + kỳ, đủ thu nhập / khấu trừ / thực lĩnh bằng chữ / bảng chấm công / chỗ ký; nút In / Lưu PDF. Nhân viên chỉ in được phiếu của mình']},
   {v:'v1.7.358', ngay:'23/11/2026', nd:['PNL, Báo cáo: tuần / 7 ngày vắt qua đầu tháng không còn bị trừ nguyên khoản phân bổ cả tháng mới (chia theo ngày); xem tháng và Tất cả giữ nguyên số', 'PNL: bảng từng ngày luôn cùng cách chia với tổng của kỳ; chữ bao bì phụ ghi đúng cách phân bổ']},
@@ -4777,6 +4822,12 @@ function tuKiem(){
       const a = doiChieuPnlCore(Pg, '2026-11-01', '2026-11-12', Rg, '2026-11-12'), b = doiChieuPnlCore(Pg, '2026-11-02', '2026-11-12', Rg, '2026-11-12'), c = doiChieuPnlCore(Pg, '2026-11-01', '2026-11-10', Rg, '2026-11-12');
       ok('Đối chiếu PNL ↔ Tổng quan: 200 = 300 − 20 lệch két − 50 phí chưa tới ngày + 20 cố định tạm tính − 50 khác; kỳ không từ ngày 1 / chưa tới hôm nay → không đối chiếu',
         a && a.tongHop === 200 && a.ket === -20 && a.gian === -50 && a.coDinh === 20 && a.khac === -50 && b === null && c === null, JSON.stringify(a)); }
+    // 104. v1.7.361 — Bán theo món (tab Bán hàng): tổng ly / doanh thu / size L các món = cả kỳ; ± ly = ly − kỳ trước; món chỉ có ở kỳ trước vẫn hiện
+    { const o = (mon, sl, tt, hs = 1, k = '2026-11-02') => ({id:mon + k + sl, k, mon, sl, tt, hs, pt:'TM'}), b0 = banTheoMonCore([o('A', 2, 40000), o('A', 1, 25000, 1.3), o('B', 3, 45000)], [o('A', 1, 20000, 1, '2026-11-01'), o('C', 2, 30000, 1, '2026-11-01')], 1);
+      const L1 = sel(new Set(['mon'])), b1 = banTheoMonCore(L1, [], agg(L1).nd), A1 = agg(L1), lyL = L1.filter(x => x.hs > 1 && x.hs < 2).reduce((t, x) => t + x.sl, 0), rA = b0.rows.find(r => r.mon === 'A'), rC = b0.rows.find(r => r.mon === 'C');
+      ok('v1.7.361: Bán theo món (Bán hàng) — Σ ly, Σ doanh thu, Σ size L các món = cả kỳ; ± ly = ly − kỳ trước; món chỉ bán kỳ trước vẫn có dòng',
+        rA.ly === 3 && rA.L === 1 && rA.dt === 65000 && rA.dLy === 2 && !!rC && rC.chiTruoc && rC.dLy === -2 && b0.total.ly === 6 && b0.total.lyP === 3 && b0.total.dLy === 3 && b0.rows.length === 3
+        && b1.rows.reduce((t, r) => t + r.ly, 0) === A1.ly && gan(b1.rows.reduce((t, r) => t + r.dt, 0), A1.dt, 1) && b1.total.L === lyL, `${b1.rows.length} món · ${fmt(A1.ly)} ly · ${fmt(A1.dt)} đ`); }
     // 103. v1.7.347 — PNL trọn tháng = lãi tháng Sheet (chênh két đã cộng, khoản cả tháng trừ đủ); ngoài chi cố định tạm tính và lương ca đang mở thì không còn phần lệch
     { const keepD = S.day; S.day = ''; let loi = '', dsT = [];
       try { FIN_THANG.filter(r => r.m <= mkey(today()) && r.rev).forEach(r => { const tu = r.m + '-01', cuoi = r.m + '-' + p2(ngayTrongThang(r.m)), den = cuoi < today() ? cuoi : today(); if (tu === den) return;
