@@ -1912,6 +1912,17 @@ function rowsOf(wb, name){ const v = wb.Sheets[name] || [], w = v.reduce((m, r) 
 const tick = v => v === true || /^(true|1)$/i.test(String(v == null ? '' : v));
 /** v1.7.32 — phụ cấp: sao từ bot GIO_SOM.tien (dậy sớm: check-in ≤ 05:45 tới 15/10, ≤ 05:35 16–24/10, bỏ 25–31/10, có lại ≤ 05:30 từ 01/11/2026 – bot cs11-v1) và PC_MOT_NGUOI.tien (ca 1 người, chủ tick) — đổi bên bot thì đổi cả ở đây. Đã nằm trong cột Tiền công của ChamCong; chỉ để hiện số tiền từng khoản */
 const PHU_CAP = {som:10000, mot:25000};
+/* v1.7.364: bot ghi P = round(phút × (lương/giờ + TN)/60 + các khoản chẵn) nên mỗi ca mất phần lẻ (302p = 135.833,33 → 135.833).
+   Cộng P từng ca thì tổng tháng lệch vài đồng. Khôi phục phần lẻ: P + (x − round(x)),
+   chỉ khi P > 0, có phút + lương/giờ, không phải ca thử việc khoán 100k / ca bị sửa tay (P thấp hơn phần giờ quá 1 giờ lương).
+   Tổng sau đó làm tròn 1 lần khi hiện (fmt) — giống bot /luong làm tròn tổng tháng. */
+function tienCaX(r){
+  if (r[15] == null || String(r[15]).trim() === '') return null;
+  const P = num(r[15]), ph = num(r[9]), lg = num(r[13]), tn = num(r[14]);
+  if (!(P > 0) || !(ph > 0) || !(lg > 0) || P === 100000) return P;
+  const x = ph * (lg + tn) / 60, d = P - Math.round(x);
+  return d >= -lg ? P + (x - Math.round(x)) : P;
+}
 
 function parseWorkbook(wb){
   const D = {traTruoc:[], orders:[], cancel:[], botChi:[], chot:[], chotSheet:[], daChuyenApp:new Set(), cong:[], menu:{}, chi:[], chiBo:[], capital:[], months:[], opening:0, legacyRev:[], tienMat:[]};
@@ -1935,7 +1946,7 @@ function parseWorkbook(wb){
   rowsOf(wb, 'ChamCong').slice(1).forEach(r => { const k = dayKey(r[0]); const vao = toDate(r[3]); if (!k || !vao) return;
     const ra = toDate(r[4]); D.cong.push({k, nv:txt(r[1]), id:txt(r[2]), vao, ra, gio: num(r[5]) || (ra ? (ra - vao)/36e5 : 0), note:txt(r[8]),
       phutL: r[9] == null || txt(r[9]) === '' ? null : num(r[9]), otTinh:num(r[10]), otBo:num(r[11]),   // v1.7.130: 🤖 Phút tính lương · OT tính · OT bỏ (bot caCong_)
-      luongGio:num(r[13]), tnG:num(r[14]), tien: r[15] == null ? null : num(r[15]), cc:(m => m && !(r[15] != null && txt(r[15]) !== '' && num(r[15]) === 0) ? +m[1].replace(/\./g, '') : 0)(/\+\s*([\d.]+)\s*đ/.exec(txt(r[17]))), som:tick(r[16]), mot:tick(r[18]) && k < '2026-11-01', bu:tick(r[19]), tl:num(r[21])}); });   // v1.7.199: V = thưởng ly theo ngày (bot thuongly-v1, ở ca đầu của người đó trong ngày)
+      luongGio:num(r[13]), tnG:num(r[14]), tien:tienCaX(r), cc:(m => m && !(r[15] != null && txt(r[15]) !== '' && num(r[15]) === 0) ? +m[1].replace(/\./g, '') : 0)(/\+\s*([\d.]+)\s*đ/.exec(txt(r[17]))), som:tick(r[16]), mot:tick(r[18]) && k < '2026-11-01', bu:tick(r[19]), tl:num(r[21])}); });   // v1.7.199: V = thưởng ly theo ngày (bot thuongly-v1, ở ca đầu của người đó trong ngày)
   // Cùng Telegram ID nhưng tên khác (tên Telegram trước khi /themnv) → gộp về tên mới nhất
   const tenMoi = {}, alias = {};
   D.cong.forEach(c => { if (c.id) tenMoi[c.id] = c.nv; });
@@ -4133,7 +4144,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.363';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.364';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4191,6 +4202,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.364', ngay:'01/12/2026', nd:['Lương: cộng tiền công từng ca theo số chưa làm tròn rồi mới làm tròn tổng — hết lệch vài đồng so với tổng tính thẳng, khớp bot /luong']},
   {v:'v1.7.363', ngay:'29/11/2026', nd:['Hôm nay: thêm thẻ Tỉ lệ size L — ly size L ÷ tổng ly trong ngày, so hôm qua và tuần trước tới cùng giờ (điểm %), cùng cách tính với Bán hàng / Hiệu suất']},
   {v:'v1.7.362', ngay:'29/11/2026', nd:['Bán hàng: thêm thẻ Tỉ lệ size L — ly size L ÷ tổng ly trong kỳ, so kỳ liền trước (điểm %), cùng cách tính với tab Hiệu suất']},
   {v:'v1.7.361', ngay:'29/11/2026', nd:['Bán hàng: thêm bảng Bán theo món — ly, %ly, size L, doanh thu, giá TB, ly/ngày, so kỳ liền trước (± ly); click dòng để lọc món, ＋ xem theo ngày']},
