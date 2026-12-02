@@ -2012,6 +2012,12 @@ function parseWorkbook(wb){
   { const rr = rowsOf(wb, 'Chi cố định'), h = rr.findIndex(r => /^Khoản chi$/i.test(txt(r[0]))), thg = v => { const k = dayKey(v); if (k) return k.slice(0, 7); const m = /^(\d{1,2})\/(\d{4})$/.exec(txt(v)) || /^(\d{4})-(\d{2})$/.exec(txt(v)); return !m ? '' : m[2].length === 4 ? `${m[2]}-${p2(m[1])}` : `${m[1]}-${m[2]}`; };
     D.coDinh = []; if (h >= 0) for (const r of rr.slice(h + 1)){ if (!txt(r[0])) break; const tu = thg(r[3]); if (num(r[2]) > 0 && tu) D.coDinh.push({ten:txt(r[0]), cat:txt(r[1]).normalize('NFC'), tien:num(r[2]), tu, den:thg(r[4]), note:txt(r[5])}); }
     D.coDinhTab = h >= 0; if (h < 0) D.coDinh = [{ten:'Thuê vị trí + điện nước', cat:'Thuê vị trí / mặt bằng', tien:CHI_CO_DINH_THANG, tu:'2027-02', den:'', note:'mặc định (chưa có tab Chi cố định)'}]; }
+  /* v1.7.366 gvchot-v1 (chủ chốt 02/12/2026) — tab GiaNLChot: Tháng (yyyy-mm) · Mã · Số. Tháng có dòng _gvthang = ĐÃ CHỐT: đơn của tháng đó tính giá vốn theo giá NL trong bảng
+   * (không trôi theo giá mua tháng sau), cho kèm = _chokem. Cùng Sheet: ô O13 tab Chi tháng đó lấy _gvthang. Xoá hết dòng của 1 tháng = mở chốt. */
+  { const rr = rowsOf(wb, 'GiaNLChot'), gv = {}; D.giaChot = {}; D.ckChot = {};
+    rr.slice(1).forEach(r => { const m = txt(r[0]), ma = txt(r[1]), v = num(r[2]); if (!/^\d{4}-\d{2}$/.test(m) || !ma) return;
+      if (ma === '_gvthang') gv[m] = v; else if (ma === '_chokem') D.ckChot[m] = v; else (D.giaChot[m] ??= {})[ma] = v; });
+    [D.giaChot, D.ckChot].forEach(o => Object.keys(o).forEach(m => { if (!(m in gv)) delete o[m]; })); D.gvChot = gv; }
   // v1.7.61 — tab "Thiết bị" phần 1: combo xe quầy Hương Cao Nguyên (Nhóm · STT · Tên · Quy cách · ĐVT · SL · Đã giao · Ghi chú phiếu · Tình trạng). Phần 2 (mua thêm) đọc thẳng sổ chi hạng mục Trang thiết bị
   { const rr = rowsOf(wb, 'Thiết bị'), h = rr.findIndex(r => /^Nhóm$/i.test(txt(r[0])) && /Tên/i.test(txt(r[2]))); D.thietBi = [];
     if (h >= 0) for (const r of rr.slice(h + 1)){ if (!txt(r[2])) break; D.thietBi.push({nhom:txt(r[0]), stt:num(r[1]), ten:txt(r[2]), qc:txt(r[3]), dvt:txt(r[4]), sl:num(r[5]), giao:txt(r[6]), ghi:txt(r[7]), tt:txt(r[8])}); }
@@ -3592,6 +3598,7 @@ function choKemKhoCore(src, m){
 }
 /** v1.7.283 — hàng cho kèm + bao bì phụ cả tháng m (cột vận hành Tổng hợp theo tháng). c = dòng sổ chi tháng m */
 function choKemThang(m, c){
+  if (D.ckChot && D.ckChot[m] != null) return D.ckChot[m];   // v1.7.366 gvchot-v1: tháng đã chốt = số cho kèm lúc chốt (cùng Sheet O13)
   c = c || D.chi.filter(r => r.m === m);
   return (m < THANG_KHO_KEM ? c.filter(r => laChoKem(r) && !laBoQua(r)).reduce((a, r) => a + r.amt, 0) : choKemKhoKy(m + '-01', m + '-' + p2(ngayTrongThang(m))).tien) + c.filter(laBaoBiPhu).reduce((a, r) => a + r.amt, 0);
 }
@@ -3612,7 +3619,7 @@ function choKemKhoKy(from, to){
   const G = giaNL(), gia = {}; Object.entries(G).forEach(([ma, g]) => { if (g && g.gia > 0) gia[ma] = g.gia; });
   const lyNgay = {}; D.orders.forEach(o => { lyNgay[o.k] = (lyNgay[o.k] || 0) + o.sl; });
   ms.forEach(m => {
-    const R = choKemKhoCore({khoAll:D.khoAll, chi:D.chi, kiemKho:D.kiemKho, layKho:D.layKho, gia}, m);
+    const R = choKemKhoCore({khoAll:D.khoAll, chi:D.chi, kiemKho:D.kiemKho, layKho:D.layKho, gia:giaThangChot(gia, m)}, m);   // v1.7.366: tháng đã chốt → giá lúc chốt
     R.thieu.forEach(t => thieu.push(t));
     R.muc.forEach(x => { const ds = rangeDays(addDays(x.tu, 1), x.den), mau = ds.reduce((t, k) => t + (lyNgay[k] || 0), 0);
       const tu = ds.filter(k => k >= from && k <= to && dayOk(k)).reduce((t, k) => t + (lyNgay[k] || 0), 0), phan = mau > 0 ? x.tien * tu / mau : 0;
@@ -4144,7 +4151,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.365';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.366';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4202,6 +4209,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.366', ngay:'02/12/2026', nd:['Giá vốn T10, T11 đã CHỐT: đơn của 2 tháng này tính theo giá nguyên liệu lúc chốt (tab Sheet GiaNLChot), không còn đổi theo giá mua tháng sau — cùng ô O13 Sheet (Sheet hết tính lại 2 tháng cũ mỗi đơn → bot ghi đơn nhanh hơn)']},
   {v:'v1.7.365', ngay:'02/12/2026', nd:['Kho: đơn khách mang ly không trừ ly / ly trà / nắp khi tính dùng theo ly bán (kiểm xe, nhịp dùng, hao hụt) — hết lệch ly khi đếm, cùng bot mlkho-v1']},
   {v:'v1.7.364', ngay:'01/12/2026', nd:['Lương: cộng tiền công từng ca theo số chưa làm tròn rồi mới làm tròn tổng — hết lệch vài đồng so với tổng tính thẳng, khớp bot /luong']},
   {v:'v1.7.363', ngay:'29/11/2026', nd:['Hôm nay: thêm thẻ Tỉ lệ size L — ly size L ÷ tổng ly trong ngày, so hôm qua và tuần trước tới cùng giờ (điểm %), cùng cách tính với Bán hàng / Hiệu suất']},
@@ -6750,6 +6758,12 @@ function giaMua(k, rows){
   const thamChieu = k.giaTC > 0 && k.quyDoi > 0 && !(sl > 0 && tien > 0);
   return {k, sl, tien, slTang, thamChieu, gia: thamChieu ? k.giaTC / k.quyDoi : sl > 0 ? tien / sl : null};
 }
+/** v1.7.366 gvchot-v1 — tháng của ngày k đã chốt giá vốn chưa (tab GiaNLChot) */
+const thangChot = k => !!(k && typeof D !== 'undefined' && D && D.giaChot && D.giaChot[String(k).slice(0, 7)]);
+/** giá NL nl cho đơn ngày k: tháng đã chốt → giá lúc chốt, không thì giá mua hiện tại (G = giaNL()) */
+function giaChotNL(G, nl, k){ const g = G[nl], c = thangChot(k) ? D.giaChot[String(k).slice(0, 7)] : null; return c && g && c[nl] != null ? Object.assign({}, g, {gia:c[nl], thamChieu:false}) : g; }
+/** bảng {mã: đ/đv tính} cho tháng m: tháng đã chốt thì đè giá chốt lên */
+function giaThangChot(gia, m){ const c = typeof D !== 'undefined' && D && D.giaChot && D.giaChot[m]; return c ? Object.assign({}, gia, c) : gia; }
 function giaNL(){
   const o = {};
   D.khoAll.forEach(k => { o[k.ma] = giaMua(k, D.chi.filter(r => khopNL(k, r))); });
@@ -6769,7 +6783,7 @@ function ctTheoNgay(ct, hist, k, mon){
   return o;
 }
 /** Khoá cache: ngày k đang ở "thời kỳ" định lượng nào (dãy chỉ số các mốc lịch sử còn áp dụng) */
-const ctKhoa = k => k ? DINH_LUONG_CU.map((h, i) => k <= h.den ? i : '').join('') + (k >= SIZE_L_CF.tu ? 'L' : '') : '';   // v1.7.165: tách khoá cache trước / từ 10/11 (cà phê size lớn theo ml)
+const ctKhoa = k => k ? DINH_LUONG_CU.map((h, i) => k <= h.den ? i : '').join('') + (k >= SIZE_L_CF.tu ? 'L' : '') + (thangChot(k) ? 'C' + String(k).slice(0, 7) : '') : '';   // v1.7.165: tách khoá cache trước / từ 10/11 (cà phê size lớn theo ml)
 /** Giá vốn 1 ly theo công thức: {gv, thieu:[nguyên liệu chưa có giá], coCT}; k = ngày bán (không truyền = định lượng hiện hành) */
 /** v1.7.66 (bot sizelon-v1, chủ quán 19/10): hệ số công thức size lớn (DonHang cột M) nhân lượng nguyên liệu, TRỪ nguyên liệu đơn vị tính "cái" (ly, nắp, ống hút, túi: vẫn 1 cái / ly) */
 const ML_BO_NL = new Set(['ly', 'lyh', 'nap']);   /* v1.7.365 (chủ 02/12, bot mlkho-v1 MANG_LY.boNL): đơn khách mang ly → kho không trừ ly / ly trà / nắp; ống hút, cà phê… vẫn trừ */
@@ -6786,7 +6800,7 @@ function giaVonMon(ma, G, k, hs = 1){
   if (!ct || !Object.keys(ct).length) return {gv:null, thieu:[], coCT:false, nl:{}};
   let gv = 0; const thieu = [], tung = {};   // tung: tiền từng nguyên liệu cho 1 ly (tab PNL)
   // nguyên liệu có đơn vị tính bắt đầu bằng "ly" (kem muối, đường, đá: Kai chia từ số ly đã bán thực tế; cacao tính theo g) đã gồm hao hụt → không cộng thêm 5% (v1.3: "ly muối" cũng được miễn)
-  Object.entries(ct).forEach(([nl, l]) => { const g = G[nl]; if (g && g.gia != null){ const x = l * heSoNL(hs, g.k.dvTinh, nl, ma, k) * g.gia * heSoHaoHut(g.k.dvTinh); gv += x; tung[nl] = x; } else thieu.push(g ? g.k.ten : nl); });
+  Object.entries(ct).forEach(([nl, l]) => { const g = giaChotNL(G, nl, k); if (g && g.gia != null){ const x = l * heSoNL(hs, g.k.dvTinh, nl, ma, k) * g.gia * heSoHaoHut(g.k.dvTinh); gv += x; tung[nl] = x; } else thieu.push(g ? g.k.ten : nl); });
   return {gv, thieu, coCT:true, nl:tung};
 }
 const lyTheoNgay = () => { const o = {}; D.orders.forEach(x => o[x.k] = (o[x.k] || 0) + x.sl); return o; };
@@ -7494,7 +7508,7 @@ try { API = localStorage.getItem('kai_dash_api') || ''; KEY = localStorage.getIt
 /* ---- vaitro-v1 (v1.7.181, chủ quán 11/11): vai trò nhân viên. Server (Dashboard.gs) kiểm tài khoản ở tab TaiKhoanDash và KHÔNG gửi tab tiền cho nhân viên;
    trang chỉ ẩn tab tương ứng. NV_BO_TAB / NV_CHI_XOA_COT là bản sao y hệt DASH_NV_BO_TAB / DASH_NV_CHI_XOA_COT của server (dùng cho nút "Xem như nhân viên" của chủ) — đổi một bên thì đổi bên kia. */
 const NV_AN_VIEW = ['pnl', 'kc', 'fin', 'tb', 'hh'];   // Phân tích chỉ chừa Hiệu suất + Kế hoạch; Tiền & kho chỉ chừa Kho
-const NV_BO_TAB = ['Vốn & Thu', 'Tổng hợp', 'Quỹ tiền', 'Chi cố định', 'Thiết bị', 'LuongDaChot'], NV_CHI_XOA_COT = [5, 6, 8, 9, 11, 12], NV_COT_ID = {ChamCong:2, ThuongPhat:1};   // v1.7.204 luongtoi-v1: ThuongPhat / ChamCong chỉ giữ lương ở dòng của chính người đăng nhập
+const NV_BO_TAB = ['Vốn & Thu', 'Tổng hợp', 'Quỹ tiền', 'Chi cố định', 'Thiết bị', 'LuongDaChot', 'GiaNLChot'], NV_CHI_XOA_COT = [5, 6, 8, 9, 11, 12], NV_COT_ID = {ChamCong:2, ThuongPhat:1};   // v1.7.204 luongtoi-v1: ThuongPhat / ChamCong chỉ giữ lương ở dòng của chính người đăng nhập
 const NV_XOA_COT = {ChamCong:[13, 14, 15, 16, 18, 21], NhanVien:[5, 9, 10, 15], Kho:[17]};   // v1.7.182: = DASH_NV_XOA_COT (cột lương, giá mua)
 let VAI = 'chu', XEM_NV = false, RES_GOC = null, NK = [], NK_V = null, TEN_DN = '';
 function idCuaTenNV(res, tenDn){
