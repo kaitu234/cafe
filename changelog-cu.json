@@ -1,4 +1,5 @@
-[{"v":"v1.7.360","ngay":"26/11/2026","nd":["Phiếu lương: thêm nút 🖼 Ảnh PNG — xem phiếu dạng ảnh, Copy ảnh để dán vào Zalo / Telegram hoặc tải file PNG"]},
+[{"v":"v1.7.361","ngay":"29/11/2026","nd":["Bán hàng: thêm bảng Bán theo món — ly, %ly, size L, doanh thu, giá TB, ly/ngày, so kỳ liền trước (± ly); click dòng để lọc món, ＋ xem theo ngày"]},
+{"v":"v1.7.360","ngay":"26/11/2026","nd":["Phiếu lương: thêm nút 🖼 Ảnh PNG — xem phiếu dạng ảnh, Copy ảnh để dán vào Zalo / Telegram hoặc tải file PNG"]},
 {"v":"v1.7.359","ngay":"26/11/2026","nd":["Nhân sự: thêm Phiếu lương in A4 kiểu công ty — chọn người + kỳ, đủ thu nhập / khấu trừ / thực lĩnh bằng chữ / bảng chấm công / chỗ ký; nút In / Lưu PDF. Nhân viên chỉ in được phiếu của mình"]},
 {"v":"v1.7.358","ngay":"23/11/2026","nd":["PNL, Báo cáo: tuần / 7 ngày vắt qua đầu tháng không còn bị trừ nguyên khoản phân bổ cả tháng mới (chia theo ngày); xem tháng và Tất cả giữ nguyên số","PNL: bảng từng ngày luôn cùng cách chia với tổng của kỳ; chữ bao bì phụ ghi đúng cách phân bổ"]},
 {"v":"v1.7.357","ngay":"23/11/2026","nd":["💵 Tiền mặt theo đợt làm việc: chỉ hiện tháng đang xem, đợt vắt 2 tháng tính riêng từng tháng"]},
