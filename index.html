@@ -4200,7 +4200,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.407';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.408';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4258,6 +4258,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.408', ngay:'05/12/2026', nd:['Ô theo tháng (ly app, ly/ngày, size L) cũng theo thứ tự thời gian: bỏ số hạng, tô đậm tháng cao nhất']},
   {v:'v1.7.407', ngay:'05/12/2026', nd:['Ô «Ly trung bình theo thứ / theo giờ»: bảng theo thứ tự thời gian nên bỏ số hạng, tô đậm dòng cao nhất (trước tô nhầm dòng đầu T2 / 6h)']},
   {v:'v1.7.406', ngay:'05/12/2026', nd:['Ô phân tích: cột tên món rộng hơn (có ảnh nên tên bị cắt), thanh ngắn lại']},
   {v:'v1.7.405', ngay:'05/12/2026', nd:['Ô phân tích + thanh Kai’s facts dùng ảnh thật: logo be / Xanh SM / ShopeeFood / GrabFood, logo Kai cho «Tại quầy», ảnh ly đại diện 4 nhóm món, thẻ thành viên + sticker mang ly / tặng 5+1 / free upsize / size L (thu nhỏ từ ấn phẩm in, tai-lieu/icon)']},
@@ -6099,7 +6100,7 @@ function kfAppCards(O, o2 = {}){
       const a = [{ten:'Đơn app', v:aov(AD), l:ly(AD)}, {ten:'Tại quầy', v:aov(Q2), l:ly(Q2)}].sort((x, y) => y.v - x.v);
       R.push(kfW('a3', '⚖️', 'Mỗi đơn: app hay quầy?', a[0].ten + ' hơn', '<b>' + fmt(a[0].v) + ' đ</b> mỗi đơn · ' + f1(a[0].l) + ' ly', a[1].ten + ': ' + fmt(a[1].v) + ' đ · ' + f1(a[1].l) + ' ly — app tính tiền thực nhận (đã trừ phí)', kfBarsR(a, x => x.v, x => fmtK(x.v)))); }
     { const a = kfDem(AO, o => o.k.slice(0, 7)).sort((x, y) => x.ten < y.ten ? -1 : 1).map(x => ({...x, ten:thang(x.ten + '-01')})), b = a.slice().sort((x, y) => y.v - x.v);
-      if (a.length > 1) R.push(kfW('a4', '📈', 'App theo tháng', b[0].ten, '<b>' + fmt(b[0].v) + ' ly</b> app — tháng nhiều nhất', 'tháng đang chạy chưa trọn', kfBarsR(a.slice(-5), x => x.v, x => fmt(x.v) + ' ly'))); }
+      if (a.length > 1) R.push(kfW('a4', '📈', 'App theo tháng', b[0].ten, '<b>' + fmt(b[0].v) + ' ly</b> app — tháng nhiều nhất', 'tháng đang chạy chưa trọn', kfBarsR(a.slice(-5), x => x.v, x => fmt(x.v) + ' ly', {all:true, hep:true}))); }
     { const d = AD.slice().sort((x, y) => y.ly - x.ly || y.tt - x.tt)[0]; R.push(kfW('a1', '🐳', 'Đơn app to nhất', '<b>' + d.ly + ' ly</b>', esc(TEN_APP[d.pt] || d.pt) + ' · <b>' + fmt(d.tt) + ' đ</b> thực nhận', thu(d.k) + ' ' + ngay(d.k) + ' · ' + esc([...new Set(d.mon)].join(', ')), '')); }
   return R;
 }
@@ -6114,11 +6115,11 @@ function kfQuanCards(OT, o2 = {}){
   { const hs = Object.keys(byH).map(Number).sort((x, y) => x - y), nd = Object.keys(byK).length, mx = Math.max(...hs.map(h => byH[h]));
     if (hs.length > 1) R.push(kfW('a5', '🕰️', 'Nhịp giờ trong ngày', hMax[0] + 'h–' + (+hMax[0] + 1) + 'h', '<b>' + f1(hMax[1] / nd) + ' ly</b> mỗi ngày trong giờ cao điểm', 'ly trung bình mỗi ngày theo từng giờ', kfBarsR(hs.filter(h => byH[h] / nd >= .5).map(h => ({ten:h + 'h', v:byH[h] / nd})), x => x.v, x => f1(x.v), {all:true, hep:true}))); }
   { const a = kfDem(OT, o => o.k.slice(0, 7)).map(x => ({ten:x.ten, n:x.v, d:Object.keys(byK).filter(k => k.startsWith(x.ten)).length})).map(x => ({...x, v:x.n / x.d})).sort((x, y) => x.ten < y.ten ? -1 : 1), b = a.slice().sort((x, y) => y.v - x.v);
-    if (a.length > 1) R.push(kfW('a2', '📆', 'Tháng bán tốt nhất', thang(b[0].ten + '-01'), '<b>' + f1(b[0].v) + ' ly</b> mỗi ngày bán', 'trung bình ' + nhan + ' · tháng đang chạy chưa trọn', kfBarsR(a.slice(-5).map(x => ({...x, ten:thang(x.ten + '-01')})), x => x.v, x => f1(x.v)))); }
+    if (a.length > 1) R.push(kfW('a2', '📆', 'Tháng bán tốt nhất', thang(b[0].ten + '-01'), '<b>' + f1(b[0].v) + ' ly</b> mỗi ngày bán', 'trung bình ' + nhan + ' · tháng đang chạy chưa trọn', kfBarsR(a.slice(-5).map(x => ({...x, ten:thang(x.ten + '-01')})), x => x.v, x => f1(x.v), {all:true, hep:true}))); }
   { const dn = kfGom(OT), b = [['1 ly', d => d.ly <= 1], ['2 ly', d => d.ly === 2], ['3 ly', d => d.ly === 3], ['4 ly trở lên', d => d.ly >= 4]].map(([ten, f]) => ({ten, v:dn.filter(f).length}));
     if (dn.length) R.push(kfW('a3', '🧾', 'Mỗi đơn mấy ly?', f1(lyT / dn.length) + ' ly / đơn', '<b>' + pct(b[0].v / dn.length, 0) + '</b> đơn chỉ 1 ly', 'đơn nhiều ly nhất: ' + Math.max(...dn.map(d => d.ly)) + ' ly', kfBarsR(b, x => x.v, x => pct(x.v / dn.length, 0)))); }
   { const lyL = sumLy(OT.filter(laL)), a = kfDem(OT, o => o.k.slice(0, 7)).sort((x, y) => x.ten < y.ten ? -1 : 1).map(x => { const L = sumLy(OT.filter(o => o.k.startsWith(x.ten) && laL(o))); return {ten:thang(x.ten + '-01'), v:L / x.v}; });
-    if (lyL) R.push(kfW('a5', '🆙', 'Size L cả quán', pct(lyL / lyT, 0) + ' số ly', '<b>' + fmt(lyL) + ' ly</b> size L', 'theo tháng — mời lên size có tăng không', kfBarsR(a.slice(-5), x => x.v, x => pct(x.v, 0)))); }
+    if (lyL) R.push(kfW('a5', '🆙', 'Size L cả quán', pct(lyL / lyT, 0) + ' số ly', '<b>' + fmt(lyL) + ' ly</b> size L', 'theo tháng — mời lên size có tăng không', kfBarsR(a.slice(-5), x => x.v, x => pct(x.v, 0), {all:true, hep:true}))); }
   { const U = o2.uu || OT, a = [{ten:'Thẻ thành viên', v:new Set(U.filter(o => o.tv).map(o => o.id)).size, dv:'đơn'}, {ten:'Mang ly / bình', v:sumLy(U.filter(o => o.ml)), dv:'ly'}, {ten:'Ly tặng (5+1)', v:sumLy(U.filter(o => o.tang)), dv:'ly'}, {ten:'Free upsize', v:sumLy(U.filter(o => o.up)), dv:'ly'}].filter(x => x.v).sort((x, y) => y.v - x.v);
     if (a.length) R.push(kfW('a6', '🎁', 'Ưu đãi đã trao', fmt(a.reduce((x, y) => x + y.v, 0)) + ' lần', 'thẻ thành viên, mang ly, tặng, upsize', o2.uuNhan || nhan, kfBarsR(a, x => x.v, x => fmt(x.v) + ' ' + x.dv))); }
   { const ks = o2.ngay ? [...o2.ngay].sort() : []; let m = 0, r = 0, end = ''; ks.forEach((k, i) => { r = i && addDays(ks[i - 1], 1) === k ? r + 1 : 1; if (r >= m){ m = r; end = k; } });
