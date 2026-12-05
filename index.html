@@ -4156,7 +4156,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.385';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.386';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4214,6 +4214,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.386', ngay:'05/12/2026', nd:['Tab Tài liệu: thêm “Công thức size M │ L dạng bảng (không ảnh)” cạnh bản có ảnh món (cả 2 theo công thức 05/12)', 'Ấn phẩm xe bỏ 3 mục: Bảng 3 món trên mặt bàn, Bao bì, Decal máy pha & máy xay']},
   {v:'v1.7.385', ngay:'05/12/2026', nd:['Công thức từ 05/12 (chủ chốt thêm): matcha M 4 g, L 5 g (trước 3 / 4) cho matcha latte, matcha muối, matcha coffee · cà phê chocolate sữa đặc M 15, L 20 ml (bản 383 ghi nhầm 10 / 15; caramel vẫn 10 / 15)', 'Cà phê phin sơ chế 150 g bột (≈ 400 ml đong ly) → 300 ml cốt: ly phin M 20 g, Phindi 7,5 g (trước 18 / 6,75); ly bán 15/11–04/12 giữ lượng cũ', 'Ảnh công thức M │ L có ảnh làm lại theo số mới, sơ chế phin 150 g']},
   {v:'v1.7.384', ngay:'05/12/2026', nd:['Ảnh “Công thức size M │ L có ảnh món” (tab Tài liệu) làm lại theo công thức 05/12: cacao đường cát 1,5 / 2 nhấn · cà phê caramel, chocolate 10 / 15 SĐ · Phindi chocolate 10 / 15 SĐ · sơ chế phin sửa 150 → 135 g']},
   {v:'v1.7.383', ngay:'05/12/2026', nd:['Công thức mới từ 05/12 (chủ chốt): cacao đường cát M 1,5 nhấn đường (15 ml), L 2 nhấn (20 ml) · cà phê caramel, cà phê chocolate sữa đặc M 10 ml, L 15 ml (trước 25 / 33) · Phindi chocolate sữa đặc M 10 ml, L 15 ml (trước 5 / 7)', 'Giá vốn ly bán tới hết 04/12 giữ lượng cũ (lịch định lượng cũ, cùng Sheet Giá vốn ly mục 5 và bot)']},
@@ -5398,6 +5399,7 @@ const TAI_LIEU = [
   {nhom:'Ấn phẩm', ten:'Standee vòm ảnh thật · đã dán sticker', mo:'Standee cắt vòm 59,8 × 101,4 cm, giá chỉ từ 15K · dán 3 sticker Ø 10 cm: +5K size lớn (trái nhãn 15K), mua 5 tặng 1 (phải nhãn 15K), thân thiết −2K (cạnh BEST SELLER) · mở cửa 5:30 – 10:30 · file in có lề 3 mm, chữ đã phá nét (08/11) · gửi nhà in kèm file đường cắt + ghi chú · file PDF in: hỏi Marketing (không để trên dashboard)', ngay:'08/11/2026', anh:'standee-vom_dan-3-sticker.png', file:[['Ảnh đã dán sticker', 'standee-vom_dan-3-sticker.png'], ['PDF đường cắt vòm', 'standee-vom_duong-cat_598x1014mm.pdf'], ['Ghi chú gửi nhà in', 'standee-vom_ghi-chu-nha-in.txt'], ['Ảnh standee chưa dán', 'standee-vom.png'], ['PDF A4 bộ dán standee (3 loại)', 'sticker-tron_A4_bo-dan-standee.pdf']]},
   {nhom:'Ấn phẩm', ten:'Bảng món mới A3', mo:'Bán từ 10/11 · 4 món mới: Cà phê caramel · Cà phê chocolate · Matcha coffee · Trà sữa gạo rang + Phindi caramel · Phindi chocolate (chưa có trên standee vòm) · cả 6 món M 20K │ L 25K · A3 ngang 420 × 297 mm · ảnh ly món mới là ảnh ghép, chưa phải ảnh chụp · file PDF in: hỏi Marketing (không để trên dashboard)', ngay:'09/11/2026', anh:'bang-mon-moi_A3.png', file:[['Ảnh xem trước', 'bang-mon-moi_A3.png']]},
   {nhom:'Ấn phẩm', ten:'Công thức size M │ L có ảnh món', mo:'Mỗi món một thẻ: ảnh ly + định lượng M 360 ml │ L 500 ml · 4 nhóm Cà phê · Cacao · Phindi · Matcha & trà sữa (món muối nằm trong nhóm gốc) · in A3 dán xe · file PDF in: hỏi Marketing (không để trên dashboard)', ngay:'05/12/2026', anh:'cong-thuc-M-L-co-anh.png', file:[['Ảnh xem trước', 'cong-thuc-M-L-co-anh.png']]},
+  {nhom:'Ấn phẩm', ten:'Công thức size M │ L dạng bảng (không ảnh)', mo:'Một trang A4 kiểu bản đầu 10/11: món · size M 360 ml │ size L 500 ml theo 4 nhóm Cà phê · Cacao · Phindi · Matcha & trà sữa + khối sơ chế · cùng số liệu bản có ảnh (công thức 05/12)', ngay:'05/12/2026', anh:'cong-thuc-M-L.png', file:[['Ảnh xem trước', 'cong-thuc-M-L.png']]},
   {nhom:'Ấn phẩm', ten:'Mang ly / bình cá nhân giảm 2K', mo:'Tờ dán A4 · giảm ngay 2.000 VNĐ mỗi ly khi khách mang ly hoặc bình nước cá nhân (ly/bình sạch, đủ chứa size đã gọi) · nền nâu, ly + bình in logo Kai · file in A4 + tràn 3 mm, chữ đã phá nét', ngay:'12/11/2026', anh:'mang-ly-binh-giam-2K_A4.png', file:[['Ảnh A4 300 dpi', 'mang-ly-binh-giam-2K_A4.png'], ['PDF in (A4 + tràn 3 mm)', 'mang-ly-binh-giam-2K_IN_tran3mm.pdf']]},
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 1', mo:'Xe, dù, bảng giá, menu treo và standee vòm cà phê muối 18K tại 429 Phan Huy Ích', ngay:'04/11/2026', anh:'anh-quan-1.jpg'},
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 2', mo:'Xe, dù, bảng giá và standee vòm cà phê muối dán giá khuyến mãi 10K', ngay:'04/11/2026', anh:'anh-quan-2.jpg'},
@@ -5412,10 +5414,7 @@ const TAI_LIEU = [
   {nhom:'Pha chế & bán hàng', ten:'Tờ dán đồng giá 15K', mo:'ĐÃ DỪNG từ T7 21/11/2026 (gỡ khỏi bảng giá) · cuối tuần T7, CN đồng giá 15K · tờ dán 40 × 45 cm lên bảng giá', ngay:'02/11/2026', anh:'to-dan-dong-gia-15K.png', file:[['PDF khổ A2', 'to-dan-dong-gia-15K.pdf']]},
   {nhom:'Ấn phẩm xe', ten:'Setup mẫu', mo:'Xe 100 × 60 × 92 cm gắn khung biển tên, bảng 3 món, menu treo hông, QR, dù kẹp xe', ngay:'03/10/2026', anh:'setup-mau.png'},
   {nhom:'Ấn phẩm xe', ten:'Xe, dù và bảng', mo:'Mô phỏng xe Take-away Inox kèm dù đứng, bảng giá và bảng cà phê muối · tỉ lệ thật', ngay:'03/10/2026', anh:'xe-du-va-bang.png'},
-  {nhom:'Ấn phẩm xe', ten:'Bảng 3 món trên mặt bàn', mo:'Cà phê muối 18K · Bạc xỉu 18K · Cà phê sữa máy 17K', ngay:'03/10/2026', anh:'bang-3-mon-mat-ban.png'},
-  {nhom:'Ấn phẩm xe', ten:'Bao bì', mo:'Ly nhựa + tem tròn (2 phiên bản nâu / be), túi giấy đựng ly', ngay:'03/10/2026', anh:'bao-bi.png'},
   {nhom:'Ấn phẩm xe', ten:'Xe: mặt trước & mặt hông', mo:'Bản vẽ phẳng gửi nhà in · mặt ốp trước ~88 × 66 cm, mặt hông ~48 × 66 cm (đo lại khi in)', ngay:'03/10/2026', anh:'xe-mat-truoc-mat-hong.png'},
-  {nhom:'Ấn phẩm xe', ten:'Decal máy pha & máy xay', mo:'Hông máy pha ~36 × 33 cm (2 tấm) · nẹp nắp ~40 × 6 cm · thân máy xay 21 × 60 cm', ngay:'03/10/2026', anh:'decal-may-pha-may-xay.png'},
   {nhom:'Vận hành', ten:'Checklist xe', mo:'Tồn tối thiểu trên xe, đầu ca · trong ca · cuối ca · cuối tuần · in A4 ép plastic', ngay:'15/10/2026', anh:'checklist-xe.png'},
   {nhom:'Vận hành', ten:'Bảng ghi nhớ', mo:'12 điều nhân viên quầy đọc kỹ đầu mỗi ca · in A5', ngay:'15/10/2026', anh:'bang-ghi-nho.png'},
   {nhom:'Vận hành', ten:'Checklist kiểm kho tổng', mo:'Chủ kiểm kho tổng 1–2 lần/tuần · in A4 ép plastic', ngay:'16/10/2026', anh:'checklist-kiem-kho-tong.png', file:[['PDF in A4', 'checklist-kiem-kho-tong.pdf']]},
@@ -5423,7 +5422,7 @@ const TAI_LIEU = [
   {nhom:'Nhân sự', ten:'Tuyển dụng nhân viên ca sáng', mo:'Ca 05:30–10:30, thu nhập theo giờ, công việc, yêu cầu · đăng nhóm / dán quầy', ngay:'24/10/2026', anh:'tuyen-dung-ca-sang.png'}
 ];
 /* v1.7.382: ảnh tài liệu thay mà giữ tên file → thêm số ở đây (service worker lưu ảnh cùng tên mãi) */
-const TL_V = {'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':2};
+const TL_V = {'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':3, 'cong-thuc-M-L.png':2};
 function renderTl(){
   const u = f => 'tai-lieu/' + encodeURI(f) + (TL_V[f] ? '?v=' + TL_V[f] : ''), nhom = [...new Set(TAI_LIEU.map(x => x.nhom))];
   $('tlList').innerHTML = nhom.map(n => `<div class="tlh">${esc(n)}</div><div class="tlg">` + TAI_LIEU.filter(x => x.nhom === n).map(x => x.cho
