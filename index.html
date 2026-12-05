@@ -4156,7 +4156,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.390';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.392';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4214,6 +4214,8 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.392', ngay:'05/12/2026', nd:['Công thức (tab Sổ tay + 2 bảng in M │ L): matcha coffee ghi rõ cf máy · bạc xỉu muối thêm rắc cacao như cà phê muối · sữa đặc ghi rõ “ml sữa đặc”, mọi số sữa đều có ml · size L ghi tên siro (caramel / chocolate)']},
+  {v:'v1.7.391', ngay:'05/12/2026', nd:['Công thức: món có rưới lên trên làm theo thứ tự sữa → đá → rưới lên sau cùng (giữ tầng) — thêm vào tab Sổ tay › Công thức và chân 2 bảng in M │ L (có ảnh + dạng bảng)']},
   {v:'v1.7.390', ngay:'05/12/2026', nd:['Tab Tài liệu: bảng “Công thức size M │ L dạng bảng” gắn icon rót cạnh tên 9 món có bước rưới lên trên (bạc xỉu, cf sữa tươi, bạc xỉu muối, cacao latte, Phindi, Phindi chocolate, matcha latte, matcha muối, matcha coffee); chú thích icon ở ô tiêu đề Món']},
   {v:'v1.7.389', ngay:'05/12/2026', nd:['Tab Tài liệu: bảng “Công thức size M │ L dạng bảng” tách Phindi chocolate thành dòng riêng (10/15 SĐ), dòng trên còn Phindi hạnh nhân · caramel · hạt phỉ (5/7 SĐ); bản có ảnh vẫn 1 thẻ chung 4 vị']},
   {v:'v1.7.388', ngay:'05/12/2026', nd:['Tab Tài liệu: bảng “Công thức size M │ L dạng bảng” kẻ lưới đủ ô, chữ cột size M in đậm như size L, 4 món mới (cà phê caramel, cà phê chocolate, matcha coffee, trà sữa gạo rang) tô nền vàng + nhãn MỚI']},
@@ -5426,7 +5428,7 @@ const TAI_LIEU = [
   {nhom:'Nhân sự', ten:'Tuyển dụng nhân viên ca sáng', mo:'Ca 05:30–10:30, thu nhập theo giờ, công việc, yêu cầu · đăng nhóm / dán quầy', ngay:'24/10/2026', anh:'tuyen-dung-ca-sang.png'}
 ];
 /* v1.7.382: ảnh tài liệu thay mà giữ tên file → thêm số ở đây (service worker lưu ảnh cùng tên mãi) */
-const TL_V = {'ma-mon-go-tat.png':2, 'ma-mon-go-tat.pdf':2, 'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':3, 'cong-thuc-M-L.png':5};
+const TL_V = {'ma-mon-go-tat.png':2, 'ma-mon-go-tat.pdf':2, 'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':5, 'cong-thuc-M-L.png':7};
 function renderTl(){
   const u = f => 'tai-lieu/' + encodeURI(f) + (TL_V[f] ? '?v=' + TL_V[f] : ''), nhom = [...new Set(TAI_LIEU.map(x => x.nhom))];
   $('tlList').innerHTML = nhom.map(n => `<div class="tlh">${esc(n)}</div><div class="tlg">` + TAI_LIEU.filter(x => x.nhom === n).map(x => x.cho
@@ -5447,29 +5449,29 @@ const CS_BOT = {luong:25000, som:{han:'05:30', tien:10000, tu:'2026-11-01'}, thu
 const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ món có cà phê, để tự kiểm với SIZE_L_CF)]
   ['Cà phê · món muối: kem muối phủ trên cùng', [
     ['Cà phê đen máy', '45 ml cf · 10 ml đường', '60 ml cf · 13 ml đường', 'lắc 10 lần', 'cdm'],
-    ['Cà phê sữa máy', '45 ml cf · 25 ml SĐ', '60 ml cf · 33 ml SĐ', 'lắc 10 lần', 'csm'],
+    ['Cà phê sữa máy', '45 ml cf · 25 ml sữa đặc', '60 ml cf · 33 ml sữa đặc', 'lắc 10 lần', 'csm'],
     ['Cà phê đen phin', '40 ml cf phin · 10 ml đường', '50 ml cf phin · 13 ml đường', 'lắc 10 lần', 'cdp'],
-    ['Cà phê sữa phin', '40 ml cf phin · 25 ml SĐ', '50 ml cf phin · 33 ml SĐ', 'lắc 10 lần', 'csp'],
-    ['Bạc xỉu', '20 ml cf · 25 SĐ · 40 ST', '30 ml cf · 33 SĐ · 50 ST', 'lắc 10 lần · sữa trước · rưới cf lên trên', 'bx'],
-    ['Cà phê sữa tươi', '20 ml cf · 60 ST · 15 ml đường', '30 ml cf · 80 ST · 20 ml đường', 'lắc 10 lần · sữa trước · rưới cf lên trên', 'cst'],
-    ['Cà phê caramel', '40 ml cf · 10 SĐ · 20 ml siro caramel', '50 ml cf · 15 SĐ · 26 ml siro', 'lắc 10 lần', 'cfc'],
-    ['Cà phê chocolate', '40 ml cf · 15 SĐ · 20 ml siro choco', '50 ml cf · 20 SĐ · 26 ml siro', 'lắc 10 lần', 'cfch'],
-    ['Cà phê muối', '30 ml cf · 25 ml SĐ · 2 muỗng', '40 ml cf · 33 ml SĐ · 2,5 muỗng', 'lắc 10 lần · cf + SĐ · kem phủ trên · rắc cacao', 'cfm'],
-    ['Bạc xỉu muối', '20 ml cf · 25 SĐ · 40 ST · 2 muỗng', '30 ml cf · 33 SĐ · 50 ST · 2,5 muỗng', 'lắc 10 lần · sữa · rưới cf · kem trên cùng', 'bxm'],
+    ['Cà phê sữa phin', '40 ml cf phin · 25 ml sữa đặc', '50 ml cf phin · 33 ml sữa đặc', 'lắc 10 lần', 'csp'],
+    ['Bạc xỉu', '20 ml cf · 25 ml sữa đặc · 40 ml ST', '30 ml cf · 33 ml sữa đặc · 50 ml ST', 'lắc 10 lần · sữa trước · rưới cf lên trên', 'bx'],
+    ['Cà phê sữa tươi', '20 ml cf · 60 ml ST · 15 ml đường', '30 ml cf · 80 ml ST · 20 ml đường', 'lắc 10 lần · sữa trước · rưới cf lên trên', 'cst'],
+    ['Cà phê caramel', '40 ml cf · 10 ml sữa đặc · 20 ml siro caramel', '50 ml cf · 15 ml sữa đặc · 26 ml siro caramel', 'lắc 10 lần', 'cfc'],
+    ['Cà phê chocolate', '40 ml cf · 15 ml sữa đặc · 20 ml siro chocolate', '50 ml cf · 20 ml sữa đặc · 26 ml siro chocolate', 'lắc 10 lần', 'cfch'],
+    ['Cà phê muối', '30 ml cf · 25 ml sữa đặc · 2 muỗng', '40 ml cf · 33 ml sữa đặc · 2,5 muỗng', 'lắc 10 lần · cf + sữa đặc · kem phủ trên · rắc cacao', 'cfm'],
+    ['Bạc xỉu muối', '20 ml cf · 25 ml sữa đặc · 40 ml ST · 2 muỗng', '30 ml cf · 33 ml sữa đặc · 50 ml ST · 2,5 muỗng', 'lắc 10 lần · sữa · rưới cf · kem trên cùng · rắc cacao', 'bxm'],
   ]],
   ['Cacao · đánh tan cacao với 40 ml nước sôi', [
     ['Cacao đường cát', '7 g cacao · 15 ml đường (1,5 nhấn)', '9 g cacao · 20 ml đường (2 nhấn)'],
-    ['Cacao sữa', '7 g cacao · 25 ml SĐ · 20 ml ST', '9 g cacao · 33 ml SĐ · 26 ml ST'],
+    ['Cacao sữa', '7 g cacao · 25 ml sữa đặc · 20 ml ST', '9 g cacao · 33 ml sữa đặc · 26 ml ST'],
     ['Cacao latte', '7 g cacao · 60 ml ST · 10 ml đường', '9 g cacao · 80 ml ST · 13 ml đường', 'sữa trước · rưới cacao lên trên'],
-    ['Cacao muối', '7 g cacao · 25 SĐ · 20 ST · 2 muỗng', '9 g cacao · 33 SĐ · 26 ST · 2,5 muỗng', 'cacao + sữa · kem trên cùng'],
+    ['Cacao muối', '7 g cacao · 25 ml sữa đặc · 20 ml ST · 2 muỗng', '9 g cacao · 33 ml sữa đặc · 26 ml ST · 2,5 muỗng', 'cacao + sữa · kem trên cùng'],
   ]],
   ['Phindi · 4 vị: hạnh nhân, caramel, hạt phỉ, chocolate', [
-    ['Phindi hạnh nhân · caramel · hạt phỉ', '15 ml cf phin · 5 SĐ · 60 ST · 25 ml siro · 1 thạch', '20 ml cf phin · 7 SĐ · 80 ST · 33 ml siro · 1 thạch', 'đánh bằng máy · thạch + sữa + siro · rưới cf phin lên trên · ống hút to'],
-    ['Phindi chocolate', '15 ml cf phin · 10 SĐ · 60 ST · 25 ml siro choco · 1 thạch', '20 ml cf phin · 15 SĐ · 80 ST · 33 ml siro · 1 thạch', 'như Phindi · sữa đặc nhiều hơn (từ 05/12)'],
+    ['Phindi hạnh nhân · caramel · hạt phỉ', '15 ml cf phin · 5 ml sữa đặc · 60 ml ST · 25 ml siro · 1 thạch', '20 ml cf phin · 7 ml sữa đặc · 80 ml ST · 33 ml siro · 1 thạch', 'đánh bằng máy · thạch + sữa + siro · rưới cf phin lên trên · ống hút to'],
+    ['Phindi chocolate', '15 ml cf phin · 10 ml sữa đặc · 60 ml ST · 25 ml siro chocolate · 1 thạch', '20 ml cf phin · 15 ml sữa đặc · 80 ml ST · 33 ml siro chocolate · 1 thạch', 'như Phindi · sữa đặc nhiều hơn (từ 05/12)'],
   ]],
   ['Matcha & trà sữa · matcha đánh bằng máy với 30 ml nước nóng', [
-    ['Matcha latte', '4 g matcha · 25 ml SĐ · 60 ml ST', '5 g matcha · 33 ml SĐ · 80 ml ST', 'đánh bằng máy · sữa trước · rưới matcha lên trên'],
-    ['Matcha coffee', 'Matcha latte + 20 ml cf', 'Matcha latte L + 30 ml cf', 'đánh bằng máy · sữa · rưới matcha · rưới cf trên cùng', 'mtc'],
+    ['Matcha latte', '4 g matcha · 25 ml sữa đặc · 60 ml ST', '5 g matcha · 33 ml sữa đặc · 80 ml ST', 'đánh bằng máy · sữa trước · rưới matcha lên trên'],
+    ['Matcha coffee', 'Matcha latte + 20 ml cf máy', 'Matcha latte L + 30 ml cf máy', 'đánh bằng máy · sữa · rưới matcha · rưới cf trên cùng', 'mtc'],
     ['Matcha latte muối', 'Matcha latte + 2 muỗng', 'Matcha latte L + 2,5 muỗng', 'đánh bằng máy · sữa · rưới matcha · kem trên cùng'],
     ['Trà sữa gạo rang', 'đang cập nhật', 'đang cập nhật'],
   ]],
@@ -5991,8 +5993,8 @@ function renderSoTay(){
   const nhom = CONG_THUC_IN.map(([n, ds]) => '<tr class="nh"><td colspan="3">' + esc(n) + '</td></tr>' + ds.map(([t, m, l, gc]) => '<tr data-tim="' + esc((n + ' ' + t).toLowerCase()) + '"><td class="mn">' + (ANH_CT[t] ? '<img src="tai-lieu/mon/' + ANH_CT[t] + '.jpg?v=' + ANH_V + '" alt="" loading="lazy">' : '') + esc(t) + (gc ? '<small>' + esc(gc) + '</small>' : '') + '</td><td>' + esc(m) + '</td><td><b>' + esc(l) + '</b></td></tr>').join('')).join('');
   $('hrCt').innerHTML = '<input type="search" id="hrCtTim" placeholder="Tìm món: muối, matcha, phin…" aria-label="Tìm món trong công thức">'
     + '<div class="tblwrap" style="max-height:none"><table id="tHrCt"><thead><tr><th>Món</th><th>Size M · 360 ml</th><th>Size L · 500 ml</th></tr></thead><tbody>' + nhom + '</tbody></table></div>'
-    + '<ul>' + li(['<b>Viết tắt:</b> cf = cà phê (máy hoặc phin) · SĐ = sữa đặc · ST = sữa tươi · đường = nước đường (1 nhấn = 10 ml) · muỗng = muỗng kem muối.',
-      '<b>Chung:</b> pha xong cho <b>đá đầy ly</b>; size L thêm đá cho đầy ly 500 ml.']) + '</ul>'
+    + '<ul>' + li(['<b>Viết tắt:</b> cf = cà phê (máy hoặc phin) · ST = sữa tươi · đường = nước đường (1 nhấn = 10 ml) · muỗng = muỗng kem muối.',
+      '<b>Chung:</b> pha xong cho <b>đá đầy ly</b>; size L thêm đá cho đầy ly 500 ml.', '<b>Món có rưới lên trên</b> (bạc xỉu, sữa tươi, latte, Phindi, matcha…): <b>sữa → đá → rưới lên sau cùng</b> để giữ tầng.']) + '</ul>'
     + muc('Sơ chế', '<ul>' + li(SO_CHE_IN.map(([t, n]) => '<b>' + esc(t) + ':</b> ' + esc(n))) + '</ul>', true);
   $('hrCtTim').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase();
     $('tHrCt').querySelectorAll('tbody tr').forEach(r => { r.hidden = !!q && (r.classList.contains('nh') || !r.dataset.tim.includes(q)); }); });
