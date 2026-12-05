@@ -501,15 +501,24 @@ th{font-size:12.5px;font-weight:600;letter-spacing:.05em}
 .kf-bars div{display:grid;grid-template-columns:76px 1fr auto;gap:6px;align-items:center;font-size:11.5px}
 .kf-bars i{display:block;height:9px;border-radius:99px;background:color-mix(in srgb,var(--a) 28%,transparent);border:1px solid color-mix(in srgb,var(--a) 50%,transparent)}
 .kf-bars div:first-child i{background:var(--a);border-color:var(--kfl)}
-.ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.ins{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start;background:var(--surface)}
-.ins-h{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.ins-k{line-height:1.35}.ins-w{font-weight:700;font-size:15px;color:var(--ink)}.ins-s{font-size:12.5px;color:var(--muted)}.ins-s b{color:var(--ink);font-weight:600}
-.ins-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.ins-t td{padding:2px 0;border:0;vertical-align:middle}
-.ins-t td:first-child{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}.ins-t td.b{width:36%}
-.ins-t i{display:block;height:6px;border-radius:3px;background:var(--caramel)}.ins-t tr+tr i{opacity:.45}
-.ins-t td.r{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap;color:var(--ink)}
-.ins-n{font-size:11.5px;color:var(--muted)}
+/* v1.7.403 (chủ 05/12: "decor cho đẹp, hơi nhạt") — ô phân tích: màu nhấn theo loại (a1–a6 cùng bảng màu Kai's facts), viền trái, nền nhuộm nhẹ, icon, số chính font tiêu đề, thanh chuyển màu, cột hạng */
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ins{--a:var(--caramel);position:relative;border:1px solid color-mix(in srgb,var(--a) 26%,var(--line));border-radius:12px;padding:12px 14px 12px 17px;display:grid;gap:8px;align-content:start;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 9%,var(--surface)) 0%,var(--surface) 55%);box-shadow:0 1px 2px rgba(60,40,20,.06);overflow:hidden;transition:box-shadow .15s,transform .15s}
+.ins::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a)}
+.ins:hover{box-shadow:0 6px 18px rgba(60,40,20,.13);transform:translateY(-1px)}
+.ins.a1{--a:#B7793A}.ins.a2{--a:#2F7A4B}.ins.a3{--a:#2F6FA8}.ins.a4{--a:#C0503A}.ins.a5{--a:#8E5BB5}.ins.a6{--a:#00809C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ins.a2{--a:#7DCB98}:root:not([data-theme="light"]) .ins.a3{--a:#86B9E6}:root:not([data-theme="light"]) .ins.a4{--a:#F08A7C}:root:not([data-theme="light"]) .ins.a5{--a:#C59BE6}:root:not([data-theme="light"]) .ins.a6{--a:#2A9DB5}:root:not([data-theme="light"]) .ins{box-shadow:none}}
+:root[data-theme="dark"] .ins.a2{--a:#7DCB98}:root[data-theme="dark"] .ins.a3{--a:#86B9E6}:root[data-theme="dark"] .ins.a4{--a:#F08A7C}:root[data-theme="dark"] .ins.a5{--a:#C59BE6}:root[data-theme="dark"] .ins.a6{--a:#2A9DB5}:root[data-theme="dark"] .ins{box-shadow:none}
+.ins-h{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:700;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--a)}
+.ins-ic{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:15px;background:color-mix(in srgb,var(--a) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
+.ins-k{display:grid;gap:1px}.ins-w{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.05;color:var(--ink)}.ins-w b{color:var(--a)}
+.ins-s{font-size:12.5px;color:var(--muted)}.ins-s b{color:var(--a);font-weight:700;font-size:13.5px}
+.ins-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.ins-t td{padding:3px 0;border:0;vertical-align:middle}
+.ins-t td.n{width:20px;font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.ins-t tr:first-child td.n{color:var(--a)}
+.ins-t td.m{width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}.ins-t tr:first-child td.m{font-weight:600}.ins-t td.b{width:34%}
+.ins-t i{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--a) 30%,transparent)}.ins-t tr:first-child i{background:linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 60%,var(--surface)))}
+.ins-t td.r{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap;color:var(--ink);font-weight:600}
+.ins-n{font-size:11.5px;color:var(--muted);font-style:italic;border-top:1px dashed color-mix(in srgb,var(--a) 30%,var(--line));padding-top:6px}
 .kf-bars.rong div{grid-template-columns:118px 1fr auto}
 .kf-bars em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .kf-bars small{font-weight:700;font-variant-numeric:tabular-nums}
 .kf-c.a1{--a:#B7793A}.kf-c.a2{--a:#2F7A4B}.kf-c.a3{--a:#2F6FA8}.kf-c.a4{--a:#C0503A}.kf-c.a5{--a:#8E5BB5}.kf-c.a6{--a:#00809C}
@@ -4183,7 +4192,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.402';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.403';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4241,6 +4250,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.403', ngay:'05/12/2026', nd:['Ô phân tích (Tổng quan, Báo cáo, Bán hàng, Món) có decor: màu nhấn theo loại chỉ số, viền trái màu, nền nhuộm nhẹ, icon, số chính font tiêu đề, cột hạng 1–5, thanh hạng 1 chuyển màu; hỗ trợ giao diện tối']},
   {v:'v1.7.402', ngay:'05/12/2026', nd:['Bảng phân tích: giá trị 0 không vẽ chấm thanh (trước hiện chấm nhỏ dễ hiểu là có bán)']},
   {v:'v1.7.401', ngay:'05/12/2026', nd:['Tổng quan, Báo cáo, Bán hàng, Món: phần phân tích mới đổi sang kiểu báo cáo — ô chỉ số + bảng top có thanh so sánh + nhận xét, tên chỉ số theo cách gọi báo cáo (Kai’s facts vẫn giữ thẻ vui)']},
   {v:'v1.7.400', ngay:'05/12/2026', nd:['Insight chia ra các tab: Tổng quan thêm «Insight nổi bật» (30 ngày gần nhất: món bán chạy, đang lên, cặp món, thứ đông, nhịp giờ, đơn mấy ly, app chủ lực, app hay quầy)', 'Báo cáo thêm «Insight trong kỳ» (13 thẻ món · khách · app theo kỳ báo cáo)', 'Bán hàng thêm «Khách & app trong kỳ» (theo bộ lọc) — cùng một hàm với Kai’s facts']},
@@ -6052,8 +6062,8 @@ const kfChon = (a, ten) => ten.map(t => a.find(h => h.t === t)).filter(Boolean);
 const KF_TEN_PRO = {'Món bán chạy nhất':'Món bán chạy', 'Món đang lên':'Món tăng tỉ trọng · 14 ngày', 'Nhóm món được chuộng':'Cơ cấu nhóm món', 'Món gánh doanh thu':'Tỉ trọng doanh thu theo món', 'Món hay lên size L nhất':'Tỉ lệ size L theo món', 'Món mở hàng':'Món của đơn đầu ngày', 'Cặp món hay đi cùng':'Cặp món mua cùng đơn', 'Món kén khách nhất':'Món bán chậm',
   'App chủ lực':'Đơn theo app', 'Món khách app hay gọi':'Món bán qua app', 'Đơn app đầu tiên':'Đơn app đầu tiên', 'Giờ app đông nhất':'Ly app theo giờ', 'Mỗi đơn: app hay quầy?':'Giá trị đơn: app vs quầy', 'App theo tháng':'Ly app theo tháng', 'Đơn app to nhất':'Đơn app lớn nhất',
   'Thứ đông khách nhất':'Ly trung bình theo thứ', 'Nhịp giờ trong ngày':'Ly trung bình theo giờ', 'Tháng bán tốt nhất':'Ly / ngày theo tháng', 'Mỗi đơn mấy ly?':'Số ly mỗi đơn', 'Size L cả quán':'Tỉ lệ size L theo tháng', 'Ưu đãi đã trao':'Ưu đãi đã áp dụng', 'Chuỗi ngày mở bán liền':'Chuỗi ngày mở bán'};
-const kfPro = a => !a.length ? '' : a.map(x => '<div class="ins"><div class="ins-h">' + (KF_TEN_PRO[x.t] || x.t) + '</div><div class="ins-k"><span class="ins-w">' + x.w + '</span> <span class="ins-s">' + x.st + '</span></div>'
-  + (x.rank && x.rank.rows ? '<table class="ins-t">' + x.rank.rows.map(r => '<tr><td title="' + esc(r.ten) + '">' + esc(r.ten) + '</td><td class="b"><i style="width:' + r.p + '%"></i></td><td class="r">' + r.f + '</td></tr>').join('') + '</table>' : '')
+const kfPro = a => !a.length ? '' : a.map(x => '<div class="ins ' + (x.cls || '') + '"><div class="ins-h"><span class="ins-ic" aria-hidden="true">' + (x.em || '') + '</span>' + (KF_TEN_PRO[x.t] || x.t) + '</div><div class="ins-k"><span class="ins-w">' + x.w + '</span><span class="ins-s">' + x.st + '</span></div>'
+  + (x.rank && x.rank.rows ? '<table class="ins-t">' + x.rank.rows.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="m" title="' + esc(r.ten) + '">' + esc(r.ten) + '</td><td class="b"><i style="width:' + r.p + '%"></i></td><td class="r">' + r.f + '</td></tr>').join('') + '</table>' : '')
   + (x.fun ? '<div class="ins-n">' + x.fun + '</div>' : '') + '</div>').join('');
 const kfHm = m => Math.floor(m / 60) + ':' + p2(Math.round(m % 60)), kfNgay = k => k.slice(8, 10) + '/' + k.slice(5, 7), kfThang = k => 'T' + +k.slice(5, 7) + (k.slice(0, 4) === today().slice(0, 4) ? '' : '/' + k.slice(2, 4));
 function kfAppCards(O, o2 = {}){
