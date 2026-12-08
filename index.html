@@ -4211,7 +4211,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.413';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.414';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4269,6 +4269,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.414', ngay:'08/12/2026', nd:['Ảnh cà phê caramel / cà phê chocolate: ly + chai sốt Hershey’s bên cạnh (cùng kiểu ảnh app), thay ảnh ly trơn']},
   {v:'v1.7.413', ngay:'08/12/2026', nd:['Ảnh 4 món Oat Milk: ly món gốc + hộp Oatside (thay ảnh món gốc tạm dùng ở v1.7.412)', 'Giá chủ chốt: cà phê sữa / cacao sữa / cacao latte Oat Milk 20K, matcha Oat Milk 22K (app be · Shopee 29K / 32K = giá quán ÷ 0,705 làm tròn lên)']},
   {v:'v1.7.412', ngay:'08/12/2026', nd:['Món mới Oat Milk (sữa yến mạch Oatside, mã kho oat): cà phê sữa Oat Milk (cfo) 20K · cacao sữa Oat Milk (ccso) 20K · cacao latte Oat Milk (cclo) 20K · matcha Oat Milk (mto) 22K — công thức = món gốc, sữa tươi thay bằng Oatside cùng lượng; cfo size L cà phê 20 → 30 ml như cà phê sữa tươi; ảnh dùng ảnh món gốc; Sổ tay · Công thức thêm 4 món (cùng bot oat-v1 + Sheet Menu/CongThuc/Giá vốn ly)']},
   {v:'v1.7.411', ngay:'08/12/2026', nd:['Sổ tay · Công thức: thêm cà phê hạnh nhân, cà phê hạt phỉ (M 40 ml cf · 10 ml sữa đặc · 20 ml siro │ L 50 · 15 · 26), có ảnh — tự kiểm công thức sổ tay = hệ số size L đủ 13 món']},
@@ -7597,7 +7598,7 @@ function ganIconKpi(){
 }
 /** v1.7.154 (chủ nhờ 08/11): ảnh nhỏ của món (ảnh phiên Marketing, tai-lieu/mon/*.jpg 112 px) trước tên món trong mọi bảng có cột "Món".
  *  Món chưa có ảnh riêng: cacao đường cát dùng ảnh cacao sữa. v1.7.377 (04/12): cà phê đen / sữa phin có ảnh riêng = ly + phin ảnh thật bên cạnh; mọi ảnh ly đã vá vành. */
-const ANH_V = 4;   // v1.7.194: đổi số này mỗi lần thay ảnh tai-lieu/mon (cùng tên file → trình duyệt giữ ảnh cũ)
+const ANH_V = 5;   // v1.7.194: đổi số này mỗi lần thay ảnh tai-lieu/mon (cùng tên file → trình duyệt giữ ảnh cũ)
 const ANH_MON = {csm:'ca-phe-sua-may', cfm:'ca-phe-muoi', cdm:'ca-phe-den-may', csp:'ca-phe-sua-phin', cdp:'ca-phe-den-phin', cst:'ca-phe-sua-tuoi', bx:'bac-xiu', bxm:'bac-xiu-muoi',
   ccs:'cacao-sua', cc:'cacao-sua', ccl:'cacao-latte', ccm:'cacao-muoi', mt:'matcha-latte-2-tang', mtm:'matcha-muoi', pdh:'phindi-hanh-nhan', pdp:'phindi-hat-phi', pdch:'phindi-chocolate', pdc:'phindi-caramel',
   cfc:'ca-phe-caramel', cfch:'ca-phe-chocolate', cfhn:'ca-phe-hanh-nhan', cfhp:'ca-phe-hat-phi', mtc:'matcha-coffee', tsg:'tra-sua-gao-rang',
