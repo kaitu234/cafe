@@ -3632,7 +3632,8 @@ const laChoKem = r => CHO_KEM_RE.test(boDau(r.desc));   // hàng cho kèm (ly tr
 const THANG_KHO_KEM = '2026-11';   // v1.7.280: từ T11/2026 hàng cho kèm tính theo KHO THỰC (đếm xe + kho), tháng trước đó theo tiền mua
 const ngDM = k => k.slice(8, 10) + '/' + k.slice(5, 7), soLe = x => (Math.round(x * 100) / 100).toLocaleString('vi-VN');
 /** v1.7.280 (chủ quán 14/11: "cho vào giá vốn") — dòng sổ chi khối Giá vốn không vào công thức món nào (giấy chống tràn, hũ xốt, túi đựng ly…): tính vào PNL theo tiền mua, cùng dòng hàng cho kèm */
-const laBaoBiPhu = r => r.block === 'Giá vốn' && !laChoKem(r) && !laHdCu(r) && (() => { const ks = D.khoAll.filter(k => khopNL(k, r)); return !ks.length || !ks.some(k => Object.values(D.congThuc).some(ct => ct[k.ma])); })();
+const laBaoBiPhuCore = (r, khoAll) => r.block === 'Giá vốn' && !laChoKem(r) && !laHdCu(r) && !khoAll.some(k => khopNL(k, r));   // v1.7.415 (chủ 08/12: Oatside 229.000 bị trừ hết vào cho kèm hôm mua vì dashboard đọc CongThuc cũ chưa có cột oat): dòng KHỚP mã Kho không bao giờ là bao bì phụ — nguyên liệu đi giá vốn theo ly; có mã Kho mà chưa vào công thức → Kiểm chứng cảnh báo (b), không tự trừ tiền mua
+const laBaoBiPhu = r => laBaoBiPhuCore(r, D.khoAll);
 /** v1.7.280 — Hàng cho kèm theo kho thực của tháng m (hàm thuần, tuKiem thử). Mục = mục kho có dòng mua là hàng cho kèm (ly trà, trà sâm dứa, bịch trà).
  *  Tồn tổng tại thời điểm t = đếm xe gần nhất ≤ t + lấy ra xe sau đó + (đếm kho gần nhất ≤ t + mua sau ngày đếm − lấy ra xe sau đó).
  *  Mốc a = lần đếm xe đầu tiên từ 3 ngày trước đầu tháng · mốc b = lần đếm xe cuối cùng trong tháng (khác ngày a). Dùng = tồn(a) + mua (a, b] − tồn(b), đơn vị mua.
@@ -3902,7 +3903,7 @@ function doiChieuPnlCore(P, from, to, R, tk){
   return {tongHop, ket, gian, coDinh, khac: Math.abs(khac) < 1 ? 0 : khac};
 }
 /** v1.3 — Dòng sổ chi khối Giá vốn KHÔNG vào PNL (PNL tính giá vốn theo công thức × ly, không theo tiền mua), chỉ để minh bạch, không đổi số:
- *  (a) không khớp nguyên liệu nào trong tab Kho (dụng cụ…); (b) khớp nguyên liệu nhưng nguyên liệu đó không nằm trong công thức nào (vd cà phê bột, kem muối). */
+ *  (a) không khớp nguyên liệu nào trong tab Kho = bao bì phụ (từ v1.7.280 VÀO PNL theo tiền mua, chỉ liệt kê); (b) khớp mã Kho nhưng mã đó chưa nằm trong công thức nào → tiền mua CHƯA vào lãi (v1.7.415: không còn tự tính là bao bì phụ) — cần thêm công thức. */
 function chiKhongVaoPnl(){
   const dungCT = ma => Object.values(D.congThuc).some(ct => ct[ma]), a = [], b = [], cu = [];
   D.chi.filter(r => r.block === 'Giá vốn' && !laChoKem(r)).forEach(r => { if (laHdCu(r)) { cu.push(r); return; } const ks = D.khoAll.filter(k => khopNL(k, r));
@@ -4211,7 +4212,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.414';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.415';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4269,6 +4270,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.415', ngay:'08/12/2026', nd:['Sửa: nguyên liệu có mã Kho (vd sữa Oatside) không bao giờ bị tính nhầm là bao bì phụ — trước đây lúc dashboard còn đọc công thức cũ, 229.000 đ Oatside bị trừ hết vào cho kèm ngày mua', 'Kiểm chứng: cảnh báo khi có món mua có mã Kho mà chưa vào công thức nào (tiền mua chưa vào lãi); bao bì phụ không mã Kho vẫn tính theo tiền mua như cũ', 'Tự kiểm thêm 1 phép: luật bao bì phụ']},
   {v:'v1.7.414', ngay:'08/12/2026', nd:['Ảnh cà phê caramel / cà phê chocolate: ly + chai sốt Hershey’s bên cạnh (cùng kiểu ảnh app), thay ảnh ly trơn']},
   {v:'v1.7.413', ngay:'08/12/2026', nd:['Ảnh 4 món Oat Milk: ly món gốc + hộp Oatside (thay ảnh món gốc tạm dùng ở v1.7.412)', 'Giá chủ chốt: cà phê sữa / cacao sữa / cacao latte Oat Milk 20K, matcha Oat Milk 22K (app be · Shopee 29K / 32K = giá quán ÷ 0,705 làm tròn lên)']},
   {v:'v1.7.412', ngay:'08/12/2026', nd:['Món mới Oat Milk (sữa yến mạch Oatside, mã kho oat): cà phê sữa Oat Milk (cfo) 20K · cacao sữa Oat Milk (ccso) 20K · cacao latte Oat Milk (cclo) 20K · matcha Oat Milk (mto) 22K — công thức = món gốc, sữa tươi thay bằng Oatside cùng lượng; cfo size L cà phê 20 → 30 ml như cà phê sữa tươi; ảnh dùng ảnh món gốc; Sổ tay · Công thức thêm 4 món (cùng bot oat-v1 + Sheet Menu/CongThuc/Giá vốn ly)']},
@@ -4382,7 +4384,7 @@ function kiemData(){
   const bo = D.chiBo || [];
   add('Sổ chi: dòng có tiền nhưng thiếu STT / ngày (không vào tính toán)', bo.length ? 1 : 0, bo.length ? `${bo.length} dòng · ${fmt(bo.reduce((s, r) => s + r.amt, 0))} đ: ` + bo.slice(0, 5).map(r => `${esc(r.desc)} ${fmt(r.amt)} (${r.lyDo})`).join(' · ') : 'Không có', 'Điền STT và ngày trong sheet tháng');
   const CK = chiKhongVaoPnl();
-  add('Chi mua khối Giá vốn không vào PNL (PNL tính giá vốn theo công thức × ly)', CK.a.length || CK.b.length ? 1 : 0, CK.a.length || CK.b.length ? `(a) không khớp nguyên liệu nào: ${fmt(CK.tongA)} đ (${CK.a.map(r => `#${r.stt} ${r.desc} ${fmt(r.amt)}`).join(' · ') || '—'}) · (b) khớp nguyên liệu không có trong công thức: ${fmt(CK.tongB)} đ (${CK.b.map(r => `#${r.stt} ${r.desc} ${fmt(r.amt)} → ${r.nl}`).join(' · ') || '—'})` + (CK.cu.length ? ` · đã loại ${CK.cu.length} dòng hóa đơn cũ / không còn dùng` : '') : 'Không có' + (CK.cu.length ? ` (đã loại ${CK.cu.length} dòng hóa đơn cũ / không còn dùng: ${CK.cu.map(r => `#${r.stt} ${r.desc}`).join(' · ')})` : ''), 'Chủ quán phân loại: đổi Hạng mục / Khối (Đầu tư / Vận hành) hoặc thêm nguyên liệu vào Kho + CongThuc. Hóa đơn cũ hoặc nguyên liệu đã bỏ: ghi "(HĐ cũ)" hoặc "Không còn dùng" trong nội dung / chú thích để khỏi nhắc');
+  add('Chi mua có mã Kho nhưng chưa vào công thức nào (tiền mua chưa vào lãi) · bao bì phụ không mã Kho tính theo tiền mua', CK.b.length ? 1 : 0, CK.a.length || CK.b.length ? `(a) bao bì phụ, không khớp mã Kho (đã vào PNL theo tiền mua): ${fmt(CK.tongA)} đ (${CK.a.map(r => `#${r.stt} ${r.desc} ${fmt(r.amt)}`).join(' · ') || '—'}) · (b) có mã Kho, chưa vào công thức nào → chưa vào lãi: ${fmt(CK.tongB)} đ (${CK.b.map(r => `#${r.stt} ${r.desc} ${fmt(r.amt)} → ${r.nl}`).join(' · ') || '—'})` + (CK.cu.length ? ` · đã loại ${CK.cu.length} dòng hóa đơn cũ / không còn dùng` : '') : 'Không có' + (CK.cu.length ? ` (đã loại ${CK.cu.length} dòng hóa đơn cũ / không còn dùng: ${CK.cu.map(r => `#${r.stt} ${r.desc}`).join(' · ')})` : ''), 'Chủ quán phân loại: đổi Hạng mục / Khối (Đầu tư / Vận hành) hoặc thêm nguyên liệu vào Kho + CongThuc. Hóa đơn cũ hoặc nguyên liệu đã bỏ: ghi "(HĐ cũ)" hoặc "Không còn dùng" trong nội dung / chú thích để khỏi nhắc');
   const dvLy = D.khoAll.filter(k => (/ly/i.test(k.dvTinh) && !/^ly/i.test(k.dvTinh.trim())) || (!k.dvTinh.trim() && Object.values(D.congThuc).some(ct => ct[k.ma])));
   add('Nguyên liệu quy đổi theo ly nhưng đơn vị tính không bắt đầu bằng "ly" (sẽ bị cộng 5% hao hụt)', dvLy.length ? 1 : 0, dvLy.length ? dvLy.map(k => `${k.ten}: "${k.dvTinh || 'trống'}"`).join(', ') : 'Không có (miễn hao hụt: ' + D.khoAll.filter(k => /^ly/i.test(k.dvTinh.trim())).map(k => k.ten).join(', ') + ')', 'Sửa cột "Đơn vị tính" tab Kho thành "ly…" nếu chia theo ly thực tế');
   const nsKhongKy = D.chi.filter(r => r.block === 'Nhân sự' && r.amt && !r.kyL);   // v1.7.51: dòng lương không nhận ra kỳ / ID → có thể trùng tiền công bot
@@ -4467,6 +4469,8 @@ function tuKiem(){
         layKho:[{luc:tg('2026-11-06', 7), ma:'tt', sl:4}]};
       const r1 = choKemKhoCore(src, '2026-11'), r2 = choKemKhoCore(Object.assign({}, src, {kiemKho:src.kiemKho.filter(x => !(x.noi === 'xe' && x.dem === 2))}), '2026-11');
       ok('Hàng cho kèm theo kho thực: tồn đầu 8 + mua 10 − tồn cuối 13 = dùng 5 bịch = 5.000 đ; chỉ 1 lần đếm xe → báo thiếu, không đoán', r1.muc.length === 1 && gan(r1.muc[0].dung, 5, 1e-9) && gan(r1.muc[0].tien, 5000, 1e-6) && !r1.thieu.length && !r2.muc.length && r2.thieu.length === 1, r1.muc.length ? `dùng ${r1.muc[0].dung} · ${r1.muc[0].tien} đ` : JSON.stringify(r1.thieu)); }
+    { const kho = [{ma:'oat', hangMuc:'', noiDung:'sua yen mach|oatside'}], r = (desc, cat, block) => ({desc, cat, block: block || 'Giá vốn', k:'2026-12-08', m:'2026-12', amt:1}), b1 = laBaoBiPhuCore(r('Sữa yến mạch Oatside 5 hộp', 'Sữa tươi'), kho), b2 = laBaoBiPhuCore(r('Giấy chống tràn', 'Bao bì khác'), kho), b3 = laBaoBiPhuCore(r('Giấy chống tràn', 'Bao bì khác', 'Vận hành'), kho);
+      ok('Bao bì phụ: chỉ dòng Giá vốn KHÔNG khớp mã Kho (Oatside có mã oat → không bao giờ trừ vào cho kèm, kể cả lúc CongThuc chưa có cột oat)', !b1 && b2 && !b3, `oatside ${b1} · giấy chống tràn ${b2} · khối Vận hành ${b3}`); }
     // 15. Miễn hao hụt theo đơn vị tính bắt đầu bằng "ly"
     ok('Hao hụt: đơn vị tính "ly", "ly muối", "LY" → hệ số 1; "g", "ml", "cái", "" → 1,05', heSoHaoHut('ly') === 1 && heSoHaoHut('ly muối') === 1 && heSoHaoHut('LY') === 1 && heSoHaoHut('g') === 1 + HAO_HUT && heSoHaoHut('cái') === 1 + HAO_HUT && heSoHaoHut('') === 1 + HAO_HUT, 'ok');
     // 16. Thu chi vs PNL cùng phạm vi: lãi vận hành chỉ lệch do (ly × giá vốn/ly bình quân − giá vốn công thức) và chi cố định ước tính; không trừ 2 lần hàng cho kèm
