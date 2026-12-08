@@ -4211,7 +4211,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.410';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.411';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4269,6 +4269,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.411', ngay:'08/12/2026', nd:['Sổ tay · Công thức: thêm cà phê hạnh nhân, cà phê hạt phỉ (M 40 ml cf · 10 ml sữa đặc · 20 ml siro │ L 50 · 15 · 26), có ảnh — tự kiểm công thức sổ tay = hệ số size L đủ 13 món']},
   {v:'v1.7.410', ngay:'08/12/2026', nd:['Món mới: cà phê hạnh nhân (cfhn) · cà phê hạt phỉ (cfhp), 20K, nhóm Cà phê — công thức như cà phê caramel (cà phê 16 g, sữa đặc 10 ml, siro 20 ml), size L cà phê 40 → 50 ml, có ảnh món (cùng bot cfhn-v1 + Sheet Menu/CongThuc)']},
   {v:'v1.7.409', ngay:'08/12/2026', nd:['Lương: không cần báo ai làm ca nào — nhận ca theo giờ check-out / chốt ca: ra từ 11:30 = ca tới 12:00 (tính tới 12:00), ra trước 11:30 = ca 10:30. Luật trả không đổi (vào sớm ≤ 30p, sau giờ hết ca không trả). Bỏ cài riêng Duy T12 (cùng bot catheora-v1)']},
   {v:'v1.7.408', ngay:'05/12/2026', nd:['Ô theo tháng (ly app, ly/ngày, size L) cũng theo thứ tự thời gian: bỏ số hạng, tô đậm tháng cao nhất']},
@@ -5503,6 +5504,8 @@ const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ m�
     ['Cà phê sữa tươi', '20 ml cf · 60 ml ST · 15 ml đường', '30 ml cf · 80 ml ST · 20 ml đường', 'lắc 10 lần · sữa trước · rưới cf lên trên', 'cst'],
     ['Cà phê caramel', '40 ml cf · 10 ml sữa đặc · 20 ml siro caramel', '50 ml cf · 15 ml sữa đặc · 26 ml siro caramel', 'lắc 10 lần', 'cfc'],
     ['Cà phê chocolate', '40 ml cf · 15 ml sữa đặc · 20 ml siro chocolate', '50 ml cf · 20 ml sữa đặc · 26 ml siro chocolate', 'lắc 10 lần', 'cfch'],
+    ['Cà phê hạnh nhân', '40 ml cf · 10 ml sữa đặc · 20 ml siro hạnh nhân', '50 ml cf · 15 ml sữa đặc · 26 ml siro hạnh nhân', 'lắc 10 lần', 'cfhn'],
+    ['Cà phê hạt phỉ', '40 ml cf · 10 ml sữa đặc · 20 ml siro hạt phỉ', '50 ml cf · 15 ml sữa đặc · 26 ml siro hạt phỉ', 'lắc 10 lần', 'cfhp'],
     ['Cà phê muối', '30 ml cf · 25 ml sữa đặc · 2 muỗng', '40 ml cf · 33 ml sữa đặc · 2,5 muỗng', 'lắc 10 lần · cf + sữa đặc · kem phủ trên · rắc cacao', 'cfm'],
     ['Bạc xỉu muối', '20 ml cf · 25 ml sữa đặc · 40 ml ST · 2 muỗng', '30 ml cf · 33 ml sữa đặc · 50 ml ST · 2,5 muỗng', 'lắc 10 lần · sữa · rưới cf · kem trên cùng · rắc cacao', 'bxm'],
   ]],
@@ -5539,7 +5542,7 @@ let DD = [];
 const ddLuc = r => { const d = toDate(r[0]); return d ? d.toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'}) : esc(r[0]); };
 function renderSt(){ renderSoTay(); renderDaDoc(); renderQuizLs(); renderDanhBa(); }
 const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca-phe-sua-may', 'Cà phê đen phin':'ca-phe-den-phin', 'Cà phê sữa phin':'ca-phe-sua-phin', 'Bạc xỉu':'bac-xiu', 'Cà phê sữa tươi':'ca-phe-sua-tuoi', 'Cà phê caramel':'ca-phe-caramel',
-  'Cà phê chocolate':'ca-phe-chocolate', 'Cà phê muối':'ca-phe-muoi', 'Bạc xỉu muối':'bac-xiu-muoi', 'Cacao muối':'cacao-muoi', 'Matcha latte muối':'matcha-muoi', 'Cacao sữa':'cacao-sua', 'Cacao đường cát':'cacao-sua',
+  'Cà phê chocolate':'ca-phe-chocolate', 'Cà phê hạnh nhân':'ca-phe-hanh-nhan', 'Cà phê hạt phỉ':'ca-phe-hat-phi', 'Cà phê muối':'ca-phe-muoi', 'Bạc xỉu muối':'bac-xiu-muoi', 'Cacao muối':'cacao-muoi', 'Matcha latte muối':'matcha-muoi', 'Cacao sữa':'cacao-sua', 'Cacao đường cát':'cacao-sua',
   'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
