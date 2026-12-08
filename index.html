@@ -4212,7 +4212,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.416';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.417';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4270,6 +4270,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.417', ngay:'08/12/2026', nd:['Tài liệu: tờ in A5 «Mã món gõ tắt» làm lại — 28 món, mã đồng bộ pdhn · pdhp, thêm cà phê hạnh nhân / hạt phỉ và nhóm Oat Milk, gõ tắt mới (cso, cco, mc, cct…), dòng «Mã vị» đầu + đuôi', 'Tab Mã món: thêm ví dụ gõ món Oat Milk và mã vị mới']},
   {v:'v1.7.416', ngay:'08/12/2026', nd:['Mã món đồng bộ (chủ 08/12): Phindi hạnh nhân pdh → <b>pdhn</b>, Phindi hạt phỉ pdp → <b>pdhp</b>, cùng đuôi vị với cà phê (hn hạnh nhân · hp hạt phỉ · ch chocolate · c caramel); đơn cũ trong DonHang cũng đã đổi mã, số không đổi', 'Gõ tắt: cột Gõ tắt tab Menu thêm cách nhân viên hay gõ (cms, cmm, cps, cct, mc, cso, cco…); mã cũ pdh / pdp gõ vẫn được (bot @314)', 'Tab Mã món: mục Quy tắc đặt mã viết lại theo đầu mã + đuôi vị']},
   {v:'v1.7.415', ngay:'08/12/2026', nd:['Sửa: nguyên liệu có mã Kho (vd sữa Oatside) không bao giờ bị tính nhầm là bao bì phụ — trước đây lúc dashboard còn đọc công thức cũ, 229.000 đ Oatside bị trừ hết vào cho kèm ngày mua', 'Kiểm chứng: cảnh báo khi có món mua có mã Kho mà chưa vào công thức nào (tiền mua chưa vào lãi); bao bì phụ không mã Kho vẫn tính theo tiền mua như cũ', 'Tự kiểm thêm 1 phép: luật bao bì phụ']},
   {v:'v1.7.414', ngay:'08/12/2026', nd:['Ảnh cà phê caramel / cà phê chocolate: ly + chai sốt Hershey’s bên cạnh (cùng kiểu ảnh app), thay ảnh ly trơn']},
@@ -5454,7 +5455,7 @@ const TAI_LIEU = [
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 1', mo:'Xe, dù, bảng giá, menu treo và standee vòm cà phê muối 18K tại 429 Phan Huy Ích', ngay:'04/11/2026', anh:'anh-quan-1.jpg'},
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 2', mo:'Xe, dù, bảng giá và standee vòm cà phê muối dán giá khuyến mãi 10K', ngay:'04/11/2026', anh:'anh-quan-2.jpg'},
   {nhom:'Pha chế & bán hàng', ten:'Mã QR MoMo nhận tiền', mo:'KAI CAFÉ 429 PHAN HUY ÍCH · QR thế hệ 2.0, khách quét bằng MoMo hoặc app ngân hàng bất kỳ · in đặt tại quầy', ngay:'05/11/2026', anh:'qr-momo.jpg', file:[['Ảnh gốc để in', 'qr-momo.jpg']]},
-  {nhom:'Pha chế & bán hàng', ten:'Mã món gõ tắt', mo:'22 món theo tab Menu 05/12 (thêm cà phê caramel, cà phê chocolate, cacao muối, matcha coffee, trà sữa gạo rang), 4 nhóm Cà phê · Cacao · Phindi · Matcha & trà sữa · cách gõ đơn nhanh trên bot: size L, gộp ly, tv, mang ly, tặng, upsize, app · in A5', ngay:'05/12/2026', anh:'ma-mon-go-tat.png', file:[['PDF in A5', 'ma-mon-go-tat.pdf']]},
+  {nhom:'Pha chế & bán hàng', ten:'Mã món gõ tắt', mo:'28 món theo tab Menu 08/12 (thêm cà phê hạnh nhân, cà phê hạt phỉ, nhóm Oat Milk), mã đồng bộ pdhn · pdhp (đầu pd / cf + đuôi vị hn · hp · ch · c), gõ tắt nhân viên hay dùng (cso, cco, mc, cct…) · cách gõ đơn nhanh: size L, gộp ly, tv, mang ly, tặng, upsize, app · in A5', ngay:'08/12/2026', anh:'ma-mon-go-tat.png', file:[['PDF in A5', 'ma-mon-go-tat.pdf']]},
   {nhom:'Pha chế & bán hàng', ten:'Thẻ thành viên · bản dùng', mo:'Bản chủ chọn in · Một hạng duy nhất · giảm 2.000đ mỗi ly, mọi món, mọi ngày · nhấn mạnh giữ lại thẻ dùng nhiều lần · mặt sau có mã QR Zalo · 90 × 54 mm in 2 mặt (cùng kiểu thiệp cảm ơn)', ngay:'20/11/2026', anh:'the-thanh-vien.png', file:[['PDF in 2 mặt (tràn 2 mm)', 'the-thanh-vien_in-2-mat.pdf'], ['Mặt trước', 'the-thanh-vien_mat-truoc.png'], ['Mặt sau', 'the-thanh-vien_mat-sau.png']]},
   {nhom:'Pha chế & bán hàng', ten:'Thiệp kèm đơn mang đi', mo:'Bỏ vào túi đơn mang đi · mặt trước: Cảm ơn bạn! · lời cảm ơn & ghi nhận góp ý · mặt sau: Kai mới mở quán, đơn có sai sót mong bạn thông cảm và nhắn Zalo (mã QR Zalo như in ly); Kai Café hỗ trợ bồi hoàn nếu sai sót nghiêm trọng · mở cửa từ 5:30 · 90 × 54 mm in 2 mặt, cùng khổ thẻ thành viên', ngay:'20/11/2026', anh:'thiep-don-mang-di.png', file:[['PDF in 2 mặt (tràn 2 mm)', 'thiep-don-mang-di_in-2-mat.pdf'], ['Mặt trước', 'thiep-don-mang-di_mat-truoc.png'], ['Mặt sau', 'thiep-don-mang-di_mat-sau.png']]},
   {nhom:'Pha chế & bán hàng', ten:'Sticker tròn: thân thiết −2K', mo:'Ø 10 cm dán standee vòm cạnh BEST SELLER · khách hàng thân thiết giảm 2K mỗi ly, T2–T6 (trừ T7, CN)', ngay:'03/11/2026', anh:'sticker-than-thiet-2K.png', file:[['PDF A4 bộ dán standee (3 loại)', 'sticker-tron_A4_bo-dan-standee.pdf'], ['PDF A4 (−2K & +5K)', 'sticker-tron_A4.pdf']]},
@@ -5472,7 +5473,7 @@ const TAI_LIEU = [
   {nhom:'Nhân sự', ten:'Tuyển dụng nhân viên ca sáng', mo:'Ca 05:30–10:30, thu nhập theo giờ, công việc, yêu cầu · đăng nhóm / dán quầy', ngay:'24/10/2026', anh:'tuyen-dung-ca-sang.png'}
 ];
 /* v1.7.382: ảnh tài liệu thay mà giữ tên file → thêm số ở đây (service worker lưu ảnh cùng tên mãi) */
-const TL_V = {'ma-mon-go-tat.png':2, 'ma-mon-go-tat.pdf':2, 'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':6, 'cong-thuc-M-L.png':10};
+const TL_V = {'ma-mon-go-tat.png':3, 'ma-mon-go-tat.pdf':3, 'menu-clean.png':2, 'cong-thuc-M-L-co-anh.png':6, 'cong-thuc-M-L.png':10};
 function renderTl(){
   const u = f => 'tai-lieu/' + encodeURI(f) + (TL_V[f] ? '?v=' + TL_V[f] : ''), nhom = [...new Set(TAI_LIEU.map(x => x.nhom))];
   $('tlList').innerHTML = nhom.map(n => `<div class="tlh">${esc(n)}</div><div class="tlg">` + TAI_LIEU.filter(x => x.nhom === n).map(x => x.cho
@@ -6678,7 +6679,7 @@ const KM_RIENG = {mt:15000, mtm:17000, pdhn:20000, pdc:20000, pdhp:20000, pdch:2
 const giaDangBan = (ma, giaMenu, k) => laCuoiTuanKM(k) ? DONG_GIA_TUAN.gia : !isPromo(k) ? giaMenu : (ma in KM_RIENG ? (KM_RIENG[ma] || giaMenu) : PROMO_GIA);
 /** Cột F tab Menu → danh sách cách gõ tắt (cách nhau dấu phẩy hoặc chấm phẩy) */
 const tatMon = v => txt(v).split(/[,;]/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-const QO_VI_DU = [['2 muối ck', '2 cà phê muối, chuyển khoản'], ['bx muối 2', '2 bạc xỉu muối'], ['mt muối', '1 matcha latte muối'], ['sm2 dm', '2 cà phê sữa máy + 1 cà phê đen máy'], ['muối hết rồi', 'không thành đơn (bot không hiểu đây là đơn)']];
+const QO_VI_DU = [['2 muối ck', '2 cà phê muối, chuyển khoản'], ['bx muối 2', '2 bạc xỉu muối'], ['mt muối', '1 matcha latte muối'], ['sm2 dm', '2 cà phê sữa máy + 1 cà phê đen máy'], ['cso 2 cco', '2 cà phê sữa Oat Milk + 1 cacao sữa Oat Milk'], ['pdhn cfhp l', '1 Phindi hạnh nhân + 1 cà phê hạt phỉ size L'], ['muối hết rồi', 'không thành đơn (bot không hiểu đây là đơn)']];
 /** v1.7.38 — tab GoTatHoc (bot gotathoc-tab-v1): dòng 1 tiêu đề "Cụm gõ" · "Mã món" · "Tên món" · "Học lúc" · "Số lần" → {mã món (viết thường): [cụm…]}. Đọc theo tên cột; không có tab → {} */
 function docGoTatHoc(rows){
   const out = {}; if (!rows || !rows.length) return out;
