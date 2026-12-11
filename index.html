@@ -1992,7 +1992,7 @@ function parseWorkbook(wb){
     const t = toDate(r[1]);
     if (txt(r[10]).toUpperCase() !== 'OK'){ if (txt(r[10]).toUpperCase() === 'HUY') D.cancel.push({id:txt(r[0]), k, tt:num(r[8]), sl:num(r[6]), nv:txt(r[3])}); return; }
     D.orders.push({id:txt(r[0]), k, t, min: t ? t.getHours() * 60 + t.getMinutes() : null, h: t ? t.getHours() : null, nv:txt(r[3]) || '—', ma:txt(r[4]), mon:txt(r[5]) || txt(r[4]), sl:num(r[6]), gia:num(r[7]), tt:num(r[8]), pt: (p => p === 'CK' || p === 'BE' || p === 'XANH' || p === 'SHOPEE' || p === 'GRAB' ? p : 'TM')(txt(r[9]).toUpperCase()),   // v1.7.134 (bot apptv-v1 @205): J = BE / XANH là đơn app — đơn giá đã là thực nhận; tiền app để riêng, không vào TM/CK/chốt ca/quỹ
-      hs: num(r[12]) > 0 ? num(r[12]) : 1, tv: /th[aà]nh\s*vi[eê]n/i.test(txt(r[11])), ml: /mang\s*ly/i.test(txt(r[11])), tang: /t[ặa]ng \(mua 5/i.test(txt(r[11])), dtg: (m => m ? (/kai/i.test(m[1]) ? 'kai' : 'lau') : '')(/gi[aá] (nh[aâ]n vi[eê]n kai|nh[aà] h[aà]ng l[aẩ]u)/i.exec(txt(r[11]))),   /* v1.7.275: đơn giá riêng bot GIA_DOI_TUONG (kai 10K, lau 15K) */ up: /free\s*upsize/i.test(txt(r[11])), gop: +((/g[ộo]p (\d+) ly/i.exec(txt(r[11])) || [])[1]) || 1, sz: /size l[ớo]n/i.test(txt(r[11]))});   /* v1.7.290: gộp N ly (thẻ TV giảm N lần như bot) · size lớn khách trả */   // v1.7.262: bot km-v1 ghi "Tặng (mua 5 tặng 1)" (ly tặng 0đ, L thì +5K) / "Free upsize (mua 3)" (công thức L, giá M)   // v1.7.221: đơn khách mang ly / bình (bot mangly-v1 ghi "Mang ly −2.000/ly", 1 ly mang = −2.000)   // v1.7.110: đơn thẻ thành viên (bot ghi chú "Thành viên −2.000/ly")   // v1.7.66: cột M = hệ số công thức (size lớn 1,3; trống = 1)
+      hs: num(r[12]) > 0 ? num(r[12]) : 1, tv: /th[aà]nh\s*vi[eê]n/i.test(txt(r[11])), ml: /mang\s*ly/i.test(txt(r[11])), tang: /t[ặa]ng \(mua 5/i.test(txt(r[11])), dtg: (m => m ? (/kai/i.test(m[1]) ? 'kai' : 'lau') : '')(/gi[aá] (nh[aâ]n vi[eê]n kai|nh[aà] h[aà]ng l[aẩ]u)/i.exec(txt(r[11]))),   /* v1.7.275: đơn giá riêng bot GIA_DOI_TUONG (kai 10K, lau 15K) */ up: /free\s*upsize/i.test(txt(r[11])), gop: +((/g[ộo]p (\d+) ly/i.exec(txt(r[11])) || [])[1]) || 1, sz: /size l[ớo]n/i.test(txt(r[11])), oat: txt(r[11]).normalize('NFC').includes(DOI_SUA.ghi), tp: topDoc(txt(r[11]))});   /* v1.7.421 (bot topping-v1): đổi sữa Oatside + topping ghi ở cột L */   /* v1.7.290: gộp N ly (thẻ TV giảm N lần như bot) · size lớn khách trả */   // v1.7.262: bot km-v1 ghi "Tặng (mua 5 tặng 1)" (ly tặng 0đ, L thì +5K) / "Free upsize (mua 3)" (công thức L, giá M)   // v1.7.221: đơn khách mang ly / bình (bot mangly-v1 ghi "Mang ly −2.000/ly", 1 ly mang = −2.000)   // v1.7.110: đơn thẻ thành viên (bot ghi chú "Thành viên −2.000/ly")   // v1.7.66: cột M = hệ số công thức (size lớn 1,3; trống = 1)
   });
   rowsOf(wb, 'Menu').slice(1).forEach(r => { if (txt(r[0])) D.menu[txt(r[1])] = {ma:txt(r[0]), gia:num(r[2]), nhom:txt(r[3]), ban: r[4] !== false && String(r[4]).toUpperCase() !== 'FALSE', tat:tatMon(r[5])}; });
   // ChiPhi: Ngày · Thời gian · Người ghi · Số tiền · Nội dung · Nguồn · Trạng thái · Sổ chi (H = "202610:47" nếu /chiphi đã tự ghi vào dòng 47 sổ Chi T10-2026; trống = chưa vào sổ)
@@ -2374,7 +2374,7 @@ function tinhKhoCore(src){
   const trongCua = k => theoTh ? coNgay.has(k) : k >= tu7 && k <= tk, nd7 = theoTh ? ngayTh.length : tu7 <= tk ? nDays(tu7, tk) : 0;
   const layTong = (ma, tu, den, ds = lay) => ds.reduce((s, x) => x.ma === ma && (!tu || x.luc > tu) && (!den || x.luc <= den) ? s + x.sl : s, 0);
   return src.khoAll.filter(k => k.quyDoi > 0 || k.theoDoi).map(k => {
-    const dungCua = o => { const ct = ctTheoNgay(src.congThuc[String(o.ma).toLowerCase()], src.dinhLuongCu || [], o.k, o.ma); return k.quyDoi > 0 && ct && ct[k.ma] && !mlBoNL(o, k.ma) ? ct[k.ma] * heSoNL(o.hs, k.dvTinh, k.ma, o.ma, o.k) * o.sl / k.quyDoi : 0; };
+    const dungCua = o => { const ct = ctTheoNgay(src.congThuc[String(o.ma).toLowerCase()], src.dinhLuongCu || [], o.k, o.ma); return k.quyDoi > 0 ? luongLy(ct, k, o, src.congThuc) * o.sl / k.quyDoi : 0; };   // v1.7.421: + topping, đổi sữa st → oat
     const muaRows = src.chi.filter(r => khopNL(k, r) && !laHdCu(r)), tongMua = muaRows.reduce((s, r) => s + r.qty, 0), tongDung = src.orders.reduce((s, o) => s + dungCua(o), 0);
     const muaSau = kk => muaRows.filter(r => r.k > kk).reduce((s, r) => s + r.qty, 0), dungSau = tu => src.orders.filter(o => o.t ? o.t > tu : o.k > dk(tu)).reduce((s, o) => s + dungCua(o), 0);
     const ks = src.kiemKho.filter(x => x.ma === k.ma && x.luc).sort((a, b) => a.luc - b.luc), cuoi = noi => ks.filter(x => (x.noi || 'cu') === noi).pop() || null;
@@ -2518,8 +2518,8 @@ const duNgay = () => khoTheoDoi().filter(x => x.ngay != null).map(x => ({ten:x.t
 /** Giá vốn/ly bình quân theo công thức, gia quyền theo số ly từng món đã bán (món chưa có công thức bị bỏ qua) */
 function cogsTheoCT(){
   const G = giaNL(), by = {}; let t = 0, n = 0;
-  D.orders.forEach(o => { const kh = o.ma + '|' + (o.hs || 1) + '|' + (o.ml ? 1 : ''); by[kh] = (by[kh] || 0) + o.sl; });   // v1.7.370: tách đơn mang ly (bỏ tiền ly / ly trà / nắp, mọi tháng — cùng Sheet Giá vốn ly E54 → C5 → Tổng hợp!E5)   // v1.7.93: nhân hệ số ly (size lớn, ly gộp) như cột Giá vốn × ly của Sheet
-  Object.entries(by).forEach(([kh, ly]) => { const [ma, hs, ml] = kh.split('|'), g = mlC(giaVonMon(ma, G, undefined, +hs), ml ? {ml:true} : null); if (g.gv != null && Object.keys(g.nl).length){ t += g.gv * ly; n += ly; } });   // v1.3: món không có nguyên liệu nào có giá (vd thiếu tab Kho) không được tính là giá vốn 0
+  D.orders.forEach(o => { const kh = o.ma + '|' + (o.hs || 1) + '|' + (o.ml ? 1 : '') + '|' + (o.oat ? 1 : '') + '|' + (o.tp ? JSON.stringify(o.tp) : ''); by[kh] = (by[kh] || 0) + o.sl; });   // v1.7.421: + đổi sữa / topping   // v1.7.370: tách đơn mang ly (bỏ tiền ly / ly trà / nắp, mọi tháng — cùng Sheet Giá vốn ly E54 → C5 → Tổng hợp!E5)   // v1.7.93: nhân hệ số ly (size lớn, ly gộp) như cột Giá vốn × ly của Sheet
+  Object.entries(by).forEach(([kh, ly]) => { const [ma, hs, ml, oat, tp] = kh.split('|'), g = mlC(giaVonMon(ma, G, undefined, +hs), ml || oat || tp ? {ml:!!ml, oat:!!oat, tp:tp ? JSON.parse(tp) : null, ma, hs:+hs} : null); if (g.gv != null && Object.keys(g.nl).length){ t += g.gv * ly; n += ly; } });   // v1.3: món không có nguyên liệu nào có giá (vd thiếu tab Kho) không được tính là giá vốn 0
   return n ? t / n : null;
 }
 /** Lương/ngày TB = (Tiền công + chuyên cần chia đều + thưởng ly + thưởng − phạt) của nhân viên ÷ số ngày VỪA có bán VỪA có chấm công.
@@ -4213,7 +4213,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.420';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.421';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4271,6 +4271,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.421', ngay:'11/12/2026', nd:['<b>Topping &amp; đổi sữa Oatside</b> (cùng bot topping-v1, Sheet): nhân viên gõ sau món <code>+shot</code> · <code>+phin</code> · <code>+kem</code> · <code>+matcha</code> · <code>+cacao</code> · <code>+oat</code> — tiền cộng vào ly (quán 5/5/3/7/5K, oat +2K; app 8/8/5/10/8K, oat +3K), không tính thêm ly', 'Giá vốn + tồn kho tính thêm topping theo tab CongThuc (dòng tp*, không nhân size) và đổi sữa tươi → Oatside đúng lượng của món; Tự kiểm thêm 1 dòng']},
   {v:'v1.7.420', ngay:'09/12/2026', nd:['Tiền mặt theo đợt làm việc (tab Hôm nay, Doanh thu thuần): thêm cột <b>Đã nhận</b> — chủ tick khi nhân viên đã bàn giao tiền mặt đợt đó; lưu theo từng ngày ở tab Sheet <b>NhanTienMat</b>, đợt có thêm ngày mới thì hiện «nhận 2/3 ngày · còn …», dòng Tổng ghi tiền mặt chưa nhận', 'Ngày đã nhận mà tiền mặt bị sửa sau đó → báo «số đổi» · nhân viên chỉ xem, không tick được']},
   {v:'v1.7.419', ngay:'08/12/2026', nd:['Tài liệu: <b>Menu cầm tay · bản khối</b> thay bản clean — 5 khối màu riêng, đủ 6 món mới (hạnh nhân, hạt phỉ, 4 món Oat Milk), sticker thành viên / mang ly / mua 5 tặng 1, QR thanh toán, tem BÁN CHẠY, chân so sánh ly M 360ml │ L 500ml']},
   {v:'v1.7.418', ngay:'08/12/2026', nd:['Tài liệu: thêm <b>Tờ món mới A2 dọc</b> — 12 món đều tem MỚI (Oat Milk 4 · matcha coffee, trà sữa gạo rang · cà phê hạnh nhân / hạt phỉ / caramel / chocolate có chai siro · Phindi caramel / chocolate), tiêu đề «Thử ngay món mới!!!» font poster mang ly · thay bảng món mới A3']},
@@ -4856,6 +4857,10 @@ function tuKiem(){
     { const sl = FIN_THANG.reduce((a, r) => a + r.lai, 0), qc = FIN_THANG.length ? FIN_THANG[FIN_THANG.length - 1].quy : null;
       ok('v1.7.62: bảng Tổng hợp theo tháng — cộng lãi các tháng = lãi Thu chi; tiền cuối tháng cuối = tiền quỹ còn lại', FIN.lai == null || (gan(sl, FIN.lai, 1) && (qc == null || gan(qc, FIN.cash, 1))), `Σ lãi ${fmt(sl)} vs ${fmt(FIN.lai)} · quỹ ${fmt(qc)} vs ${fmt(FIN.cash)}`); }
     // 63. v1.7.66: size lớn — hệ số 1,3 nhân nguyên liệu, trừ đơn vị "cái"
+    ok('v1.7.421: topping / đổi sữa Oatside (bot topping-v1) — đọc ghi chú «Topping +N …» đúng mã, kho cộng topping không nhân size, đổi sữa chuyển sữa tươi sang Oatside × size; đơn thường không đổi',
+      (() => { const t = topDoc('GrabFood · giá app 33.000 · Topping +1 shot cà phê máy +2 kem muối thêm · ít đá'), ctA = {csm:{cf:18}, bx:{cf:8, st:40}, tpm:{cf:18}, tpk:{kb:1}}, cf = {ma:'cf', dvTinh:'g'}, st = {ma:'st', dvTinh:'ml'}, oa = {ma:'oat', dvTinh:'ml'};
+        return t && t.tpm === 1 && t.tpk === 2 && !t.tpp && topDoc('ít đá') === null && luongLy(ctA.csm, cf, {ma:'csm', hs:1, tp:{tpm:2}}, ctA) === 54 && luongLy(ctA.bx, st, {ma:'bx', hs:1.3, k:'2026-12-11', oat:true}, ctA) === 0 && Math.abs(luongLy(ctA.bx, oa, {ma:'bx', hs:1.3, k:'2026-12-11', oat:true}, ctA) - 52) < 1e-9 && luongLy(ctA.bx, st, {ma:'bx', hs:1}, ctA) === 40 && xtC(ctA, {ml:false}) === ctA; })(),
+      D.orders.filter(o => o.tp || o.oat).length + ' dòng đơn có topping / đổi sữa');
     ok('v1.7.367: giá vốn đơn mang ly bỏ tiền ly / ly trà / nắp, đơn thường giữ nguyên', (c => mlC(c, {ml:true}).gv === 6000 && !('ly' in mlC(c, {ml:true}).nl) && mlC(c, {ml:false}) === c && mlC(c, null) === c)({gv:7500, coCT:true, nl:{cf:5000, ly:1200, nap:300, st:1000}}), '');
     ok('v1.7.365: đơn mang ly không trừ ly / ly trà / nắp khỏi kho (bot MANG_LY.boNL); ống hút, cà phê vẫn trừ; đơn thường vẫn trừ ly', mlBoNL({ml:true}, 'ly') && mlBoNL({ml:true}, 'LYH') && mlBoNL({ml:true}, 'nap') && !mlBoNL({ml:true}, 'ong') && !mlBoNL({ml:true}, 'cf') && !mlBoNL({ml:false}, 'ly') && !mlBoNL(null, 'ly'), D.orders.filter(o => o.ml).length + ' dòng đơn mang ly');
     ok('v1.7.66: size lớn (DonHang cột M = 1,3) nhân lượng nguyên liệu × 1,3, riêng nguyên liệu đơn vị "cái" (ly, nắp, ống hút, túi) vẫn 1 cái / ly; đá viên không đổi, đường × 1,3; trống = 1', heSoNL(1.3, 'g') === 1.3 && heSoNL(1.3, 'ml') === 1.3 && heSoNL(1.3, 'cái') === 1 && heSoNL(1.3, ' Cái ') === 1 && heSoNL(1.3, 'ly', 'da') === 1 && heSoNL(1.3, 'ly', 'dgc') === 1.3 && heSoNL(1, 'g') === 1 && heSoNL(undefined, 'g') === 1 && D.orders.every(o => o.hs > 0), D.orders.filter(o => o.hs !== 1).length + ' dòng đơn size lớn');
@@ -4977,7 +4982,7 @@ function haoHutKyCore(src){
   const ai = (a, b) => { const c = [...new Set(cong.filter(x => ms(x.vao) < ms(b) && ms(x.ra || x.vao) > ms(a)).map(x => x.nv))]; return c.length ? c : [...new Set(src.orders.filter(o => trong(o, a, b)).map(o => o.nv))]; };
   const tong = [], xe = [], kho = [], ctO = new Map(), ctCua = o => { let c = ctO.get(o); if (c === undefined) ctO.set(o, c = ctTheoNgay(src.congThuc[String(o.ma).toLowerCase()], src.dinhLuongCu || [], o.k, o.ma) || null); return c; };   // v1.7.247: nhớ công thức theo ngày của từng đơn
   src.khoAll.filter(k => k.quyDoi > 0 && k.theoDoi).forEach(k => {   // chỉ mục đang theo dõi (tab Kho cột K)
-    const dO = new Map(), dungCua = o => { let v = dO.get(o); if (v === undefined){ const ct = ctCua(o); dO.set(o, v = ct && ct[k.ma] && !mlBoNL(o, k.ma) ? ct[k.ma] * heSoNL(o.hs, k.dvTinh, k.ma, o.ma, o.k) * o.sl / k.quyDoi : 0); } return v; };
+    const dO = new Map(), dungCua = o => { let v = dO.get(o); if (v === undefined){ const ct = ctCua(o); dO.set(o, v = luongLy(ct, k, o, src.congThuc) * o.sl / k.quyDoi); } return v; };
     const coCT = Object.values(src.congThuc).some(ct => ct[k.ma]), gia = src.gia && src.gia[k.ma] > 0 ? src.gia[k.ma] : null, tien = h => gia == null ? null : h * gia;
     const muaRows = src.chi.filter(r => khopNL(k, r) && !laHdCu(r)), tongMua = muaRows.reduce((s, r) => s + r.qty, 0);
     const ks = src.kiemKho.filter(x => x.ma === k.ma && x.luc).sort((a, b) => ms(a.luc) - ms(b.luc)), cuoiNgay = a => a.filter((x, i) => i === a.length - 1 || dk(a[i + 1].luc) !== dk(x.luc)), xs = cuoiNgay(ks.filter(x => x.noi === 'xe')), hs = cuoiNgay(ks.filter(x => x.noi === 'kho'));   // v1.7.x: đếm lại trong cùng ngày (vd 23/10 ly 23 cây → sửa 1.150) → chỉ lấy lần CUỐI của ngày, tránh báo hụt giả
@@ -7018,9 +7023,42 @@ const ctKhoa = k => k ? DINH_LUONG_CU.map((h, i) => k <= h.den ? i : '').join(''
 /** v1.7.66 (bot sizelon-v1, chủ quán 19/10): hệ số công thức size lớn (DonHang cột M) nhân lượng nguyên liệu, TRỪ nguyên liệu đơn vị tính "cái" (ly, nắp, ống hút, túi: vẫn 1 cái / ly) */
 const ML_BO_NL = new Set(['ly', 'lyh', 'nap']);   /* v1.7.365 (chủ 02/12, bot mlkho-v1 MANG_LY.boNL): đơn khách mang ly → kho không trừ ly / ly trà / nắp; ống hút, cà phê… vẫn trừ */
 const mlBoNL = (o, ma) => !!(o && o.ml) && ML_BO_NL.has(String(ma || '').toLowerCase());
+/* v1.7.421 (chủ chốt 11/12/2026, bot topping-v1 TOPPING / DOI_SUA): topping «+shot / +phin / +kem / +matcha / +cacao» và đổi sữa Oatside «+oat» gõ SAU món.
+   Tiền cộng vào đơn giá ly (không thêm dòng, không thêm ly). Ghi chú DonHang: «Topping +N <tên>» (tên = cột B dòng tp* tab CongThuc) · «Đổi sữa Oatside».
+   Kho / giá vốn: topping = CongThuc dòng mã tp* × N (không nhân size) · đổi sữa = lượng sữa tươi (st) của món chuyển sang Oatside (oat), × hệ số size như st.
+   Cùng Sheet: Giá vốn ly!E54 (dòng tp* = giá vốn × số phần đã bán; món + chênh oat − st), O13 các tab Chi, Bảng kho!D8. */
+const TOPPING = {tpm:{ten:'shot cà phê máy', gia:5000, app:8000}, tpp:{ten:'shot cà phê phin', gia:5000, app:8000}, tpk:{ten:'kem muối thêm', gia:3000, app:5000}, tpmt:{ten:'shot matcha', gia:7000, app:10000}, tpcc:{ten:'shot cacao', gia:5000, app:8000}};
+const DOI_SUA = {ghi:'Đổi sữa Oatside', tu:'st', sang:'oat', gia:2000, app:3000};
+/** Ghi chú → {mã tp*: số phần / ly} hoặc null */
+function topDoc(gc){
+  const s0 = String(gc || '').normalize('NFC'); if (!s0.includes('Topping +')) return null;
+  const o = {}; Object.entries(TOPPING).forEach(([ma, t]) => { const m = new RegExp('\\+(\\d+) ' + t.ten + '(?![\\wÀ-ỹ])').exec(s0); if (m && +m[1] > 0) o[ma] = +m[1]; });
+  return Object.keys(o).length ? o : null;
+}
+/** Lượng nguyên liệu k (đv tính) cho 1 ly của đơn o: món (ct = công thức theo ngày bán) × hệ số size, đổi sữa st → oat, bỏ ly/nắp khi mang ly; + topping (ctAll[tp*], không nhân size). Cùng bot luongLyDon_ */
+function luongLy(ct, k, o, ctAll){
+  let g = ct ? ct[k.ma] || 0 : 0; const doi = !!(o && o.oat) && !!ct && ct[DOI_SUA.tu] > 0;
+  if (doi && k.ma === DOI_SUA.tu) g = 0; else if (doi && k.ma === DOI_SUA.sang) g += ct[DOI_SUA.tu];
+  let v = g && !mlBoNL(o, k.ma) ? g * heSoNL(o.hs, k.dvTinh, k.ma, o.ma, o.k) : 0;
+  if (o && o.tp && ctAll) Object.entries(o.tp).forEach(([m, n]) => { const t = ctAll[m]; if (t && t[k.ma]) v += t[k.ma] * n; });
+  return v;
+}
+let G_XT = null, G_XT_D = null;   // giá nguyên liệu cho topping / đổi sữa (tính lại khi nạp dữ liệu mới)
+const gXT = () => { if (G_XT_D !== D){ G_XT_D = D; G_XT = giaNL(); } return G_XT; };
+/** Giá vốn 1 ly c (giaVonMon, đã qua mang ly) + đổi sữa (chênh oat − st) + topping (giá vốn dòng tp* × N) của đơn o */
+function xtC(c, o){
+  if (!o || (!o.oat && !o.tp) || !c || !c.coCT || c.gv == null) return c;
+  const G = gXT(), nl = Object.assign({}, c.nl); let gv = c.gv;
+  if (o.oat){ const ct = ctTheoNgay(D.congThuc[String(o.ma).toLowerCase()], DINH_LUONG_CU, o.k, o.ma), l = ct && ct[DOI_SUA.tu], a = giaChotNL(G, DOI_SUA.tu, o.k), b = giaChotNL(G, DOI_SUA.sang, o.k);
+    if (l > 0 && a && b && a.gia != null && b.gia != null){ const xs = l * heSoNL(o.hs, a.k.dvTinh, DOI_SUA.tu, o.ma, o.k) * a.gia * heSoHaoHut(a.k.dvTinh), xo = l * heSoNL(o.hs, b.k.dvTinh, DOI_SUA.sang, o.ma, o.k) * b.gia * heSoHaoHut(b.k.dvTinh);
+      gv += xo - xs; nl[DOI_SUA.tu] = (nl[DOI_SUA.tu] || 0) - xs; if (Math.abs(nl[DOI_SUA.tu]) < 1e-6) delete nl[DOI_SUA.tu]; nl[DOI_SUA.sang] = (nl[DOI_SUA.sang] || 0) + xo; } }
+  if (o.tp) Object.entries(o.tp).forEach(([ma, n]) => { const t = giaVonMon(ma, G, o.k, 1); if (t.coCT && t.gv != null){ gv += t.gv * n; Object.entries(t.nl).forEach(([x, v]) => { nl[x] = (nl[x] || 0) + v * n; }); } });
+  return Object.assign({}, c, {gv, nl});
+}
 /* v1.7.367 (chủ 02/12 "bỏ luôn"): giá vốn 1 ly của đơn mang ly bỏ tiền ly / ly trà / nắp (cùng Sheet O13 tab Chi: trừ mlTru). c = kết quả giaVonMon, o = dòng đơn */
 const ML_C = new WeakMap();   // v1.7.368: tháng đã chốt (GiaNLChot) giữ giá vốn lúc chốt → không bỏ tiền ly (cùng Sheet O13 T10, T11)
-function mlC(c, o){
+function mlC(c, o){ return xtC(mlC0(c, o), o); }   // v1.7.421: + topping / đổi sữa Oatside
+function mlC0(c, o){
   if (!o || !o.ml || thangChot(o.k) || !c || !c.coCT || !c.nl || ![...ML_BO_NL].some(x => x in c.nl)) return c;
   let r = ML_C.get(c);
   if (!r){ const nl = Object.assign({}, c.nl); let gv = c.gv; ML_BO_NL.forEach(x => { if (x in nl){ gv -= nl[x]; delete nl[x]; } }); r = Object.assign({}, c, {gv, nl}); ML_C.set(c, r); }
@@ -7269,7 +7307,7 @@ function renderPerf(){
     const ngayBan = [...new Set(D.orders.map(o => o.k))].filter(k => k < tk && loaiNgay(k) !== 'km10').sort(),   // bỏ ngày 10K (đông gấp đôi) khỏi so xu hướng
       n14 = ngayBan.slice(-14), p14 = ngayBan.slice(-28, -14), s14 = new Set(n14), sp = new Set(p14), m30 = addDays(tk, -30);
     const O14 = D.orders.filter(o => s14.has(o.k)), Op = D.orders.filter(o => sp.has(o.k)), O30 = D.orders.filter(o => o.k > m30 && o.k <= tk), khoM = Object.fromEntries(D.khoAll.map(k => [k.ma, k]));
-    const dungCT = (k, list) => list.reduce((s, o) => { const ct = ctTheoNgay(D.congThuc[String(o.ma).toLowerCase()], DINH_LUONG_CU, o.k, o.ma); return s + (k.quyDoi > 0 && ct && ct[k.ma] && !mlBoNL(o, k.ma) ? ct[k.ma] * heSoNL(o.hs, k.dvTinh, k.ma, o.ma, o.k) * o.sl / k.quyDoi : 0); }, 0);
+    const dungCT = (k, list) => list.reduce((s, o) => { const ct = ctTheoNgay(D.congThuc[String(o.ma).toLowerCase()], DINH_LUONG_CU, o.k, o.ma); return s + (k.quyDoi > 0 ? luongLy(ct, k, o, D.congThuc) * o.sl / k.quyDoi : 0); }, 0);
     const nl = tinhKho().filter(x => x.nhip > 0 && khoM[x.ma] && (x.dungCT || khoM[x.ma].kemLy > 0) && !NL_MUA_NGAY.has(String(x.ma).toLowerCase())).map(x => { const k = khoM[x.ma];
       const u = list => x.dungCT ? dungCT(k, list) : k.kemLy * list.reduce((s, o) => s + o.sl, 0);
       const d14 = n14.length ? u(O14) / n14.length : null, dp = p14.length >= 7 ? u(Op) / p14.length : null, xh = d14 != null && dp > 0 ? d14 / dp - 1 : null;
