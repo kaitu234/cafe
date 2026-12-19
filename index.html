@@ -1138,6 +1138,7 @@ html.mcap{background:var(--paper)}
     </div>
     <div class="card" id="sec-dtt-bang">
       <div class="ct">Bảng doanh thu hằng ngày <span class="nt">· cùng số với tab Doanh thu của Sheet</span></div>
+      <div id="dttApp" style="display:none;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px"></div>   <!-- v1.7.430 -->
       <div class="tblwrap"><table id="tDtt"></table></div>
     </div>
     <div class="card" id="sec-dtt-thang">
@@ -4217,7 +4218,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.429';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.430';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4275,6 +4276,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.430', ngay:'19/12/2026', nd:['Doanh thu thuần · Bảng doanh thu hằng ngày: thêm cột <b>Đã chuyển app</b> — chủ tick ngay trên dashboard khi sàn đã trả tiền app ngày đó (ghi thẳng ô ĐÃ CHUYỂN TIỀN APP VÀO QUỸ CK tab Doanh thu, tiền app ngày đó cộng quỹ CK như tick tay). Trên bảng có dòng tổng tiền app chưa tick + nút <b>Tick hết</b> (bấm 2 lần cho chắc).']},
   {v:'v1.7.429', ngay:'18/12/2026', nd:['Tiền mặt theo đợt (Hôm nay + Doanh thu thuần): thêm chip mỗi người làm ca «đang giữ» bao nhiêu tiền mặt = tiền các ngày đã chốt mà chủ chưa tick Đã nhận, trong tháng đang xem. Chỉ chủ thấy; số không đổi gì khác.']},
   {v:'v1.7.428', ngay:'18/12/2026', nd:['Topping mới «+sua» = thêm sữa tươi 3K tại quầy (gõ sau món, vd bx +sua). Đọc ghi chú «Topping +N sữa tươi thêm», trừ kho sữa tươi theo CongThuc dòng tpst. App tạm chưa bán (bot suathem-v1).']},
   {v:'v1.7.427', ngay:'15/12/2026', nd:['Sổ chi cột M «Trả bằng» thêm GRAB / SHOPEE: khoản sàn tự trừ vào tiền app (quảng cáo Grab…). Vẫn tính chi phí và lãi như chi thường, nhưng không trừ tiền mặt / CK: trừ vào tiền app chưa vào quỹ của đúng sàn đó (thẻ 🛵 App ghi phần đã trừ). Ngày chi đã tick ĐÃ CHUYỂN TIỀN APP thì trừ CK (tiền sàn chuyển về đã trừ sẵn)','Danh mục thêm hạng mục «Quảng cáo» (khối Vận hành). Cùng Sheet (Quỹ tiền bảng S:V, ô L6 / N6, ô dòng tiền O22 các tab Chi) và bot /quytien (@323)']},
@@ -6701,7 +6703,7 @@ function renderDtt(){
   const lyNgay = {}; D.orders.forEach(o => { lyNgay[o.k] = (lyNgay[o.k] || 0) + o.sl; });
   const days = rangeDays(S.from, S.to).filter(k => dayOk(k) && NT[k] && (NT[k].tt || NT[k].bot));
   const rows = days.map(k => { const d = NT[k], ly = lyNgay[k] || 0;
-    return {k, thu:thu(k), tm:d.tm, ck:d.ck, app:d.app, be:d.be, xanh:d.xanh, shopee:d.shopee, grab:d.grab, tt:d.tt, bot:d.bot, lech: d.chot ? d.tt - d.bot : null, ly, gia: ly ? d.tt / ly : null, chot:d.chot, note:SH.note[k] || ''}; });
+    return {k, thu:thu(k), tm:d.tm, ck:d.ck, app:d.app, be:d.be, xanh:d.xanh, shopee:d.shopee, grab:d.grab, tt:d.tt, bot:d.bot, lech: d.chot ? d.tt - d.bot : null, ly, gia: ly ? d.tt / ly : null, chot:d.chot, note:SH.note[k] || '', da:D.daChuyenApp.has(k)}; });
   const T = rows.reduce((a, r) => { a.tt += r.tt; a.tm += r.tm; a.ck += r.ck; a.app += r.app; a.bot += r.bot; a.ly += r.ly; a.lech += r.lech || 0; a.chot += r.chot ? 1 : 0; return a; }, {tt:0, tm:0, ck:0, app:0, bot:0, ly:0, lech:0, chot:0});
   const n = rows.length, chua = rows.filter(r => !r.chot).length;
   $('dttKpis').innerHTML = `
@@ -6723,11 +6725,12 @@ function renderDtt(){
   $('dttCmt').innerHTML = !n ? 'Chưa có ngày bán trong kỳ.' : `Kỳ ${dShort(S.from)} → ${dShort(S.to)}: thực thu <b>${fmt(T.tt)} đ</b> (tiền mặt ${fmt(T.tm)} · CK ${fmt(T.ck)}${T.app ? ` · app để riêng ${fmt(T.app)}` : ''}), bot ghi ${fmt(T.bot)} đ, lệch <b class="${T.lech < 0 ? 'dn' : ''}">${T.lech > 0 ? '+' : ''}${fmt(T.lech)} đ</b>.${chua ? ` <span class="pill warn">${chua} ngày chưa chốt ca</span> đang tạm lấy theo đơn bot.` : ''} Ngày đã chốt: thực thu = đơn bot + chênh két, tiền mặt = tm lúc chốt ca (cột C tab Doanh thu), còn lại là CK.`;
   table({id:'tDtt', rows, sortDefault:{k:'k', d:-1}, total:{tm:T.tm, ck:T.ck, app:T.app, tt:T.tt, bot:T.bot, lech:T.lech, ly:T.ly, gia: T.ly ? T.tt / T.ly : null}, cols:[
     {k:'k', l:'Ngày', f:(v, r) => r && r.thu ? `${r.thu} ${dShort(v)}` : ''},
-    {k:'tm', l:'Tiền mặt', r:1, f:fmt}, {k:'ck', l:'Chuyển khoản', r:1, f:fmt}, ...(T.app ? [{k:'app', l:'🛵 App (riêng)', r:1, f:v => v ? fmt(v) : '—'}] : []), {k:'tt', l:'Thực thu', r:1, heat:1, f:fmt},
+    {k:'tm', l:'Tiền mặt', r:1, f:fmt}, {k:'ck', l:'Chuyển khoản', r:1, f:fmt}, ...(T.app ? [{k:'app', l:'🛵 App (riêng)', r:1, f:v => v ? fmt(v) : '—'}] : []), ...(T.app && VAI === 'chu' ? [{k:'da', l:'Đã chuyển app', f:(v, r) => oDaApp(r)}] : []), {k:'tt', l:'Thực thu', r:1, heat:1, f:fmt},
     {k:'bot', l:'Bot ghi', r:1, f:fmt}, {k:'lech', l:'Lệch', r:1, f:v => v == null ? '—' : v === 0 ? '<span class="up">khớp</span>' : (v > 0 ? '+' : '') + fmt(v), cls:v => v ? (v < 0 ? 'dn' : '') : ''},
     {k:'ly', l:'Ly', r:1, f:fmt}, {k:'gia', l:'Giá TB/ly', r:1, f:v => v == null ? '—' : fmt(Math.round(v))},
     {k:'chot', l:'Chốt ca', f:(v, r) => !r || r.thu === undefined ? '' : v ? '<span class="pill good">✓</span>' : '<span class="pill warn">chưa</span>'},
     {k:'note', l:'Ghi chú', f:v => v ? `<span class="muted" style="font-size:11.5px">${esc(v)}</span>` : ''}]});
+  veDttApp(rows);
   const thang = {}; Object.values(NT).forEach(d => { const m = d.k.slice(0, 7); thang[m] = (thang[m] || 0) + d.tt; });
   const tk = today(), mNay = tk.slice(0, 7), ms = [...new Set(Object.keys(thang).concat([mNay]))].sort().filter(m => thang[m] || m === mNay);   // tháng đã có doanh thu + tháng này
   table({id:'tDttThang', rows:ms.map(m => { const tt = thang[m] || 0, mt = SH.mucTieu[m] || null, nd = Object.values(NT).filter(d => d.k.slice(0, 7) === m && (d.tt || d.bot)).length;
@@ -6738,6 +6741,42 @@ function renderDtt(){
       {k:'mt', l:'Mục tiêu', r:1, f:v => v ? fmt(v) : '—'}, {k:'dat', l:'%Đạt', r:1, f:v => v == null ? '—' : pct(v), cls:v => v == null ? '' : v >= 1 ? 'lxp' : ''},
       {k:'nhip', l:'Dự phóng cả tháng', r:1, f:v => v == null ? '' : fmt(v)}]});
 }
+
+/* v1.7.430 (chủ 19/12: "tab doanh thu thuần cho nút tick đã chuyển tiền app cho lẹ") — ô tick ĐÃ CHUYỂN TIỀN APP VÀO QUỸ CK ngay trong bảng Doanh thu hằng ngày + nút tick hết các ngày chưa tick trong kỳ.
+ * Ghi THẲNG ô cột L tab Doanh thu (Dashboard.gs daapp-v1) — cùng ô chủ / Claude tick tay → appQuyCore, Sheet O22, bot không đổi cách tính. Chỉ chủ. 1 ô / ngày cho mọi sàn (chủ chốt 23/11). */
+function oDaApp(r){
+  if (!r || r.thu === undefined || !r.app) return '';
+  const tl = [r.be ? 'be ' + fmt(r.be) : '', r.xanh ? 'Xanh SM ' + fmt(r.xanh) : '', r.shopee ? 'Shopee ' + fmt(r.shopee) : '', r.grab ? 'Grab ' + fmt(r.grab) : ''].filter(Boolean).join(' · ');
+  return `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer" title="${esc(tl)} — tick = sàn đã trả tiền ngày này vào tài khoản (tiền app ngày này cộng quỹ CK)"><input type="checkbox" data-daapp="${r.k}"${r.da ? ' checked' : ''} aria-label="Đã chuyển tiền app ngày ${dShort(r.k)}" style="width:16px;height:16px;accent-color:var(--s1, #5a3a22)">${r.da ? '<span class="up" style="font-size:11.5px">đã vào CK</span>' : '<span class="muted" style="font-size:11.5px">chưa</span>'}</label>`;
+}
+function veDttApp(rows){
+  const el = $('dttApp'); if (!el) return;
+  const chua = VAI === 'chu' ? rows.filter(r => r.app && !r.da && r.k < today()) : [];
+  el.style.display = chua.length ? 'flex' : 'none';
+  if (!chua.length){ el.innerHTML = ''; return; }
+  const tien = chua.reduce((a, r) => a + r.app, 0);
+  el.innerHTML = `<span class="chip" style="padding:5px 12px;background:var(--warn-bg);border-color:var(--warn)">🛵 Tiền app chưa tick đã chuyển (trong kỳ, trước hôm nay): <b class="num">${fmt(tien)}</b> · ${chua.length} ngày</span><button class="chip" type="button" style="padding:5px 12px;cursor:pointer;font-weight:600;border-color:var(--s1, #5a3a22)" data-daappall="${chua.map(r => r.k).join(',')}" data-tien="${tien}">✓ Tick hết ${chua.length} ngày</button><span class="muted" style="font-size:11.5px">hoặc tick từng ngày ở cột «Đã chuyển app» · ngày có 2 sàn mà mới 1 sàn trả thì chờ đủ rồi mới tick</span>`;
+}
+/** Sửa luôn bản số gốc (RES_GOC) để vẽ lại / xem như nhân viên không mất tick vừa ghi */
+function daAppVaoRes(da){
+  const rv = RES_GOC && RES_GOC.sheets && RES_GOC.sheets['Doanh thu']; if (!rv) return;
+  const h = dongTieuDeDT(rv); if (h < 0) return;
+  const c = rv[h].slice(0, 15).findIndex(x => /^ĐÃ CHUYỂN TIỀN APP/i.test(txt(x))); if (c < 0) return;
+  rv.forEach((r, i) => { if (i <= h) return; const d = toDate(r[0]); if (!d) return; while (r.length <= c) r.push(null); r[c] = da.has(dk(d)); });
+}
+function daApp(ds, on){
+  if (VAI !== 'chu') return;
+  const cu = new Set(D.daChuyenApp); ds.forEach(k => { if (on) D.daChuyenApp.add(k); else D.daChuyenApp.delete(k); }); render();
+  apiGet({api:'daapp', k:KEY, u:USER, d:ds.join(','), on:on ? 1 : 0}).then(r => {
+    if (!r || r.err) throw new Error(r && r.err === 'key' ? 'Phiên đăng nhập hết hạn, tải lại trang.' : (r && r.err) || 'Lỗi (Apps Script chưa có bản daapp-v1?)');
+    D.daChuyenApp = new Set(r.da || []); daAppVaoRes(D.daChuyenApp); render();
+    toast(on ? `✅ Đã tick chuyển tiền app ${ds.length > 1 ? ds.length + ' ngày' : 'ngày ' + dShort(ds[0])} → cộng quỹ CK (tab Doanh thu cột L)` : `Đã bỏ tick chuyển tiền app ngày ${ds.map(dShort).join(', ')}`);
+  }).catch(e => { D.daChuyenApp = cu; render(); toast('⚠ Chưa ghi được: ' + esc(e.message), true); });
+}
+document.addEventListener('change', e => { const i = e.target; if (i && i.matches && i.matches('input[data-daapp]')) daApp([i.dataset.daapp], i.checked); });
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button[data-daappall]'); if (!b) return;
+  if (!b.dataset.xn){ b.dataset.xn = '1'; b.textContent = `Bấm lần nữa: tick ${b.dataset.daappall.split(',').length} ngày · ${fmt(+b.dataset.tien)} đ`; setTimeout(() => { if (b.isConnected && b.dataset.xn){ delete b.dataset.xn; b.textContent = `✓ Tick hết ${b.dataset.daappall.split(',').length} ngày`; } }, 4000); return; }
+  b.disabled = true; daApp(b.dataset.daappall.split(','), true); });
 
 /* ============ mã món & order nhanh (v1.7.17) ============
  * Tab hướng dẫn gõ order trên bot (bản gotat-v1 của bot, 15/10/2026): bảng mã món lấy từ tab Menu (cột F "Gõ tắt (cách nhau dấu phẩy)"), quy tắc mã, cách order nhanh, ví dụ, giá.
