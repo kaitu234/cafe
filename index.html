@@ -4218,7 +4218,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.7.430';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.7.431';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4276,6 +4276,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.7.431', ngay:'19/12/2026', nd:['Topping sữa: «+sua» sữa tươi thêm (Milk Secret 3,8%) lên <b>5K</b>, bán cả trên app · topping mới «+oatthem» = <b>sữa Oatside thêm 5K</b> (khác «+oat» = đổi sữa). Đọc ghi chú «Topping +N sữa Oatside thêm», trừ kho Oatside 40 ml/phần theo CongThuc dòng tpoat (bot suathem2-v1).']},
   {v:'v1.7.430', ngay:'19/12/2026', nd:['Doanh thu thuần · Bảng doanh thu hằng ngày: thêm cột <b>Đã chuyển app</b> — chủ tick ngay trên dashboard khi sàn đã trả tiền app ngày đó (ghi thẳng ô ĐÃ CHUYỂN TIỀN APP VÀO QUỸ CK tab Doanh thu, tiền app ngày đó cộng quỹ CK như tick tay). Trên bảng có dòng tổng tiền app chưa tick + nút <b>Tick hết</b> (bấm 2 lần cho chắc).']},
   {v:'v1.7.429', ngay:'18/12/2026', nd:['Tiền mặt theo đợt (Hôm nay + Doanh thu thuần): thêm chip mỗi người làm ca «đang giữ» bao nhiêu tiền mặt = tiền các ngày đã chốt mà chủ chưa tick Đã nhận, trong tháng đang xem. Chỉ chủ thấy; số không đổi gì khác.']},
   {v:'v1.7.428', ngay:'18/12/2026', nd:['Topping mới «+sua» = thêm sữa tươi 3K tại quầy (gõ sau món, vd bx +sua). Đọc ghi chú «Topping +N sữa tươi thêm», trừ kho sữa tươi theo CongThuc dòng tpst. App tạm chưa bán (bot suathem-v1).']},
@@ -7087,7 +7088,7 @@ const mlBoNL = (o, ma) => !!(o && o.ml) && ML_BO_NL.has(String(ma || '').toLower
    Tiền cộng vào đơn giá ly (không thêm dòng, không thêm ly). Ghi chú DonHang: «Topping +N <tên>» (tên = cột B dòng tp* tab CongThuc) · «Đổi sữa Oatside».
    Kho / giá vốn: topping = CongThuc dòng mã tp* × N (không nhân size) · đổi sữa = lượng sữa tươi (st) của món chuyển sang Oatside (oat), × hệ số size như st.
    Cùng Sheet: Giá vốn ly!E54 (dòng tp* = giá vốn × số phần đã bán; món + chênh oat − st), O13 các tab Chi, Bảng kho!D8. */
-const TOPPING = {tpm:{ten:'shot cà phê máy', gia:5000, app:8000}, tpp:{ten:'shot cà phê phin', gia:5000, app:8000}, tpk:{ten:'kem muối thêm', gia:3000, app:5000}, tpmt:{ten:'shot matcha', gia:7000, app:10000}, tpcc:{ten:'shot cacao', gia:5000, app:8000}, tpst:{ten:'sữa tươi thêm', gia:3000, app:3000}};   /* v1.7.428: +sua = sữa tươi thêm 3K (bot suathem-v1) */
+const TOPPING = {tpm:{ten:'shot cà phê máy', gia:5000, app:8000}, tpp:{ten:'shot cà phê phin', gia:5000, app:8000}, tpk:{ten:'kem muối thêm', gia:3000, app:5000}, tpmt:{ten:'shot matcha', gia:7000, app:10000}, tpcc:{ten:'shot cacao', gia:5000, app:8000}, tpst:{ten:'sữa tươi thêm', gia:5000, app:5000}, tpoat:{ten:'sữa Oatside thêm', gia:5000, app:5000}};   /* v1.7.431: sữa tươi thêm 5K (quầy + app) + sữa Oatside thêm 5K (bot suathem2-v1, CongThuc tpoat) */   /* v1.7.428: +sua = sữa tươi thêm 3K (bot suathem-v1) */
 const DOI_SUA = {ghi:'Đổi sữa Oatside', tu:'st', sang:'oat', gia:2000, app:3000};
 /** Ghi chú → {mã tp*: số phần / ly} hoặc null */
 function topDoc(gc){
