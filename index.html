@@ -4092,13 +4092,13 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.8.0';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.8.1';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
   sd:{nguon:'Kai chốt 25ml cào bằng; hộp 1,284kg ≈ 1.000ml (chủ đo 31/10/2026)', tin:3, cach:'Rót hết 1 hộp bằng ly đong 25ml, đếm số ly; /kiemkho sd'},
   st:{nguon:'Bịch 220ml ghi trên bao bì; 40ml / 60ml theo thẻ HCN; 9.000 đ/bịch (sổ chi)', tin:3, cach:'Đã rõ; /kiemkho st định kỳ'},
-  mt:{nguon:'Kai chốt 3g/ly; 435.000 đ / 500g (sổ chi)', tin:3, cach:'Cân 3 lần múc thực tế'},
+  mt:{nguon:'Kai chốt 4 g/ly từ 05/12 (trước 3 g); 435.000 đ / 500g (sổ chi)', tin:3, cach:'Cân 3 lần múc thực tế'},
   cc:{nguon:'Kai chốt: hũ 500 g; 7 g/ly từ 13/10/2026 (17/10 chủ chốt: từ 16/10 vẫn 7 g, không giảm xuống 4,9 g), 10 g tới hết 12/10 (lịch DINH_LUONG_CU); giá chỉ tính hũ mới 160.000 đ = 320 đ/g (Kho cột G: cacao|-cacao hu cu, bỏ hũ cũ 140.000)', tin:3, cach:'Cân 3 lần múc thực tế; /kiemxe cc so với số ước tính'},
   kb:{nguon:'Kai chốt 12/10: 1 hộp kem béo làm kem muối bán tầm 21 ly (trước đó chia thử 4 hộp / 39 ly = 9,75); 33.000 đ / hộp (hoá đơn HCN 4773)', tin:2, cach:'Đánh 1 hộp, đếm số ly (2 muỗng) làm được; cân 1 muỗng kem'},
   km:{nguon:'Không có trong công thức – dòng sổ chi "Kem muối 30.000 đ" chưa rõ là kem làm sẵn hay muối hồng', tin:1, cach:'Xác nhận dòng sổ chi đó là gì'},
@@ -4122,8 +4122,8 @@ const THE_HCN = [   // thẻ công thức HCN (ảnh 11/10/2026) so với tab Co
   {ma:'cfm', mon:'Cà phê muối', nl:'cf', the:'30ml cà phê', q:12},
   {ma:'cfm', mon:'Cà phê muối', nl:'sd', the:'25ml sữa đặc', q:25},
   {ma:'ccs', mon:'Cacao sữa', nl:'sd', the:'30ml sữa đặc', q:30, chot:'Kai chốt 25ml (cào bằng)'},
-  {ma:'ccs', mon:'Cacao sữa', nl:'st', the:'40ml sữa tươi', q:40},
-  {ma:'mt', mon:'Matcha latte', nl:'mt', the:'3g matcha', q:3},
+  {ma:'ccs', mon:'Cacao sữa', nl:'st', the:'40ml sữa tươi', q:40, chot:'Chủ chốt 22/12: M 30 · L 40 ml'},
+  {ma:'mt', mon:'Matcha latte', nl:'mt', the:'3g matcha', q:3, chot:'Chủ chốt 05/12: M 4 g · L 5 g'},
   {ma:'mt', mon:'Matcha latte', nl:'sd', the:'30ml sữa đặc', q:30, chot:'Kai chốt 25ml (cào bằng)'},
   {ma:'mt', mon:'Matcha latte', nl:'st', the:'60ml sữa tươi', q:60},
 ];
@@ -4150,6 +4150,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.8.1', ngay:'22/12/2026', nd:['<b>Cacao sữa</b> từ 22/12 tính sữa tươi size M 30 · L 40 ml (trước 20 / 26). Ly bán tới hết 21/12 giữ lượng cũ. Cùng Sheet CongThuc + Giá vốn ly mục 5.', '<b>Trà sữa gạo rang</b> ngừng bán: tắt ở Menu, bỏ khỏi bảng công thức và bảng mã món. Đơn cũ vẫn giữ.', 'Kiểm chứng: bỏ báo nhầm lệch giá menu ở đơn app (be, Grab, Shopee, Xanh ghi tiền thực nhận) · matcha 4 g và cacao sữa 30 ml ghi rõ chủ đã chốt.']},
   {v:'v1.8.0', ngay:'22/12/2026', nd:['<b>Bản gọn: 18 tab còn 9</b> (chủ 22/12). Tab có nhiều mục thì chọn mục ở hàng nút dưới tiêu đề: Tổng quan + Báo cáo · Bán hàng + Món + Hiệu suất · Tiền = Doanh thu thuần + Thu chi · Lãi lỗ = PNL + Kế hoạch · Kho + Hao hụt · Nhân sự + Kai\'s facts · Sổ tay + Tài liệu + Mã món.', '<b>Bỏ bảng trùng</b>: Bán theo món còn 1 bảng ở mục Món (thêm %ly, size L, ly/ngày, kỳ trước, ± ly); bảng từng tháng ở Tổng quan có thêm mục tiêu và %đạt; Phân tích món · khách · app chỉ còn ở Món và Bán hàng; biểu đồ TM / CK theo ngày còn 1 ở Doanh thu thuần (thêm đường số ly); bỏ Nhân viên nhập đơn, Giá vốn theo ngày ở Hao hụt, và Khung giờ, Cơ cấu món, Két ở Báo cáo.', '<b>Bỏ phần khuyến mãi đã hết hạn</b>: 2 bảng khuyến mãi ở Món và cột "nếu vẫn đồng giá 10K" ở Kế hoạch. Ngày cũ vẫn phân loại như trước.', 'Kai\'s facts gập theo nhóm, bấm để mở. Cách tính không đổi.']},
   {v:'v1.7.436', ngay:'22/12/2026', nd:['<b>Nắp ly</b> (chủ chốt 22/12: ly mua về có sẵn nắp): từ 01/12 giá vốn món không cộng thêm nắp lẻ. T10, T11 giữ nguyên số đã chốt. Nắp lẻ mua thêm tính như bao bì phụ, chia đều 3 tháng.']},
   {v:'v1.7.435', ngay:'19/12/2026', nd:['2 ảnh <b>Công thức size M │ L</b> thêm đủ món 08/12: cà phê hạnh nhân, cà phê hạt phỉ + nhóm mới <b>Oat Milk</b> (cà phê sữa, cacao sữa, cacao latte, matcha) · Phindi tách 2 thẻ (3 vị · chocolate) · ảnh cao hơn khổ giấy (chỉ dùng PNG). ANH_CT thêm icon 4 món Oat Milk (bảng Công thức ở Sổ tay cũng có ảnh).']},
@@ -4239,7 +4240,7 @@ function kiemData(){
   add('Đơn gần nhất', !dn ? 2 : (Date.now() - dn.getTime()) / 36e5 > 30 ? 1 : 0, dn ? `Lúc ${p2(dn.getHours())}:${p2(dn.getMinutes())} ${dShort(dk(dn))}` : 'Chưa có đơn', 'Quán nghỉ thì bỏ qua');
   const lạ = [...new Set(D.orders.filter(o => !D.menu[o.mon]).map(o => o.mon))];
   add('Món bán nhưng không có trong tab Menu', lạ.length ? 2 : 0, lạ.length ? lạ.join(', ') : 'Khớp hết', 'Thêm món vào tab Menu');
-  const lech = D.orders.filter(o => !laNgayKM(o.k) && !KM_TAY.includes(o.k) && !o.tang && !o.dtg && (o.hs || 1) === 1 /* v1.7.93: size lớn (+5k) và ly gộp (giá × N) không phải lệch giá */ && D.menu[o.mon] && D.menu[o.mon].gia && o.gia !== giaMenuDon(o));   /* v1.7.274: đơn thành viên / mang ly đã giảm 2K/ly theo luật bot — giá đúng = menu − giảm, không phải lệch */
+  const lech = D.orders.filter(o => !laApp(o) /* v1.8.1: đơn app ghi tiền thực nhận, không so giá menu */ && !laNgayKM(o.k) && !KM_TAY.includes(o.k) && !o.tang && !o.dtg && (o.hs || 1) === 1 /* v1.7.93: size lớn (+5k) và ly gộp (giá × N) không phải lệch giá */ && D.menu[o.mon] && D.menu[o.mon].gia && o.gia !== giaMenuDon(o));   /* v1.7.274: đơn thành viên / mang ly đã giảm 2K/ly theo luật bot — giá đúng = menu − giảm, không phải lệch */
   add('Đơn lệch giá menu ngoài đợt khuyến mãi', lech.length ? 1 : 0, lech.length ? `${lech.length} dòng (vd ${dShort(lech[0].k)} ${lech[0].mon} ${fmt(lech[0].gia)} ≠ ${fmt(giaMenuDon(lech[0]))})` : 'Không có', 'Kiểm tra giá nhập hoặc cập nhật Menu');
   const xau = D.orders.filter(o => !(o.sl > 0) || !(o.gia >= 0) || Math.abs(o.sl * o.gia - o.tt) > 1);
   add('Dòng đơn sai số học (SL ≤ 0 hoặc SL × giá ≠ thành tiền)', xau.length ? 2 : 0, xau.length ? `${xau.length} dòng, ví dụ mã ${xau[0].id}` : 'Không có', 'Sửa trong tab DonHang');
@@ -5344,7 +5345,7 @@ const TAI_LIEU = [
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 1', mo:'Xe, dù, bảng giá, menu treo và standee vòm cà phê muối 18K tại 429 Phan Huy Ích', ngay:'04/11/2026', anh:'anh-quan-1.jpg'},
   {nhom:'Hình ảnh quán', ten:'Ảnh quán thật · 2', mo:'Xe, dù, bảng giá và standee vòm cà phê muối dán giá khuyến mãi 10K', ngay:'04/11/2026', anh:'anh-quan-2.jpg'},
   {nhom:'Pha chế & bán hàng', ten:'Mã QR MoMo nhận tiền', mo:'KAI CAFÉ 429 PHAN HUY ÍCH · QR thế hệ 2.0, khách quét bằng MoMo hoặc app ngân hàng bất kỳ · in đặt tại quầy', ngay:'05/11/2026', anh:'qr-momo.jpg', file:[['Ảnh gốc để in', 'qr-momo.jpg']]},
-  {nhom:'Pha chế & bán hàng', ten:'Mã món gõ tắt', mo:'28 món theo tab Menu 08/12 (thêm cà phê hạnh nhân, cà phê hạt phỉ, nhóm Oat Milk), mã đồng bộ pdhn · pdhp (đầu pd / cf + đuôi vị hn · hp · ch · c), gõ tắt nhân viên hay dùng (cso, cco, mc, cct…) · cách gõ đơn nhanh: size L, gộp ly, tv, mang ly, tặng, upsize, app · in A5', ngay:'08/12/2026', anh:'ma-mon-go-tat.png', file:[['PDF in A5', 'ma-mon-go-tat.pdf']]},
+  {nhom:'Pha chế & bán hàng', ten:'Mã món gõ tắt', mo:'27 món theo tab Menu 22/12 (thêm cà phê hạnh nhân, cà phê hạt phỉ, nhóm Oat Milk), mã đồng bộ pdhn · pdhp (đầu pd / cf + đuôi vị hn · hp · ch · c), gõ tắt nhân viên hay dùng (cso, cco, mc, cct…) · cách gõ đơn nhanh: size L, gộp ly, tv, mang ly, tặng, upsize, app · in A5', ngay:'08/12/2026', anh:'ma-mon-go-tat.png', file:[['PDF in A5', 'ma-mon-go-tat.pdf']]},
   {nhom:'Pha chế & bán hàng', ten:'Thẻ thành viên · bản dùng', mo:'Bản chủ chọn in · Một hạng duy nhất · giảm 2.000đ mỗi ly, mọi món, mọi ngày · nhấn mạnh giữ lại thẻ dùng nhiều lần · mặt sau có mã QR Zalo · 90 × 54 mm in 2 mặt (cùng kiểu thiệp cảm ơn)', ngay:'20/11/2026', anh:'the-thanh-vien.png', file:[['PDF in 2 mặt (tràn 2 mm)', 'the-thanh-vien_in-2-mat.pdf'], ['Mặt trước', 'the-thanh-vien_mat-truoc.png'], ['Mặt sau', 'the-thanh-vien_mat-sau.png']]},
   {nhom:'Pha chế & bán hàng', ten:'Thiệp kèm đơn mang đi', mo:'Bỏ vào túi đơn mang đi · mặt trước: Cảm ơn bạn! · lời cảm ơn & ghi nhận góp ý · mặt sau: Kai mới mở quán, đơn có sai sót mong bạn thông cảm và nhắn Zalo (mã QR Zalo như in ly); Kai Café hỗ trợ bồi hoàn nếu sai sót nghiêm trọng · mở cửa từ 5:30 · 90 × 54 mm in 2 mặt, cùng khổ thẻ thành viên', ngay:'20/11/2026', anh:'thiep-don-mang-di.png', file:[['PDF in 2 mặt (tràn 2 mm)', 'thiep-don-mang-di_in-2-mat.pdf'], ['Mặt trước', 'thiep-don-mang-di_mat-truoc.png'], ['Mặt sau', 'thiep-don-mang-di_mat-sau.png']]},
   {nhom:'Pha chế & bán hàng', ten:'Sticker tròn: thân thiết −2K', mo:'Ø 10 cm dán standee vòm cạnh BEST SELLER · khách hàng thân thiết giảm 2K mỗi ly, T2–T6 (trừ T7, CN)', ngay:'03/11/2026', anh:'sticker-than-thiet-2K.png', file:[['PDF A4 bộ dán standee (3 loại)', 'sticker-tron_A4_bo-dan-standee.pdf'], ['PDF A4 (−2K & +5K)', 'sticker-tron_A4.pdf']]},
@@ -5362,7 +5363,7 @@ const TAI_LIEU = [
   {nhom:'Nhân sự', ten:'Tuyển dụng nhân viên ca sáng', mo:'Ca 05:30–10:30, thu nhập theo giờ, công việc, yêu cầu · đăng nhóm / dán quầy', ngay:'24/10/2026', anh:'tuyen-dung-ca-sang.png'}
 ];
 /* v1.7.382: ảnh tài liệu thay mà giữ tên file → thêm số ở đây (service worker lưu ảnh cùng tên mãi) */
-const TL_V = {'menu-khoi.png':2, 'ma-mon-go-tat.png':3, 'ma-mon-go-tat.pdf':3, 'cong-thuc-M-L-co-anh.png':8, 'cong-thuc-M-L.png':12};
+const TL_V = {'menu-khoi.png':2, 'ma-mon-go-tat.png':4, 'ma-mon-go-tat.pdf':4, 'cong-thuc-M-L-co-anh.png':9, 'cong-thuc-M-L.png':13};
 function renderTl(){
   const u = f => 'tai-lieu/' + encodeURI(f) + (TL_V[f] ? '?v=' + TL_V[f] : ''), nhom = [...new Set(TAI_LIEU.map(x => x.nhom))];
   $('tlList').innerHTML = nhom.map(n => `<div class="tlh">${esc(n)}</div><div class="tlg">` + TAI_LIEU.filter(x => x.nhom === n).map(x => x.cho
@@ -5398,7 +5399,7 @@ const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ m�
   ]],
   ['Cacao · đánh tan cacao với 40 ml nước sôi', [
     ['Cacao đường cát', '7 g cacao · 15 ml đường (1,5 nhấn)', '9 g cacao · 20 ml đường (2 nhấn)'],
-    ['Cacao sữa', '7 g cacao · 25 ml sữa đặc · 20 ml ST', '9 g cacao · 33 ml sữa đặc · 26 ml ST'],
+    ['Cacao sữa', '7 g cacao · 25 ml sữa đặc · 30 ml ST', '9 g cacao · 33 ml sữa đặc · 40 ml ST'],
     ['Cacao latte', '7 g cacao · 60 ml ST · 10 ml đường', '9 g cacao · 80 ml ST · 13 ml đường', 'sữa trước · rưới cacao lên trên'],
     ['Cacao sữa Oat Milk', '7 g cacao · 25 ml sữa đặc · 20 ml Oatside', '9 g cacao · 33 ml sữa đặc · 26 ml Oatside', 'như cacao sữa, thay sữa tươi bằng Oatside'],
     ['Cacao latte Oat Milk', '7 g cacao · 60 ml Oatside · 10 ml đường', '9 g cacao · 80 ml Oatside · 13 ml đường', 'như cacao latte, thay sữa tươi bằng Oatside'],
@@ -5413,7 +5414,6 @@ const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ m�
     ['Matcha Oat Milk', '4 g matcha · 25 ml sữa đặc · 60 ml Oatside', '5 g matcha · 33 ml sữa đặc · 80 ml Oatside', 'như matcha latte, thay sữa tươi bằng Oatside'],
     ['Matcha coffee', 'Matcha latte + 20 ml cf máy', 'Matcha latte L + 30 ml cf máy', 'đánh bằng máy · sữa · rưới matcha · rưới cf trên cùng', 'mtc'],
     ['Matcha latte muối', 'Matcha latte + 2 muỗng', 'Matcha latte L + 2,5 muỗng', 'đánh bằng máy · sữa · rưới matcha · kem trên cùng · rắc cacao'],
-    ['Trà sữa gạo rang', 'đang cập nhật', 'đang cập nhật'],
   ]],
 ];
 const SO_CHE_IN = [
@@ -6898,7 +6898,7 @@ const heSoHaoHut = dvTinh => /^ly/i.test(String(dvTinh || '').trim()) ? 1 : 1 + 
  *  Cacao: 10 g/ly tới hết 12/10/2026, từ 13/10/2026 là 7 g. Thêm dòng mới ở đây khi định lượng đổi tiếp.
  *  v1.7.436: `bo:true` = nguyên liệu ĐÃ BỎ khỏi CongThuc, vẫn tính cho món có ly bán tới hết `den`. Nắp lẻ (chủ chốt 22/12: ly mua về có sẵn nắp) → từ T12 không tính; T10, T11 giữ 1 nắp/ly như lúc chốt (Sheet 2 tháng này khoá bằng GiaNLChot).
  *  v1.7.264: `mon` (tuỳ chọn) = chỉ áp cho các món này (cùng Sheet 'Giá vốn ly' cột M "Chỉ món"; trống = mọi món). Cà phê phin 150 g → 135 g / 300 ml từ 15/11 (chủ chốt 14/11): phin 21 → 18 g, Phindi 7,5 → 6,75 g. */
-const DINH_LUONG_CU = [{den:'2026-11-30', nl:'nap', luong:1, bo:true}, {den:'2026-12-18', nl:'shn', luong:15, mon:['pdhn']}, {den:'2026-12-18', nl:'src', luong:15, mon:['pdc']}, {den:'2026-12-18', nl:'shp', luong:15, mon:['pdhp']}, {den:'2026-12-18', nl:'sch', luong:20, mon:['cfch']}, {den:'2026-12-14', nl:'shn', luong:25, mon:['pdhn']}, {den:'2026-12-14', nl:'src', luong:25, mon:['pdc']}, {den:'2026-12-14', nl:'shp', luong:25, mon:['pdhp']}, {den:'2026-12-14', nl:'shn', luong:20, mon:['cfhn']}, {den:'2026-12-14', nl:'src', luong:20, mon:['cfc']}, {den:'2026-12-14', nl:'shp', luong:20, mon:['cfhp']}, {den:'2026-12-04', nl:'mt', luong:3, mon:['mt', 'mtm', 'mtc']}, {den:'2026-12-04', nl:'cfb', luong:18, mon:['cdp', 'csp']}, {den:'2026-12-04', nl:'cfb', luong:6.75, mon:['pdhn', 'pdc', 'pdhp', 'pdch']}, {den:'2026-12-04', nl:'dgc', luong:1, mon:['cc']}, {den:'2026-12-04', nl:'sd', luong:5, mon:['pdch']}, {den:'2026-12-04', nl:'sd', luong:25, mon:['cfc', 'cfch']}, {den:'2026-11-14', nl:'cfb', luong:21, mon:['cdp', 'csp']}, {den:'2026-11-14', nl:'cfb', luong:7.5, mon:['pdhn', 'pdc', 'pdhp', 'pdch']}, {den:'2026-11-10', nl:'ongt', luong:0}, {den:'2026-10-15', nl:'cc', luong:7}, {den:'2026-10-12', nl:'cc', luong:10}];   // v1.7.47: cacao 7 g từ 13/10 tới nay (CongThuc; 17/10 chủ chốt bỏ mức 4,9 g đã định cho 16/10 → mốc 15/10 = 7 g trùng CongThuc, giữ cũng không sai); tới 12/10 = 10 g. Cùng lịch với Sheet 'Giá vốn ly' mục 5 (I54:K60) — thêm mốc ở đây thì báo phiên Thu/Chi / thêm 1 dòng ở đó. Mốc mới đứng trước vì mốc sau ghi đè
+const DINH_LUONG_CU = [{den:'2026-11-30', nl:'nap', luong:1, bo:true}, {den:'2026-12-21', nl:'st', luong:20, mon:['ccs']}, {den:'2026-12-18', nl:'shn', luong:15, mon:['pdhn']}, {den:'2026-12-18', nl:'src', luong:15, mon:['pdc']}, {den:'2026-12-18', nl:'shp', luong:15, mon:['pdhp']}, {den:'2026-12-18', nl:'sch', luong:20, mon:['cfch']}, {den:'2026-12-14', nl:'shn', luong:25, mon:['pdhn']}, {den:'2026-12-14', nl:'src', luong:25, mon:['pdc']}, {den:'2026-12-14', nl:'shp', luong:25, mon:['pdhp']}, {den:'2026-12-14', nl:'shn', luong:20, mon:['cfhn']}, {den:'2026-12-14', nl:'src', luong:20, mon:['cfc']}, {den:'2026-12-14', nl:'shp', luong:20, mon:['cfhp']}, {den:'2026-12-04', nl:'mt', luong:3, mon:['mt', 'mtm', 'mtc']}, {den:'2026-12-04', nl:'cfb', luong:18, mon:['cdp', 'csp']}, {den:'2026-12-04', nl:'cfb', luong:6.75, mon:['pdhn', 'pdc', 'pdhp', 'pdch']}, {den:'2026-12-04', nl:'dgc', luong:1, mon:['cc']}, {den:'2026-12-04', nl:'sd', luong:5, mon:['pdch']}, {den:'2026-12-04', nl:'sd', luong:25, mon:['cfc', 'cfch']}, {den:'2026-11-14', nl:'cfb', luong:21, mon:['cdp', 'csp']}, {den:'2026-11-14', nl:'cfb', luong:7.5, mon:['pdhn', 'pdc', 'pdhp', 'pdch']}, {den:'2026-11-10', nl:'ongt', luong:0}, {den:'2026-10-15', nl:'cc', luong:7}, {den:'2026-10-12', nl:'cc', luong:10}];   // v1.7.47: cacao 7 g từ 13/10 tới nay (CongThuc; 17/10 chủ chốt bỏ mức 4,9 g đã định cho 16/10 → mốc 15/10 = 7 g trùng CongThuc, giữ cũng không sai); tới 12/10 = 10 g. Cùng lịch với Sheet 'Giá vốn ly' mục 5 (I54:K60) — thêm mốc ở đây thì báo phiên Thu/Chi / thêm 1 dòng ở đó. Mốc mới đứng trước vì mốc sau ghi đè
 /** Công thức của 1 món (ct = {nl: lượng/ly}) tại ngày k theo lịch sử hist; không đổi ct gốc */
 function ctTheoNgay(ct, hist, k, mon){
   if (!ct || !k) return ct;
