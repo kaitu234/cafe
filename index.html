@@ -843,6 +843,7 @@ html.mcap{background:var(--paper)}
     <div class="bn">Internal dashboard</div>
     <div class="bv"><span id="hdrChao">Xin chào !!!</span><br><span id="hdrRange" style="font-size:.86em;opacity:.8"></span></div>
     <div class="bv" id="verChip" role="button" tabindex="0" title="Xem có gì mới" style="cursor:pointer;text-decoration:underline dotted"></div>
+    <select id="xeSel" class="lnk" aria-label="Chọn xe" title="Xem số của xe nào" hidden></select>
     <span class="updchip" id="upd"><span class="dot"></span><span id="updTxt">Đang kết nối Google Sheet…</span></span>
     <span class="mtopt" id="mTopT"></span>
     <button class="cbtn mrefresh" id="mRefresh" data-reload disabled aria-label="Tải lại dữ liệu" title="Tải lại dữ liệu">⟳</button>
@@ -965,6 +966,11 @@ html.mcap{background:var(--paper)}
     <div class="card" id="sec-ov-msg">
       <div class="ct">Cần chú ý <span class="nt">· gom từ mọi tab, việc gấp lên trước</span></div>
       <div style="display:grid;gap:6px" id="ovMsgs"></div>
+    </div>
+    <div class="card" id="sec-ov-xe" hidden>
+      <div class="ct">Tất cả xe <span class="nt" id="ovXeKy"></span></div>
+      <div class="tblwrap"><table id="tOvXe"></table></div>
+      <div class="muted" id="ovXeNote" style="font-size:12px;margin-top:6px"></div>
     </div>
     <div class="card" id="sec-ov-qt">
       <div class="ct">Quy trình vận hành <span class="nt">· kiểm hàng xe · chốt ca · kiểm kho (chủ), dựng từ checklist xe, checklist kho và lệnh bot · chấm màu = việc hôm nay</span></div>
@@ -2345,18 +2351,19 @@ function tinhKhoCore(src){
     const xeUoc = kx ? xeDem - (dungCT ? dungSau(kx.luc) + nbSau : nhipDo * Math.max(0, (nowMs - kx.luc.getTime()) / 864e5)) : null;
     // v1.7.58 (chủ chốt 18/10/2026, bot xetruct-v1): mục KHÔNG kiểm xe hằng ngày (Kho cột U = FALSE) có công thức → xe tự trừ theo món đã bán (vd kem muối); mục kiểm hằng ngày giữ số đếm
     const xeTheoCT = !!kx && dungCT && !k.kiemNgay, xe = kx ? (xeTheoCT ? Math.max(0, xeUoc) : xeDem) : null;
-    const khoChuaKiem = !kh && tongMua > 0, kho = kh ? kh.dem + muaSau(dk(kh.luc)) - layTong(k.ma, kh.luc) : (khoChuaKiem ? tongMua - layTong(k.ma) : null), tongKiem = !!kx && !!kh;
+    const kt = (src.khoTong || {})[k.ma] || null;   /* v1.9.0 (bot chinhanh-v1): kho = phần kho riêng của xe + tồn kho tổng */
+    const khoChuaKiem = !kt && !kh && tongMua > 0, khoRieng = kh ? kh.dem + muaSau(dk(kh.luc)) - layTong(k.ma, kh.luc) : (tongMua > 0 ? tongMua - layTong(k.ma) : null), kho = kt ? Math.max(0, khoRieng || 0) + kt.ton : khoRieng, tongKiem = !!kx && (!!kh || !!kt);
     const ton = xe != null && kho != null ? xe + kho : null, tonBiet = xe != null || kho != null ? (xe || 0) + (kho || 0) : null;
     const ngay = ton != null && nhip > 0 ? ton / nhip : null;
     const ngayHt = ngay != null ? ngay : (tonBiet != null && nhip > 0 ? tonBiet / nhip : null);   // dumua30: còn đủ > KHO_DU_KHONG_MUA ngày → không báo mua (cùng bot dumua30-v1, Sheet Bảng kho)
-    const can = ((ngay != null && ngay < k.baoNgay) || (kho != null && k.baoCon != null && kho <= k.baoCon)) && !(ngayHt != null && ngayHt > KHO_DU_KHONG_MUA), canLay = xe != null && k.xeBao != null && xe < k.xeBao;
+    const can = kt ? !!kt.can : ((ngay != null && ngay < k.baoNgay) || (kho != null && k.baoCon != null && kho <= k.baoCon)) && !(ngayHt != null && ngayHt > KHO_DU_KHONG_MUA), canLay = xe != null && k.xeBao != null && xe < k.xeBao;
     const gan = [kx, kh].filter(Boolean).sort((a, b) => b.luc - a.luc)[0] || null, kd = x => x ? {luc:x.luc, dem:x.dem} : null, tuoi = x => x ? Math.floor((nowMs - x.luc.getTime()) / 864e5) : null;
-    return {ma:k.ma, ten:k.ten, dv:k.dv, dvTinh:k.dvTinh, quyDoi:k.quyDoi, xeTheoCT, ton, tong:ton, tonBiet, xe, xeUoc, nbSau, kho, khoChuaKiem, tongKiem, nhip, nhipDo, ngay, tongMua, tongDung, soDongMua:muaRows.length,
+    return {ma:k.ma, ten:k.ten, dv:k.dv, dvTinh:k.dvTinh, quyDoi:k.quyDoi, xeTheoCT, ton, tong:ton, tonBiet, xe, xeUoc, nbSau, kho, khoRieng, khoTong:kt ? kt.ton : null, khoChuaKiem, tongKiem, nhip, nhipDo, ngay, tongMua, tongDung, soDongMua:muaRows.length,
       kiem:kd(gan), kiemXe:kd(kx), kiemKho:kd(kh), tuoiXe:tuoi(kx), tuoiKho:tuoi(kh), dungCT, theoDoi:k.theoDoi, xeBao:k.xeBao, xeLay:k.xeLay, kiemNgay:k.kiemNgay, baoCon:k.baoCon, baoNgay:k.baoNgay, can, canLay};
   });
 }
-let _kho = null;
-function tinhKho(){ if (_kho && _kho.d === D && _kho.tk === today()) return _kho.rows; const rows = tinhKhoCore({khoAll:D.khoAll, chi:D.chi, orders:D.orders, congThuc:D.congThuc, dinhLuongCu:DINH_LUONG_CU, kiemKho:D.kiemKho, layKho:D.layKho, noiBo:D.noiBo || [], today:today(), first:D.first}); _kho = {d:D, tk:today(), rows}; return rows; }
+let _kho = null, KHO_TONG = null;   /* v1.9.0: { mã: {ton, can, nenMua} } — server chỉ gửi khi xe đã nối kho tổng */
+function tinhKho(){ if (_kho && _kho.d === D && _kho.tk === today()) return _kho.rows; const rows = tinhKhoCore({khoAll:D.khoAll, chi:D.chi, orders:D.orders, congThuc:D.congThuc, dinhLuongCu:DINH_LUONG_CU, kiemKho:D.kiemKho, layKho:D.layKho, noiBo:D.noiBo || [], khoTong:KHO_TONG, today:today(), first:D.first}); _kho = {d:D, tk:today(), rows}; return rows; }
 /** Hàng đang theo dõi (tab Kho, cột Theo dõi = TRUE): tồn tự tính + ngưỡng báo + số bot (tab Kho, kèm giờ bot tính) để đối chiếu */
 function khoTheoDoi(){
   const T = tinhKho();
@@ -3553,9 +3560,10 @@ function guiChoKemSheet(){
   if (VAI !== 'chu' || XEM_NV || S.day || !KEY || !D) return;
   let d;
   try { d = [...new Set(D.months)].filter(m => m >= '2026-10' && (m <= mkey(today()) || D.chi.some(r => r.m === m && r.amt && laBaoBiPhu(r)))).sort().map(m => m + ':' + Math.round(choKemThang(m))).join(','); } catch (e){ return; }
-  let cu = ''; try { cu = localStorage.getItem('kai_ck_gui') || ''; } catch (e){}
+  let cu = ''; try { cu = localStorage.getItem('kai_ck_gui' + xeHau()) || ''; } catch (e){}
   if (!d || d === cu) return;
-  apiGet({api:'chokem', k:KEY, u:USER, d}).then(r => { if (r && r.ok){ try { localStorage.setItem('kai_ck_gui', d); } catch (e){} } }).catch(() => {});
+  const khoaCk = 'kai_ck_gui' + xeHau();
+  apiGet({api:'chokem', k:KEY, u:USER, d}).then(r => { if (r && r.ok){ try { localStorage.setItem(khoaCk, d); } catch (e){} } }).catch(() => {});
 }
 /** Hàng cho kèm theo kho của các tháng ≥ THANG_KHO_KEM trong [from, to], chia cho ngày trong kỳ (lọc loại ngày) theo số ly bán trong (ngày đếm a, ngày đếm b] */
 function choKemKhoKy(from, to){
@@ -4092,7 +4100,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.8.8';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.9.0';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4150,6 +4158,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.9.0', ngay:'24/12/2026', nd:['<b>Nhiều xe</b>: khi có từ 2 xe, tài khoản chủ có nút chọn xe trên đầu trang và bảng <b>Tất cả xe</b> ở Tổng quan (doanh thu, ly, giá vốn, lương, vận hành, lãi, nợ kho tổng). Một xe thì không đổi gì.', '<b>Kho tổng</b>: xe đã nối kho tổng thì tồn kho = kho riêng của xe + tồn kho tổng, giống bot.']},
   {v:'v1.8.8', ngay:'24/12/2026', nd:['Tài liệu › Pha chế & bán hàng: <b>Tờ xin 5 sao kẹp đơn app</b> A7 thêm mặt sau: cảm ơn khách, đơn thiếu, nhầm món thì nhắn Zalo, 4 shipper Grab, ShopeeFood, be, Xanh SM.']},
   {v:'v1.8.7', ngay:'24/12/2026', nd:['Tài liệu › Pha chế & bán hàng thêm <b>Tờ xin 5 sao kẹp đơn app</b> khổ A7 ngang: ngon thì 5 sao, ShopeeFood 5 sao có voucher 10K, chưa ưng thì nhắn Zalo.']},
   {v:'v1.8.6', ngay:'24/12/2026', nd:['Tài liệu › Ấn phẩm: <b>Menu cầm tay bản khối</b> A3 giữ lại trà sữa gạo rang cho khối Matcha đủ 4 ô (bỏ ra bị trống). Món vẫn tắt ở Menu.']},
@@ -6713,7 +6722,39 @@ function renderQuyTrinh(){
 
 /* ============ render: tổng quan ============ */
 let FIN = null;
+/* v1.9.0 — bảng Tất cả xe (chỉ chủ, từ 2 xe): cùng kỳ S.from–S.to, cùng hàm tinhPnl cho từng xe. Phân tích số xe khác = tạm thay D rồi trả lại (parseWorkbook đặt D và các biến đi kèm). */
+let _xeSo = {};
+function soCuaXe(){ const P = tinhPnl(S.from, S.to); return {dt:P.dt, ly:P.L.reduce((s, o) => s + o.sl, 0), gv:P.gv + P.choKem, luong:P.luong, vh:P.vhTong, lai:P.laiVH, noKho:D.chi.filter(r => r.no && /^Kho tổng /.test(r.note)).reduce((s, r) => s + r.amt, 0)}; }
+function soXeKhac(r){
+  const giuD = D, giuCS = CHU_SV, giuKT = KHO_TONG;
+  try { CHU_SV = r.chu || null; KHO_TONG = r.khoTong || null; D = parseWorkbook({SheetNames:r.names || [], Sheets:r.sheets || {}}); return D.orders.length || D.chi.length ? soCuaXe() : {dt:0, ly:0, gv:0, luong:0, vh:0, lai:0, noKho:0}; }
+  finally { CHU_SV = giuCS; KHO_TONG = giuKT; const g = XE_RES[XE_NAY]; D = giuD; if (g) parseWorkbook({SheetNames:g.res.names || [], Sheets:g.res.sheets || {}}); }
+}
+function renderOvXe(){
+  const hien = VAI === 'chu' && XE_KHAC.length > 0; $('sec-ov-xe').hidden = !hien; if (!hien) return;
+  const ds = [Object.assign({}, XE_GOC, {ma:''}), ...XE_KHAC], rows = [], thieu = [];
+  ds.forEach(x => { let s = null;
+    if (x.ma === XE_NAY) s = soCuaXe();
+    else { const g = XE_RES[x.ma];
+      if (!g || Date.now() - g.at > 6e5) taiXe(x.ma);
+      if (g && g.res){ const k = [x.ma, g.at, S.from, S.to, S.day || ''].join('|'); if (!(k in _xeSo)) try { _xeSo[k] = soXeKhac(g.res); } catch(e){ _xeSo[k] = null; } s = _xeSo[k]; }
+      if (!s) thieu.push(x.ten + (g && g.loi ? ': ' + g.loi : ': đang tải…')); }
+    rows.push(Object.assign({ten:x.ten, ma:x.ma}, s || {})); });
+  const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
+  $('ovXeKy').textContent = `· ${dShort(S.from)} – ${dShort(S.to)} · lãi vận hành tính như Phân tích › Kết quả`;
+  table({id:'tOvXe', rows, sortDefault:{k:'ma', d:1}, total:thieu.length ? null : {ten:'Tổng', dt:sum('dt'), ly:sum('ly'), gv:sum('gv'), luong:sum('luong'), vh:sum('vh'), lai:sum('lai'), noKho:sum('noKho')}, cols:[
+    {k:'ten', l:'Xe', f:v => esc(v)}, {k:'dt', l:'Doanh thu', r:1, f:v => v == null ? '—' : fmt(v)}, {k:'ly', l:'Ly', r:1, f:v => v == null ? '—' : fmt(v)}, {k:'gv', l:'Giá vốn', r:1, f:v => v == null ? '—' : fmt(v)},
+    {k:'luong', l:'Lương', r:1, f:v => v == null ? '—' : fmt(v)}, {k:'vh', l:'Vận hành', r:1, f:v => v == null ? '—' : fmt(v)}, {k:'lai', l:'Lãi', r:1, f:v => v == null ? '—' : fmt(v), cls:lxSo}, {k:'noKho', l:'Nợ kho tổng', r:1, f:v => v == null ? '—' : fmt(v)}]});
+  $('ovXeNote').innerHTML = (thieu.length ? '<span class="dn">Chưa cộng tổng vì thiếu ' + esc(thieu.join(' · ')) + '</span><br>' : '') + 'Nợ kho tổng là toàn bộ phiếu chưa trả, không theo kỳ. Tiền nợ này đã nằm trong giá vốn khi bán, không trừ thêm vào lãi.';
+}
+function taiXe(ma){
+  const g = XE_RES[ma]; if (g && g.dang) return;
+  XE_RES[ma] = Object.assign({at:0}, g, {dang:true}); const goc = KEY;
+  const xong = x => { if (KEY !== goc) return; XE_RES[ma] = x; if (D && S.view === 'ov') renderOvXe(); };
+  apiGet({api:'data', k:KEY, u:USER, v:'ov'}, ma).then(r => xong(r && !r.err && r.vai !== 'nhanvien' ? {at:Date.now(), res:r} : {at:Date.now(), loi:r && r.err !== 'key' && r.err ? r.err : 'chưa nhận tài khoản chủ này'})).catch(() => xong({at:Date.now(), res:(g || {}).res, loi:'không kết nối được'}));
+}
 function renderOv(){
+  renderOvXe();
   renderFin();   // tính quỹ, lãi, cảnh báo (vẽ luôn vào tab Thu chi đang ẩn) → FIN
   { // v1.7.105: Tổng quan chỉ giữ 4 cột chính (bảng đủ cột ở Thu chi, tránh trùng)
     const R0 = FIN_THANG, last = R0[R0.length - 1] || {}, sum = k => R0.reduce((a, r) => a + (r[k] || 0), 0);
@@ -7799,8 +7840,25 @@ function apVaiTro(vai, ten){
 }
 if (!API) API = API_DEFAULT;
 const HAS_API = () => /^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(API);
-function apiGet(params){
-  const u = API + '?' + new URLSearchParams(params).toString();
+/* ---- v1.9.0 (chinhanh-v1): nhiều xe. Đăng nhập luôn ở xe gốc (API); server gửi link các xe khác CHỈ cho tài khoản chủ, mỗi xe tự kiểm tài khoản của mình.
+   XE_NAY = '' là xe gốc. API gốc, kai_last, kai_ck_gui của xe gốc giữ tên cũ; xe khác thêm hậu tố mã xe để không lẫn số. ---- */
+let XE_NAY = '', XE_KHAC = [], XE_GOC = {ma:'xe1', ten:'Xe 1'}, XE_RES = {}, XE_LAN = 0;
+const xeHau = () => XE_NAY ? '_' + XE_NAY : '';
+const apiCua = ma => ma ? (XE_KHAC.find(x => x.ma === ma) || {}).api || '' : API;
+function veChonXe(){
+  const el = $('xeSel'), ds = [XE_GOC, ...XE_KHAC], hien = VAI === 'chu' && XE_KHAC.length > 0;
+  el.hidden = !hien; if (!hien) return;
+  el.innerHTML = ds.map((x, i) => `<option value="${i ? esc(x.ma) : ''}">🛵 ${esc(x.ten)}</option>`).join(''); el.value = XE_NAY;
+}
+function chuyenXe(ma){
+  if (ma === XE_NAY || (ma && !apiCua(ma))) return;
+  XE_NAY = ma; XE_LAN++; BUSY = false; D = null; RES_GOC = null; KHO_TONG = null; veChonXe();
+  hideViews(); showState('Đang mở ' + esc(ma ? XE_KHAC.find(x => x.ma === ma).ten : XE_GOC.ten) + '…', 'Đọc Google Sheet của xe này.');
+  const cu = docGanNhat(); if (cu && cu.res && !cu.res.err) try { onData(cu.res, false, cu.at, true); } catch(e){}
+  load(false);
+}
+function apiGet(params, ma = XE_NAY){
+  const u = apiCua(ma) + '?' + new URLSearchParams(params).toString();
   return fetch(u, {method:'GET', redirect:'follow', cache:'no-store'}).then(r => { if (!r.ok) throw new Error('API trả lỗi ' + r.status); return r.text(); })
     .then(t => { try { return JSON.parse(t); } catch(e){ throw new Error('API không trả JSON. Kiểm tra đã dán Dashboard.gs và triển khai bản mới.'); } });
 }
@@ -7843,18 +7901,23 @@ function tickAgo(){
   document.querySelectorAll('[data-ago]').forEach(e => e.textContent = m < 1 ? 'vừa cập nhật' : `cập nhật ${m} phút trước`);
 }
 /* Số liệu lần tải gần nhất, giữ trên máy để mở app khi mất mạng vẫn xem được. Đăng xuất là xoá. */
-function luuGanNhat(res){ try { localStorage.setItem('kai_last', JSON.stringify({at:Date.now(), res})); } catch(e){} }
-function docGanNhat(){ try { return JSON.parse(localStorage.getItem('kai_last') || 'null'); } catch(e){ return null; } }
+function luuGanNhat(res){ try { localStorage.setItem('kai_last' + xeHau(), JSON.stringify({at:Date.now(), res})); } catch(e){} }
+function docGanNhat(){ try { return JSON.parse(localStorage.getItem('kai_last' + xeHau()) || 'null'); } catch(e){ return null; } }
 function onData(res, manual, offlineAt, xemTruoc){   // xemTruoc (v1.7.102): vẽ ngay bằng số lần trước lưu trên máy trong lúc chờ API
   setBusy(false);
+  if (XE_NAY && (!res || res.err === 'key')){ const ten = (XE_KHAC.find(x => x.ma === XE_NAY) || {}).ten || XE_NAY; toast(`⚠ ${esc(ten)} chưa nhận tài khoản này. Đặt cùng tài khoản + mật khẩu ở tab TaiKhoanDash của xe đó.`, true); chuyenXe(''); return; }
   if (!res || res.err === 'key'){ try { localStorage.removeItem('kai_dash_key'); } catch(e){} const had = !!KEY; KEY = ''; askKey(had ? '<span class="dn">Mật khẩu chưa đúng</span>, nhập lại.' : null); return; }
   if (res.err){ if (D){ setUpd('err', 'Lỗi tải'); toast('⚠ ' + esc(res.err), true); } else { hideViews(); showState('Không đọc được sheet', esc(res.err)); setUpd('err', 'Lỗi'); } return; }
   try { localStorage.setItem('kai_dash_key', KEY); localStorage.setItem('kai_dash_api', API); localStorage.setItem('kai_dash_user', USER); } catch(e){}
   if (res.vai !== 'nhanvien') RES_GOC = res; else XEM_NV = false;
+  KHO_TONG = res.khoTong || null;
+  if (!XE_NAY){ XE_KHAC = res.vai === 'nhanvien' ? [] : (res.xeKhac || []).filter(x => x && x.ma && /^https:\/\/script\.google\.com\/.+\/exec$/.test(x.api || '')); if (res.xe) XE_GOC = res.xe; }
+  if (!xemTruoc && !offlineAt) XE_RES[XE_NAY] = {at:Date.now(), res};
   NK = res.vai === 'nhanvien' ? [] : (res.nk || []); TEN_DN = res.ten || ''; DD = res.dd || []; QZ = res.qz || []; NTM = docNtm(res.ntm);   /* v1.7.420: ngày đã nhận tiền mặt */   // v1.7.188: xác nhận đã đọc sổ tay · kết quả kiểm tra công thức
   if (res.vai === 'nhanvien' && !xemTruoc && !onData._nhacSt && !DD.some(x => x[3] === SO_TAY_BAN)){ onData._nhacSt = 1; setTimeout(() => toast('📌 Nội quy & chính sách bản ' + SO_TAY_BAN + ' cần bạn đọc và xác nhận — mở tab <b>Sổ tay</b>.'), 1800); }   // v1.7.185: nhật ký (server chỉ gửi cho chủ) · tên cho lời chào
   const R = res.vai !== 'nhanvien' && XEM_NV ? locNV(res) : res;   // R = số đem vẽ; res (bản gốc) mới là bản lưu trên máy
   apVaiTro(res.vai === 'nhanvien' ? 'nhanvien' : XEM_NV ? 'xem' : 'chu', res.ten);
+  veChonXe();
   const before = D ? D.orders.length : 0, first = !D;
   DATA_AT = toDate(res.at ? 'D:' + res.at : null);
   CHU_SV = res.chu || null;
@@ -7882,7 +7945,9 @@ function load(manual){
   if (BUSY) return;
   const moi = !!(manual && D && RES_GOC);   // v1.7.269 docmoi-v1: chủ bấm ⟳ / phím R → server bỏ qua cache, đọc lại cả Google Sheet (≈ 10 giây, lúc Sheet bận có thể tới 1 phút); nhân viên & tự tải mỗi phút vẫn lấy bản cache
   setBusy(true); if (manual) setUpd('', moi ? 'Đang đọc lại Google Sheet… (có thể tới 1 phút)' : 'Đang tải lại sheet…');
-  apiGet(Object.assign({api:'data', k:KEY, u:USER, v:S.view}, moi ? {moi:1} : {})).then(r => onData(r, manual)).catch(e => {
+  const lan = XE_LAN;   // v1.9.0: đổi xe giữa chừng → bỏ phản hồi của xe cũ
+  apiGet(Object.assign({api:'data', k:KEY, u:USER, v:S.view}, moi ? {moi:1} : {})).then(r => { if (lan === XE_LAN) onData(r, manual); }).catch(e => {
+    if (lan !== XE_LAN) return;
     setBusy(false); const m = esc((e && e.message) || 'Lỗi không rõ');
     const cu = !D && docGanNhat();
     if (cu && cu.res){ onData(cu.res, false, cu.at); toast('📴 Không kết nối được, đang hiện số liệu lần trước. Có mạng sẽ tự cập nhật.', true); }
@@ -7892,11 +7957,12 @@ function load(manual){
   });
 }
 document.querySelectorAll('[data-reload]').forEach(b => b.onclick = () => load(true));
+$('xeSel').onchange = e => chuyenXe(e.target.value);
 document.addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) load(true); });
 setInterval(tickAgo, 30000);
 setInterval(() => { if (D && !document.hidden) load(false); }, 60000);                 // tự cập nhật mỗi phút khi đang mở
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D && LOADED_AT && Date.now() - LOADED_AT.getTime() > 60000) load(false); });
-function logout(){ NK_V = null; try { localStorage.removeItem('kai_dash_key'); localStorage.removeItem('kai_last'); } catch(e){} KEY = ''; XEM_NV = false; RES_GOC = null; askKey('Đã đăng xuất trên máy này.'); }
+function logout(){ NK_V = null; XE_NAY = ''; XE_KHAC = []; XE_RES = {}; KHO_TONG = null; veChonXe(); try { Object.keys(localStorage).filter(k => /^kai_last_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch(e){} try { localStorage.removeItem('kai_dash_key'); localStorage.removeItem('kai_last'); } catch(e){} KEY = ''; XEM_NV = false; RES_GOC = null; askKey('Đã đăng xuất trên máy này.'); }
 
 /* ---- Giao diện: Tự động (theo máy) → Sáng → Tối; máy nhớ lựa chọn. Đổi data-theme thì biểu đồ tự vẽ lại (MutationObserver ở trên). ---- */
 const THEME_NHAN = {auto:'🌓 Tự động', light:'☀️ Sáng', dark:'🌙 Tối'};
