@@ -2203,6 +2203,9 @@ const chiApp = () => D.chi.concat(D.traTruoc).filter(r => r.app);   // v1.7.427 
 const appThang = m => appQuyCore(D.orders.filter(o => mkey(o.k) === m), D.daChuyenApp, chiApp().filter(r => mkey(r.k) === m)).con;   // tiền app CHƯA vào quỹ của tháng m (trừ khỏi dòng tiền / quỹ, vẫn ở doanh thu và lãi; v1.7.341: ngày đã tick thì vào quỹ)
 /** v1.7.156 (chủ gửi logo 08/11): logo be / Xanh SM thay chữ + 🛵 ở đơn, thẻ, dòng tiền app */
 const MAU_APP = {BE:'#F2C200', XANH:'#22B8C0', SHOPEE:'#EE4D2D', GRAB:'#00B14F'};   // v1.7.158: màu cột / lát app theo logo be (vàng) · Xanh SM (xanh ngọc)
+/** v1.9.3 (chủ 25/12: Xanh SM sắp đóng, "bỏ quyết toán của nó ở tháng 1 trở đi, dữ liệu cũ vẫn lưu") — từ XANH_HET ẩn Xanh SM ở thẻ / chú thích tiền app; kỳ xem trước mốc hoặc còn tiền Xanh thì vẫn hiện để các dòng cộng đủ tổng. k = ngày cuối của kỳ đang xem. Bot: XANH_HET_ · Sheet: Quỹ tiền N6, L7 */
+const XANH_HET = '2027-01-01';
+const hienXanh = (tien, k) => !!tien || k < XANH_HET;
 const LOGO_APP = {BE:'<img class="lapp" src="tai-lieu/app/be.png" alt="be" title="be">', XANH:'<img class="lapp" src="tai-lieu/app/xanh-sm.png" alt="Xanh SM" title="Xanh SM">', SHOPEE:'<img class="lapp" src="tai-lieu/app/shopee.png" alt="Shopee" title="Shopee">', GRAB:'<img class="lapp" src="tai-lieu/app/grab.png" alt="Grab" title="Grab">'};
 const appTxt = (be, xanh, shopee, grab) => [be ? `${LOGO_APP.BE}${fmt(be)} đ` : '', xanh ? `${LOGO_APP.XANH}${fmt(xanh)} đ` : '', shopee ? `${LOGO_APP.SHOPEE}${fmt(shopee)} đ` : '', grab ? `${LOGO_APP.GRAB}${fmt(grab)} đ` : ''].filter(Boolean).join(' · ');
 /** v1.7.149 (chủ nhờ 08/11: "nhân viên ko nói thì biết hôm nay bán app ra sao") — thẻ 🛵 Đơn app cho Hôm nay, Bán hàng, Doanh thu thuần: luôn hiện (kể cả 0) */
@@ -2253,8 +2256,8 @@ function canhBaoGhiTrung(list){
   $('tdTrung').innerHTML = cap.length ? `<div class="cmt" style="border-left-color:var(--bad);background:var(--bad-bg);margin-top:6px">⚠️ <b>Có thể ghi trùng</b> — ${cap.length} cặp đơn do 2 người khác nhau ghi cách nhau dưới 5 giây. Kiểm lại, trùng thật thì huỷ 1 đơn trên bot:${cap.map(([a, b]) => `<div style="margin-top:4px">• ${mo(a)}<br>&nbsp;&nbsp;và ${mo(b)} <span class="muted">(cách ${Math.round((b.t - a.t) / 1000)} giây)</span></div>`).join('')}</div>` : '';
 }
 function appKpi(list, nhan){
-  const all = agg(list), ap = agg(list.filter(laApp)), apBe = agg(list.filter(o => o.pt === 'BE')), apX = agg(list.filter(o => o.pt === 'XANH')), apS = agg(list.filter(o => o.pt === 'SHOPEE')), apG = agg(list.filter(o => o.pt === 'GRAB'));
-  return `<div class="kpi tgt"><span class="lb">🛵 Đơn app · ${esc(nhan)}</span><span class="v">${fmt(ap.app)}</span><span class="s">${ap.don ? `<b>${fmt(ap.don)} đơn · ${fmt(ap.ly)} ly</b> · ${pct(all.dt ? ap.app / all.dt : null, 0)} doanh thu<br>${LOGO_APP.BE}${fmt(apBe.app)} (${apBe.don} đơn) · ${LOGO_APP.XANH}${fmt(apX.app)} (${apX.don} đơn)${apS.don ? ` · ${LOGO_APP.SHOPEE}${fmt(apS.app)} (${apS.don} đơn)` : ''}${apG.don ? ` · ${LOGO_APP.GRAB}${fmt(apG.app)} (${apG.don} đơn)` : ''} · thực nhận` : 'chưa có đơn be / Xanh SM / Shopee / Grab'}</span></div>`;
+  const all = agg(list), ap = agg(list.filter(laApp)), den = list.reduce((m, o) => o.k > m ? o.k : m, '') || today(), apBe = agg(list.filter(o => o.pt === 'BE')), apX = agg(list.filter(o => o.pt === 'XANH')), apS = agg(list.filter(o => o.pt === 'SHOPEE')), apG = agg(list.filter(o => o.pt === 'GRAB'));
+  return `<div class="kpi tgt"><span class="lb">🛵 Đơn app · ${esc(nhan)}</span><span class="v">${fmt(ap.app)}</span><span class="s">${ap.don ? `<b>${fmt(ap.don)} đơn · ${fmt(ap.ly)} ly</b> · ${pct(all.dt ? ap.app / all.dt : null, 0)} doanh thu<br>${LOGO_APP.BE}${fmt(apBe.app)} (${apBe.don} đơn)${hienXanh(apX.don, den) ? ` · ${LOGO_APP.XANH}${fmt(apX.app)} (${apX.don} đơn)` : ''}${apS.don ? ` · ${LOGO_APP.SHOPEE}${fmt(apS.app)} (${apS.don} đơn)` : ''}${apG.don ? ` · ${LOGO_APP.GRAB}${fmt(apG.app)} (${apG.don} đơn)` : ''} · thực nhận` : `chưa có đơn be / ${hienXanh(0, today()) ? 'Xanh SM / ' : ''}Shopee / Grab`}</span></div>`;
 }
 function agg(list){
   const a = {ly:0, dt:0, tm:0, ck:0, app:0, be:0, xanh:0, shopee:0, grab:0, ids:new Set(), days:new Set()};
@@ -4118,7 +4121,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.9.2';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.9.3';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4176,6 +4179,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.9.3', ngay:'25/12/2026', nd:['Xanh SM sắp đóng: từ <b>01/01/2027</b> không còn hiện trong tiền app (thẻ Đơn app, biểu đồ và chú thích Doanh thu thuần). Đơn Xanh SM cũ vẫn lưu, xem lại tháng cũ vẫn thấy và mọi tổng giữ nguyên.']},
   {v:'v1.9.2', ngay:'25/12/2026', nd:['Tiền › Doanh thu thuần: ô <b>Đã chuyển app</b> tách riêng <b>be · Grab · Shopee</b>, vì mỗi sàn trả tiền một lúc khác nhau. Tick sàn nào thì chỉ tiền sàn đó vào quỹ CK, nút «Tick hết» cũng riêng từng sàn.', 'Khoản chi trả bằng GRAB / SHOPEE xét theo ô tick của đúng sàn đó. Các ngày đã tick trước đây giữ nguyên số. Tiền Xanh SM cũ đi theo ô be. Cùng Sheet tab Doanh thu cột L, M, N.']},
   {v:'v1.9.1', ngay:'24/12/2026', nd:['Tài liệu › Ảnh bìa: <b>3 ly</b> và <b>5 ly</b> Coffee, Cacao & Matcha đổi sang bộ ảnh ly mới, khớp avatar và ảnh bìa trên app giao hàng.']},
   {v:'v1.9.0', ngay:'24/12/2026', nd:['<b>Nhiều xe</b>: khi có từ 2 xe, tài khoản chủ có nút chọn xe trên đầu trang và bảng <b>Tất cả xe</b> ở Tổng quan (doanh thu, ly, giá vốn, lương, vận hành, lãi, nợ kho tổng). Một xe thì không đổi gì.', '<b>Kho tổng</b>: xe đã nối kho tổng thì tồn kho = kho riêng của xe + tồn kho tổng, giống bot.']},
@@ -4501,6 +4505,9 @@ function tuKiem(){
       tsQ = t => appQuyCore(ts3, tsDoc(tsCot, t), tsChi), tsG = tsQ([false, true, false]), tsB = tsQ([true, false, false]), tsS = tsQ([false, false, true]), tsCu = appQuyCore(ts3, tsDoc(['ĐÃ CHUYỂN TIỀN APP VÀO QUỸ CK (tick…)'], [true]), tsChi);
     ok('Tick riêng từng sàn: tick Grab → chỉ 3.000 Grab vào CK, chi Grab 1.000 trừ CK, chi Shopee 7.000 vẫn trừ tiền Shopee; tick be → 120 (gồm Xanh SM); tick Shopee → 50.000; Sheet 1 ô chung đã tick → cả 53.120 vào CK',
       tsG.vao === 3000 && tsG.chiVao === 1000 && tsG.grab === 0 && tsG.shopee === 43000 && tsG.be === 100 && tsG.xanh === 20 && tsG.con === 43120 && tsB.vao === 120 && tsB.grab === 2000 && tsB.con === 45000 && tsS.vao === 50000 && tsS.chiVao === 7000 && tsS.con === 2120 && tsCu.vao === 53120 && tsCu.con === 0 && tsCu.chiVao === 8000, `Grab ${fmt(tsG.vao)}/${fmt(tsG.con)} · be ${fmt(tsB.vao)}/${fmt(tsB.con)} · Shopee ${fmt(tsS.vao)}/${fmt(tsS.con)} · chung ${fmt(tsCu.vao)}`);
+    // 30d. v1.9.3 — Xanh SM đóng: tới 31/12/2026 vẫn hiện, từ 01/01/2027 ẩn, còn tiền Xanh thì luôn hiện
+    ok('Xanh SM: kỳ tới 31/12/2026 vẫn hiện, từ 01/01/2027 ẩn; còn tiền Xanh thì vẫn hiện để cộng đủ tổng',
+      hienXanh(0, '2026-12-31') && !hienXanh(0, '2027-01-01') && !hienXanh(null, '2027-01-31') && hienXanh(5000, '2027-01-31'), 'mốc ' + XANH_HET);
     // 29. ChotCa nhiều dòng trong ngày (bot chotmoi-v1): chỉ 1 dòng có hiệu lực mỗi ngày = lần chốt CUỐI (kể cả nhân viên chốt sau chủ); không cộng dồn
     const chH = chotHieuLucCore([{k:'2026-10-15', nv:'Khoa Từ', chenh:35}, {k:'2026-10-15', nv:'An', chenh:-5}, {k:'2026-10-14', nv:'An', chenh:-1}, {k:'2026-10-14', nv:'Bình', chenh:-2}, {k:'2026-10-13', nv:'Khoa Từ', chenh:10}, {k:'2026-10-13', nv:'Khoa Từ', chenh:12}], n => n === 'Khoa Từ');
     const chHv = k => (chH.find(c => c.k === k) || {}).chenh;
@@ -6601,16 +6608,17 @@ function renderDtt(){
     <div class="kpi tgt"><span class="lb">Số ly · giá TB/ly thực thu</span><span class="v">${fmt(T.ly)}</span><span class="s">${T.ly ? fmt(Math.round(T.tt / T.ly)) + ' đ/ly' : '—'}</span></div>
     <div class="kpi tgt"><span class="lb">Ngày đã chốt ca</span><span class="v ${chua ? 'dn' : 'up'}">${T.chot}/${n}</span><span class="s">${chua ? `${chua} ngày chưa chốt: tạm tính theo đơn bot` : 'đủ, số là tiền thực thu'}</span></div>`;
   $('dttKpis').insertAdjacentHTML('beforeend', appKpi(D.orders.filter(o => o.k >= S.from && o.k <= S.to && dayOk(o.k)), 'kỳ đang lọc'));   // v1.7.149: thẻ đơn app
+  const xanhKy = hienXanh(rows.some(r => r.xanh), S.to);
   mk('cDtt', {type:'bar', data:{labels:rows.map(r => `${r.thu} ${dShort(r.k)}`), datasets:[
       Object.assign({label:'Tiền mặt', data:rows.map(r => r.tm), stack:'a', order:2}, barStyle(s1), {borderRadius:0}),
       Object.assign({label:'Chuyển khoản', data:rows.map(r => r.ck), stack:'a', order:2}, barStyle(s2)),
-      Object.assign({label:'be (app)', data:rows.map(r => r.be || null), stack:'a', order:2}, barStyle(MAU_APP.BE)), Object.assign({label:'Xanh SM (app)', data:rows.map(r => r.xanh || null), stack:'a', order:2}, barStyle(MAU_APP.XANH)), Object.assign({label:'Shopee (app)', data:rows.map(r => r.shopee || null), stack:'a', order:2}, barStyle(MAU_APP.SHOPEE)), Object.assign({label:'Grab (app)', data:rows.map(r => r.grab || null), stack:'a', order:2}, barStyle(MAU_APP.GRAB)),   // v1.7.158: tách be / Xanh SM   // v1.7.150
+      Object.assign({label:'be (app)', data:rows.map(r => r.be || null), stack:'a', order:2}, barStyle(MAU_APP.BE)), ...(xanhKy ? [Object.assign({label:'Xanh SM (app)', data:rows.map(r => r.xanh || null), stack:'a', order:2}, barStyle(MAU_APP.XANH))] : []), Object.assign({label:'Shopee (app)', data:rows.map(r => r.shopee || null), stack:'a', order:2}, barStyle(MAU_APP.SHOPEE)), Object.assign({label:'Grab (app)', data:rows.map(r => r.grab || null), stack:'a', order:2}, barStyle(MAU_APP.GRAB)),   // v1.7.158: tách be / Xanh SM   // v1.7.150
       {type:'line', label:'Bot ghi đơn', data:rows.map(r => r.bot), borderColor:ghost, borderDash:[5,4], borderWidth:2, pointRadius:0, pointHoverRadius:4, order:1, tension:.25},
       {type:'line', label:'Số ly', data:rows.map(r => r.ly), yAxisID:'y1', borderColor:css('--c5'), backgroundColor:css('--c5'), borderWidth:2, pointRadius:2, pointHoverRadius:5, order:0, tension:.25}]},   // v1.8.0: đường số ly chuyển từ biểu đồ TM / CK cũ của Bán hàng
     options:{scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, grid:{color:css('--line')}, border:{display:false}, ticks:{maxTicksLimit:5, callback:v => fmtK(v)}},
         y1:{position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5}}},
       plugins:{tooltip:{callbacks:{label:c => ` ${c.dataset.label}: ${fmt(c.raw)} ${c.dataset.yAxisID === 'y1' ? 'ly' : 'đ'}`, footer:it => { const r = rows[it[0].dataIndex]; return r ? `Thực thu: ${fmt(r.tt)} đ${r.chot ? '' : ' (chưa chốt ca)'}` : ''; }}}}}});
-  $('lgDtt').innerHTML = `<span><i style="background:${s1}"></i>Tiền mặt</span><span><i style="background:${s2}"></i>Chuyển khoản</span><span><i style="background:${MAU_APP.BE}"></i>${LOGO_APP.BE}be</span><span><i style="background:${MAU_APP.XANH}"></i>${LOGO_APP.XANH}Xanh SM</span><span><i style="background:${MAU_APP.SHOPEE}"></i>${LOGO_APP.SHOPEE}Shopee</span><span><i style="background:${MAU_APP.GRAB}"></i>${LOGO_APP.GRAB}Grab</span><span><i class="dash"></i>Bot ghi đơn</span><span><i style="background:${css('--c5')}"></i>Số ly (trục phải)</span>`;
+  $('lgDtt').innerHTML = `<span><i style="background:${s1}"></i>Tiền mặt</span><span><i style="background:${s2}"></i>Chuyển khoản</span><span><i style="background:${MAU_APP.BE}"></i>${LOGO_APP.BE}be</span>${xanhKy ? `<span><i style="background:${MAU_APP.XANH}"></i>${LOGO_APP.XANH}Xanh SM</span>` : ''}<span><i style="background:${MAU_APP.SHOPEE}"></i>${LOGO_APP.SHOPEE}Shopee</span><span><i style="background:${MAU_APP.GRAB}"></i>${LOGO_APP.GRAB}Grab</span><span><i class="dash"></i>Bot ghi đơn</span><span><i style="background:${css('--c5')}"></i>Số ly (trục phải)</span>`;
   $('dttCmt').innerHTML = !n ? 'Chưa có ngày bán trong kỳ.' : `Kỳ ${dShort(S.from)} → ${dShort(S.to)}: thực thu <b>${fmt(T.tt)} đ</b> (tiền mặt ${fmt(T.tm)} · CK ${fmt(T.ck)}${T.app ? ` · app để riêng ${fmt(T.app)}` : ''}), bot ghi ${fmt(T.bot)} đ, lệch <b class="${T.lech < 0 ? 'dn' : ''}">${T.lech > 0 ? '+' : ''}${fmt(T.lech)} đ</b>.${chua ? ` <span class="pill warn">${chua} ngày chưa chốt ca</span> đang tạm lấy theo đơn bot.` : ''} Ngày đã chốt: thực thu = đơn bot + chênh két, tiền mặt = tm lúc chốt ca (cột C tab Doanh thu), còn lại là CK.`;
   table({id:'tDtt', rows, sortDefault:{k:'k', d:-1}, total:{tm:T.tm, ck:T.ck, app:T.app, tt:T.tt, bot:T.bot, lech:T.lech, ly:T.ly, gia: T.ly ? T.tt / T.ly : null}, cols:[
     {k:'k', l:'Ngày', f:(v, r) => r && r.thu ? `${r.thu} ${dShort(v)}` : ''},
@@ -7625,7 +7633,7 @@ function ganIconKpi(){
     if (/^\p{Extended_Pictographic}/u.test(el.textContent.trim())) return;
     const r = KPI_ICON.find(([re]) => re.test(el.textContent)); if (r) el.insertAdjacentHTML('afterbegin', `<span class="ki" aria-hidden="true">${r[1]}</span>`);
   });
-  document.querySelectorAll('.kpi > .lb > .ki:not(.ki-app)').forEach(ki => { if (ki.textContent.trim() === '🛵'){ ki.classList.add('ki-app'); ki.innerHTML = LOGO_APP.BE + LOGO_APP.XANH + LOGO_APP.SHOPEE + LOGO_APP.GRAB; } });   // v1.7.157: thẻ app dùng logo be + Xanh SM (cả nhãn tự có 🛵)
+  document.querySelectorAll('.kpi > .lb > .ki:not(.ki-app)').forEach(ki => { if (ki.textContent.trim() === '🛵'){ ki.classList.add('ki-app'); ki.innerHTML = LOGO_APP.BE + (hienXanh(0, today()) ? LOGO_APP.XANH : '') + LOGO_APP.SHOPEE + LOGO_APP.GRAB; } });   // v1.7.157: thẻ app dùng logo be + Xanh SM (cả nhãn tự có 🛵)
 }
 /** v1.7.154 (chủ nhờ 08/11): ảnh nhỏ của món (ảnh phiên Marketing, tai-lieu/mon/*.jpg 112 px) trước tên món trong mọi bảng có cột "Món".
  *  Món chưa có ảnh riêng: cacao đường cát dùng ảnh cacao sữa. v1.7.377 (04/12): cà phê đen / sữa phin có ảnh riêng = ly + phin ảnh thật bên cạnh; mọi ảnh ly đã vá vành. */
