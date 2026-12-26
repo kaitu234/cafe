@@ -4172,7 +4172,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.11.6';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.11.7';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4231,6 +4231,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.11.7', ngay:'26/12/2026', nd:['3 vị matcha mới (hạnh nhân, hạt phỉ, caramel): sữa đặc M 10 ml │ L 15 ml, bằng lượng siro.']},
   {v:'v1.11.6', ngay:'26/12/2026', nd:['Món mới <b>Matcha caramel</b> (<code>mtcr</code>): quầy M 24K │ L 29K, sốt caramel để dưới đáy ly.', 'Ảnh công thức size M │ L và bảng mã món ở tab Tài liệu đã thêm 3 vị matcha mới.']},
   {v:'v1.11.5', ngay:'26/12/2026', nd:['Món mới <b>Matcha hạnh nhân</b> (<code>mthn</code>) và <b>Matcha hạt phỉ</b> (<code>mthp</code>): quầy M 24K │ L 29K, cao hơn Matcha Oat Milk 2K.', 'Công thức mới ở Sổ tay › Công thức; giá vốn và kho siro tự tính theo Sheet.']},
   {v:'v1.11.4', ngay:'26/12/2026', nd:['Ảnh <b>cà phê đen máy, đen phin</b> đổi sang ly mới nhìn thật hơn: đá trong, crema mịn, thấy đá hiện nhẹ ở thân ly.']},
@@ -5469,7 +5470,7 @@ const TAI_LIEU = [
   {nhom:'Nhân sự', ten:'Tuyển dụng nhân viên ca sáng', mo:'Ca 05:30–10:30, thu nhập theo giờ, công việc, yêu cầu · đăng nhóm / dán quầy', ngay:'24/10/2026', anh:'tuyen-dung-ca-sang.png'}
 ];
 /* v1.7.382: ảnh tài liệu thay mà giữ tên file → thêm số ở đây (service worker lưu ảnh cùng tên mãi) */
-const TL_V = {'anh-bia_5-ly_1500x900.png':2, 'anh-bia_3-ly-cf-muoi-cacao-matcha_1280x1400.png':2, 'standee-vom.png':2, 'standee-vom_ghi-chu-nha-in.txt':2, 'menu-khoi.png':4, 'ma-mon-go-tat.png':5, 'ma-mon-go-tat.pdf':5, 'cong-thuc-M-L-co-anh.png':11, 'cong-thuc-M-L.png':15};
+const TL_V = {'anh-bia_5-ly_1500x900.png':2, 'anh-bia_3-ly-cf-muoi-cacao-matcha_1280x1400.png':2, 'standee-vom.png':2, 'standee-vom_ghi-chu-nha-in.txt':2, 'menu-khoi.png':4, 'ma-mon-go-tat.png':5, 'ma-mon-go-tat.pdf':5, 'cong-thuc-M-L-co-anh.png':12, 'cong-thuc-M-L.png':16};
 function renderTl(){
   const u = f => 'tai-lieu/' + encodeURI(f) + (TL_V[f] ? '?v=' + TL_V[f] : ''), nhom = [...new Set(TAI_LIEU.map(x => x.nhom))];
   $('tlList').innerHTML = nhom.map(n => `<div class="tlh">${esc(n)}</div><div class="tlg">` + TAI_LIEU.filter(x => x.nhom === n).map(x => x.cho
@@ -5518,9 +5519,9 @@ const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ m�
   ['Matcha & trà sữa · matcha đánh bằng máy với 30 ml nước nóng', [
     ['Matcha latte', '4 g matcha · 25 ml sữa đặc · 60 ml ST', '5 g matcha · 33 ml sữa đặc · 80 ml ST', 'đánh bằng máy · sữa trước · rưới matcha lên trên'],
     ['Matcha Oat Milk', '4 g matcha · 25 ml sữa đặc · 60 ml Oatside', '5 g matcha · 33 ml sữa đặc · 80 ml Oatside', 'như matcha latte, thay sữa tươi bằng Oatside'],
-    ['Matcha hạnh nhân', '4 g matcha · 15 ml sữa đặc · 60 ml ST · 10 ml siro hạnh nhân', '5 g matcha · 20 ml sữa đặc · 80 ml ST · 15 ml siro hạnh nhân', 'đánh bằng máy · khuấy siro + sữa đặc + sữa tươi · thêm đá · rưới matcha lên trên'],
-    ['Matcha hạt phỉ', '4 g matcha · 15 ml sữa đặc · 60 ml ST · 10 ml siro hạt phỉ', '5 g matcha · 20 ml sữa đặc · 80 ml ST · 15 ml siro hạt phỉ', 'như matcha hạnh nhân, thay siro hạt phỉ'],
-    ['Matcha caramel', '4 g matcha · 15 ml sữa đặc · 60 ml ST · 10 ml siro caramel', '5 g matcha · 20 ml sữa đặc · 80 ml ST · 15 ml siro caramel', 'siro caramel dưới đáy (không khuấy) · sữa đặc + sữa tươi rót nhẹ · thêm đá · rưới matcha lên trên'],
+    ['Matcha hạnh nhân', '4 g matcha · 10 ml sữa đặc · 60 ml ST · 10 ml siro hạnh nhân', '5 g matcha · 15 ml sữa đặc · 80 ml ST · 15 ml siro hạnh nhân', 'đánh bằng máy · khuấy siro + sữa đặc + sữa tươi · thêm đá · rưới matcha lên trên'],
+    ['Matcha hạt phỉ', '4 g matcha · 10 ml sữa đặc · 60 ml ST · 10 ml siro hạt phỉ', '5 g matcha · 15 ml sữa đặc · 80 ml ST · 15 ml siro hạt phỉ', 'như matcha hạnh nhân, thay siro hạt phỉ'],
+    ['Matcha caramel', '4 g matcha · 10 ml sữa đặc · 60 ml ST · 10 ml siro caramel', '5 g matcha · 15 ml sữa đặc · 80 ml ST · 15 ml siro caramel', 'siro caramel dưới đáy (không khuấy) · sữa đặc + sữa tươi rót nhẹ · thêm đá · rưới matcha lên trên'],
     ['Matcha coffee', 'Matcha latte + 20 ml cf máy', 'Matcha latte L + 30 ml cf máy', 'đánh bằng máy · sữa · rưới matcha · rưới cf trên cùng', 'mtc'],
     ['Matcha latte muối', 'Matcha latte + 2 muỗng', 'Matcha latte L + 2,5 muỗng', 'đánh bằng máy · sữa · rưới matcha · kem trên cùng · rắc cacao'],
   ]],
