@@ -1787,6 +1787,10 @@ function phutLuongCore(k, vao, ra, ca, duyet){
   return {phut:trong + ot, thuc, ot, otBo};
 }
 /** Ca của 1 lần chấm công (như bot caCuaCong_): ca đã đăng ký hôm đó, không có thì mọi ca; chọn ca có giờ bắt đầu gần giờ vào nhất; ca S trước 16/10 dùng giờ cũ 06:00–11:00 */
+/* v1.11.1 (bot parttime-v1, chủ chốt 26/12/2026): chức vụ "Part time" = chỉ lương giờ, ca riêng 06:00–11:00, không thâm niên / dậy sớm / chuyên cần / thưởng ly. Cùng PART_TIME ở bot */
+const PART_TIME = {bd:'06:00', kt:'11:00'};
+const laPartTime = cv => /^part[\s-]*time$/i.test(String(cv || '').trim());
+const laPT = id => !!id && (D.nhanVien || []).some(n => n.pt && n.id === String(id));
 function caCuaCong(c){
   const L = D.lich; if (!L || !L.ca.length) return null;
   let ds = L.dk.filter(x => x.k === c.k && (x.id ? x.id === c.id : x.nv === c.nv)).map(x => L.ca.find(y => y.ma === x.ca)).filter(Boolean);
@@ -1794,7 +1798,7 @@ function caCuaCong(c){
   const p = c.vao.getHours() * 60 + c.vao.getMinutes(), ph = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
   const ca = ds.filter(x => x.bd).sort((a, b) => Math.abs(p - ph(a.bd)) - Math.abs(p - ph(b.bd)))[0];
   const c2 = ca && CA_GIO_CU[ca.ma] && c.k < CS_MOI_TU ? Object.assign({}, ca, CA_GIO_CU[ca.ma]) : ca;
-  const r = c2 && CA_KT_RIENG.find(x => x.id === String(c.id) && c.k >= x.tu && c.k <= x.den), c3 = r ? Object.assign({}, c2, {kt:r.kt}) : c2;
+  const r = c2 && CA_KT_RIENG.find(x => x.id === String(c.id) && c.k >= x.tu && c.k <= x.den), c3 = c2 && laPT(c.id) ? Object.assign({}, c2, PART_TIME) : r ? Object.assign({}, c2, {kt:r.kt}) : c2;
   return caTheoRa(c3, c.k, c.vao, c.ra);
 }
 /* v1.7.409 (bot catheora-v1, chủ chốt 08/12/2026): chủ không báo ai làm ca nào nữa — nhận ca theo giờ check-out / chốt ca.
@@ -1833,7 +1837,7 @@ function gioTrongCa(c, het){
   const x = phutLuongCore(c.k, c.vao, h, caCuaCong(c), otDuyet(c.note)); return (x.phut - x.ot) / 60;
 }
 function gioRaTam(c){
-  const v = c.vao, rr = CA_KT_RIENG.find(x => x.id === String(c.id) && c.k >= x.tu && c.k <= x.den), [mh, mm] = (rr ? rr.kt : '10:30').split(':').map(Number), mac = new Date(v.getFullYear(), v.getMonth(), v.getDate(), mh, mm);   // v1.7.371: Duy T12 tạm tới 12:00
+  const v = c.vao, rr = CA_KT_RIENG.find(x => x.id === String(c.id) && c.k >= x.tu && c.k <= x.den), [mh, mm] = (laPT(c.id) ? PART_TIME.kt : rr ? rr.kt : '10:30').split(':').map(Number), mac = new Date(v.getFullYear(), v.getMonth(), v.getDate(), mh, mm);   // v1.7.371: Duy T12 tạm tới 12:00
   if (v < mac) return mac;
   const L = D.lich, dk = L && L.dk.find(x => x.k === c.k && (x.id ? x.id === c.id : x.nv === c.nv)), ca = L && dk && L.ca.find(x => x.ma === dk.ca);
   if (ca && ca.kt){ const [h, m] = ca.kt.split(":").map(Number), kt = new Date(v.getFullYear(), v.getMonth(), v.getDate(), h, m); if (kt > v) return kt; }
@@ -2003,7 +2007,7 @@ function parseWorkbook(wb){
   { const nvR = rowsOf(wb, 'NhanVien'), hd = (nvR[0] || []).map(c => boDau(txt(c)));
     const cot = re => hd.findIndex(x => re.test(x)), c = {id:cot(/telegram id/), ten:cot(/^ten$/), vt:cot(/vai tro/), luong:cot(/luong nen/), lvTay:cot(/level dat tay/), cv:cot(/chuc vu/), bac:cot(/bac hien tai/), gioTN:cot(/gio tham nien/), pcTN:cot(/phu cap tham nien/), luongNay:cot(/luong\/gio hien tai/), conLen:cot(/len level/), sn:cot(/ngay sinh/), stt:cot(/stt/), ky:cot(/ky luong dang chay/), tam:cot(/luong tam tinh/)};
     const g = (r, i) => i >= 0 ? r[i] : '';
-    D.nhanVien = nvR.slice(1).filter(r => txt(g(r, c.id)) && txt(g(r, c.ten))).map(r => ({id:txt(g(r, c.id)), ten:ten(txt(g(r, c.ten))), stt:txt(g(r, c.stt)), chu:/^chu$/i.test(txt(g(r, c.vt))), cu:/^cu$/i.test(txt(g(r, c.vt))), luong:num(g(r, c.luong)), lvTay:txt(g(r, c.lvTay)), chucVu:txt(g(r, c.cv)),
+    D.nhanVien = nvR.slice(1).filter(r => txt(g(r, c.id)) && txt(g(r, c.ten))).map(r => ({id:txt(g(r, c.id)), ten:ten(txt(g(r, c.ten))), stt:txt(g(r, c.stt)), chu:/^chu$/i.test(txt(g(r, c.vt))), cu:/^cu$/i.test(txt(g(r, c.vt))), luong:num(g(r, c.luong)), lvTay:txt(g(r, c.lvTay)), chucVu:txt(g(r, c.cv)), pt:!/^chu$/i.test(txt(g(r, c.vt))) && laPartTime(g(r, c.cv)),
       bac:txt(g(r, c.bac)), gioTN:num(g(r, c.gioTN)), pcTN:num(g(r, c.pcTN)), luongNay:num(g(r, c.luongNay)), conLen:txt(g(r, c.conLen)) === '' ? null : num(g(r, c.conLen)), sn:txt(g(r, c.sn)), ky:txt(g(r, c.ky)), tam:txt(g(r, c.tam)) === '' ? null : num(g(r, c.tam))}));   /* v1.7.90: thêm kỳ lương + lương tạm tính (bot tamtinh-v1) để bảng khớp tab NhanVien của Sheet */ }
   D.thuongPhat = rowsOf(wb, 'ThuongPhat').slice(1).map(r => ({k:dayKey(r[0]), id:txt(r[1]), nv:ten(tenMoi[txt(r[1])] || txt(r[2])), loai:txt(r[3]).toUpperCase(), tien:(txt(r[3]).toUpperCase() === 'PHAT' ? -1 : 1) * Math.abs(num(r[4])), lyDo:txt(r[5])}))
     .filter(x => x.k && num(x.tien) && (x.loai === 'THUONG' || x.loai === 'PHAT'));
@@ -4168,7 +4172,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.11.0';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.11.1';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4227,6 +4231,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.11.1', ngay:'26/12/2026', nd:['Thêm loại nhân viên <b>Part time</b> (cột Chức vụ tab NhanVien): ca 06:00–11:00, chỉ tính lương giờ, không thâm niên, dậy sớm, chuyên cần, thưởng ly. Cùng cách tính với bot.']},
   {v:'v1.11.0', ngay:'26/12/2026', nd:['Tab <b>App giao hàng</b> thêm bảng <b>Tiền mỗi đơn đi đâu</b>: từ giá niêm yết trừ giảm món, voucher, phí giao hàng, phí sàn, thuế, quảng cáo, giá vốn xuống tới lãi, từng sàn.', 'Thêm bảng <b>Chương trình ảnh hưởng lãi</b>: mỗi khuyến mãi của Grab, Shopee, be và quảng cáo tốn quán bao nhiêu, bao nhiêu đơn, đơn đó lãi hay lỗ, còn chạy tới ngày nào.']},
   {v:'v1.10.0', ngay:'25/12/2026', nd:['Thêm tab <b>App giao hàng</b> (chỉ chủ xem): so be · Shopee · Grab theo đơn, ly, phí + khuyến mãi, quảng cáo và lãi mỗi đơn, mỗi ly; số ly theo ngày, theo giờ; từng món trên app lãi bao nhiêu so với bán tại quầy.', 'Các thẻ về khách app chuyển từ Bán hàng sang tab này.']},
   {v:'v1.9.3', ngay:'25/12/2026', nd:['Xanh SM sắp đóng: từ <b>01/01/2027</b> không còn hiện trong tiền app (thẻ Đơn app, biểu đồ và chú thích Doanh thu thuần). Đơn Xanh SM cũ vẫn lưu, xem lại tháng cũ vẫn thấy và mọi tổng giữ nguyên.']},
@@ -4894,8 +4899,9 @@ function tuKiem(){
     // 86. v1.7.324 — giờ tính công = giờ tính lương (cột J, gồm OT được trả, tối đa 6 giờ); giờ thực tế = có mặt thật; giờ trong ca = J − K
     { const L0 = D.lich; D.lich = {ca:[{ma:'S', bd:'05:30', kt:'10:30'}], dk:[]};
       try { const k = '2026-11-06', v = g => new Date(k + 'T' + g + ':00'), A = {k, vao:v('05:28'), ra:v('10:46'), gio:5.3, phutL:301, otTinh:1}, B = {k, vao:v('05:15'), ra:null}, OT = {k, vao:v('05:24'), ra:v('11:55'), gio:6.52, phutL:360, otTinh:60}, a = gioDN(A), b = gioDN(B, v('10:30')), c = gioDN({k, vao:v('05:45'), ra:v('11:00'), phutL:null});
-        ok('Giờ tính công = giờ tính lương: J 301 = 5,02 giờ · 05:15→10:30 = 5,25 giờ · vào trễ 05:45→11:00 = 4,75 giờ · OT duyệt 60p = 6 giờ · giờ thực tế 5,3 / 5,25 / 6,52 · giờ trong ca J − K = 5 · lương/giờ 160.000: danh nghĩa 26.667, thực tế 24.540',
-          Math.abs(a - 301 / 60) < 1e-9 && b === 5.25 && c === 4.75 && gioDN(OT) === 6 && gioThucTe(A) === 5.3 && gioThucTe(B, v('10:30')) === 5.25 && gioThucTe(OT) === 6.52 && gioTrongCa(A) === 5 && gioTrongCa(OT) === 5 && Math.round(160000 / gioDN(OT)) === 26667 && Math.round(160000 / gioThucTe(OT)) === 24540, a + ' · ' + b + ' · ' + c); } finally { D.lich = L0; } }
+        const N0 = D.nhanVien; let ptOk = false; try { D.nhanVien = [{id:'pt', pt:true}]; const q = (x, y) => ({k, id:'pt', vao:v(x), ra:y ? v(y) : null, phutL:null}); ptOk = gioDN(q('06:00', '11:00')) === 5 && gioDN(q('06:00', '11:20')) === 5 && gioDN(q('05:20', '11:00')) === 5.5 && +gioRaTam(q('06:00')) === +v('11:00'); } finally { D.nhanVien = N0; }
+        ok('Giờ tính công = giờ tính lương: J 301 = 5,02 giờ · 05:15→10:30 = 5,25 giờ · vào trễ 05:45→11:00 = 4,75 giờ · OT duyệt 60p = 6 giờ · giờ thực tế 5,3 / 5,25 / 6,52 · giờ trong ca J − K = 5 · lương/giờ 160.000: danh nghĩa 26.667, thực tế 24.540 · part time 06:00→11:00 = 5 giờ',
+          ptOk && Math.abs(a - 301 / 60) < 1e-9 && b === 5.25 && c === 4.75 && gioDN(OT) === 6 && gioThucTe(A) === 5.3 && gioThucTe(B, v('10:30')) === 5.25 && gioThucTe(OT) === 6.52 && gioTrongCa(A) === 5 && gioTrongCa(OT) === 5 && Math.round(160000 / gioDN(OT)) === 26667 && Math.round(160000 / gioThucTe(OT)) === 24540, a + ' · ' + b + ' · ' + c); } finally { D.lich = L0; } }
     // 87. v1.7.134 — đơn app (J = BE/XANH): vào doanh thu, không vào TM/CK/quỹ; ngày đã chốt: tm + ck = thực thu − app
     { const nA = nguonTienCore([{k:'2026-11-06', tt:299000, pt:'TM'}, {k:'2026-11-06', tt:45120, pt:'BE'}, {k:'2026-11-07', tt:100, pt:'TM'}, {k:'2026-11-07', tt:50, pt:'XANH'}, {k:'2026-11-07', tt:20, pt:'CK'}], [{k:'2026-11-06', chenh:0}], [], [{k:'2026-11-06', tm:154000}]), a6 = nA['2026-11-06'], a7 = nA['2026-11-07'], gA = agg([{sl:1, tt:45120, pt:'BE', id:'a', k:'x'}, {sl:1, tt:10, pt:'TM', id:'b', k:'x'}]);
       ok('Đơn app be / Xanh SM: tính doanh thu nhưng để riêng — 06/11 chốt: thực thu 344.120 = mặt 154.000 + CK 145.000 + app 45.120 · chưa chốt: mặt 100 · CK 20 · app 50 · agg tm không gồm app', a6.tt === 344120 && a6.tm === 154000 && a6.ck === 145000 && a6.app === 45120 && a7.tm === 100 && a7.ck === 20 && a7.app === 50 && a7.xanh === 50 && gA.tm === 10 && gA.app === 45120 && gA.dt === 45130, a6.tm + ' + ' + a6.ck + ' + ' + a6.app); }
@@ -5286,11 +5292,11 @@ function renderLichDot(){
       const cell = ngoai && LC.th ? '' : k <= tk ? (a => { const b = a.filter(x => hopNv(x.nv)); return b.length ? b.map(x => chip(x.nv, x.tt)).join('<br>') : a.length ? '' : k < tk ? '<span class="muted">—</span>' : '<span class="pill bad">chưa xếp</span>'; })(daLam(k)) : ngoai ? '' : (b => b.length ? b.map(nv => chip(nv)).join('<br>') : ds.length ? '' : '<span class="pill bad">chưa xếp</span>')(ds.filter(hopNv));
       return `<td style="text-align:center;vertical-align:top;${k < tk ? 'opacity:.6' : ''}"><div class="muted" style="font-size:11px">${dShort(k)}</div>${cell}</td>`; }).join('') + '</tr>';
   }
-  const loaiNv = nv => { const n = (D.nhanVien || []).find(x => x.ten === nv); if (n && D.thuViecId && D.thuViecId.has(n.id)) return 'tv';   // v1.7.92: thử việc chưa tính chuyên cần; chủ từ chuHet không thưởng
+  const loaiNv = nv => { const n = (D.nhanVien || []).find(x => x.ten === nv); if (n && n.pt) return 'pt'; if (n && D.thuViecId && D.thuViecId.has(n.id)) return 'tv';   // v1.7.92: thử việc chưa tính chuyên cần; chủ từ chuHet không thưởng
     return (n && n.chu) || (D.chuTen && D.chuTen.has(nv)) ? (CHUYEN_CAN.chuHet && tk >= CHUYEN_CAN.chuHet ? 'chu' : '') : ''; };
   const tongLoc = Rf.tong.filter(t => hopNv(t.nv)), tg = tongLoc.reduce((o, t) => ({ngay:o.ngay + t.ngay, gio:o.gio + t.gio, luong:o.luong + t.luong}), {ngay:0, gio:0, luong:0});
   el.innerHTML = loc + `<div style="margin-bottom:10px"><b>Các đợt làm việc</b><br>${dots || '<span class="muted">Không có đợt nào theo bộ lọc.</span>'}</div><div class="tblwrap" style="max-height:none"><table class="lich">${grid}</tbody></table></div>
-    <div class="tblwrap" style="max-height:none;margin-top:10px"><table><thead><tr><th>Nhân viên</th><th class="r">Ngày</th><th class="r">Giờ</th><th>Chuỗi chuyên cần</th></tr></thead><tbody>${tongLoc.map(t => `<tr><td>${chip(t.nv)}</td><td class="r">${t.ngay}</td><td class="r">${fmt(t.gio)}h</td><td>${loaiNv(t.nv) === 'tv' ? '<span class="pill warn">Thử việc</span> chưa tính chuyên cần' : t.du ? `<b>${t.du.nay}/${CHUYEN_CAN.soCa}</b> hiện tại → ${t.du.dat.length ? `dự kiến đạt <b>${t.du.dat.map(dShort).join(', ')}</b> (+${fmt(CHUYEN_CAN.tien)} đ mỗi lần)` : 'chưa đủ chuỗi trong lịch này'} · cuối lịch ${t.du.cuoi}/${CHUYEN_CAN.soCa}${loaiNv(t.nv) === 'chu' ? ` · <span class="muted">chủ quán: không thưởng từ ${dShort(CHUYEN_CAN.chuHet)}</span>` : ''}` : '—'}</td></tr>`).join('')}<tr><td><b>Tổng</b></td><td class="r"><b>${tg.ngay}</b></td><td class="r"><b>${fmt(tg.gio)}h</b></td><td></td></tr></tbody></table></div>
+    <div class="tblwrap" style="max-height:none;margin-top:10px"><table><thead><tr><th>Nhân viên</th><th class="r">Ngày</th><th class="r">Giờ</th><th>Chuỗi chuyên cần</th></tr></thead><tbody>${tongLoc.map(t => `<tr><td>${chip(t.nv)}</td><td class="r">${t.ngay}</td><td class="r">${fmt(t.gio)}h</td><td>${loaiNv(t.nv) === 'pt' ? '<span class="pill neu">Part time</span> không tính chuyên cần' : loaiNv(t.nv) === 'tv' ? '<span class="pill warn">Thử việc</span> chưa tính chuyên cần' : t.du ? `<b>${t.du.nay}/${CHUYEN_CAN.soCa}</b> hiện tại → ${t.du.dat.length ? `dự kiến đạt <b>${t.du.dat.map(dShort).join(', ')}</b> (+${fmt(CHUYEN_CAN.tien)} đ mỗi lần)` : 'chưa đủ chuỗi trong lịch này'} · cuối lịch ${t.du.cuoi}/${CHUYEN_CAN.soCa}${loaiNv(t.nv) === 'chu' ? ` · <span class="muted">chủ quán: không thưởng từ ${dShort(CHUYEN_CAN.chuHet)}</span>` : ''}` : '—'}</td></tr>`).join('')}<tr><td><b>Tổng</b></td><td class="r"><b>${tg.ngay}</b></td><td class="r"><b>${fmt(tg.gio)}h</b></td><td></td></tr></tbody></table></div>
     <p class="muted" style="margin:6px 0 0;font-size:12px">Chuỗi dự kiến tính nếu mọi ca còn lại đều check-in ≤ 05:30 (từ 01/11 mỗi chuỗi được trễ 1 lần, ca trễ không đếm); ngày không có lịch không làm đứt chuỗi.</p>`;
 }
 /** v1.7.8 — CHUYÊN CẦN (quy tắc bot chốt 12/10/2026, cùng thuật toán chuyenCanTatCa_ của bot): đủ `soCa` CA LIÊN TIẾP của người đó đều check-in ≤ `gio` → +`tien`, rồi đếm lại từ 0.
@@ -5337,7 +5343,8 @@ function renderChuyenCan(){
   const loiTh = {}; (D.thuongPhat || []).forEach(x => { if (x.loai === 'PHAT' && x.tien < 0 && !/^Điều chỉnh:/i.test(x.lyDo || '')){ const m = x.k.slice(0, 7), o = loiTh[x.id] = loiTh[x.id] || {}; o[m] = (o[m] || 0) + 1; } });   // lỗi bị phạt tiền theo tháng (khoản 0đ = quên check-in/out còn trong 3 lần miễn không tính)
   const thuViecId = new Set((D.nhanVien || []).filter(n => /^thu viec$/i.test(String(n.chucVu || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').trim())).map(n => n.id));   // v1.7.89 (bot thuviec-v1): đang thử việc → 100k/ngày, chưa tính chuyên cần
   D.thuViecId = thuViecId;
-  const res = D.ccRes = chuyenCanCore(D.cong.filter(c => !thuViecId.has(c.id)), D.lich ? D.lich.dk.filter(x => x.tt === 'OK' && x.k < tk && !thuViecId.has(x.id)) : [], laChuFn, CC, loiTh);   // v1.7.92: thử việc bỏ cả lịch đã nhận (không bị tính vắng), cùng bot   // D.ccRes: bảng "Nhân viên trong kỳ" dùng lại để hiện số lần chuyên cần đạt trong kỳ
+  const khongCc = new Set([...thuViecId, ...(D.nhanVien || []).filter(n => n.pt).map(n => n.id)]);   /* v1.11.1: part time cũng không tính chuyên cần */
+  const res = D.ccRes = chuyenCanCore(D.cong.filter(c => !khongCc.has(c.id)), D.lich ? D.lich.dk.filter(x => x.tt === 'OK' && x.k < tk && !khongCc.has(x.id)) : [], laChuFn, CC, loiTh);   // v1.7.92: thử việc bỏ cả lịch đã nhận (không bị tính vắng), cùng bot   // D.ccRes: bảng "Nhân viên trong kỳ" dùng lại để hiện số lần chuyên cần đạt trong kỳ
   Object.values(res).forEach(o => { if (D.nhanNv && D.tenTrung.includes(o.nv) && o.id && !/^n:/.test(o.id)) o.nv = D.nhanNv({id:o.id, nv:o.nv}); });   // v1.7.42 (Fable 5 T-02): trùng tên → nhãn kèm 4 số cuối ID
   const gocCc = new Set((CHU_SV || []).filter(x => x.goc).map(x => String(x.id)));   // v1.7.199: ẩn chủ gốc (không chuyên cần từ 01/11)
   const ds = Object.values(res).filter(o => !gocCc.has(String(o.id))).sort((a, b) => b.chuoi - a.chuoi || (b.thuong.length - a.thuong.length) || String(a.nv).localeCompare(String(b.nv), 'vi'));
@@ -5371,7 +5378,7 @@ function renderHoSo(){
   const so = (v, d = 1) => v == null ? '—' : (+v).toLocaleString('vi-VN', {maximumFractionDigits:d});
   table({id:'tHoSo', rows, sortDefault:{k:'stt', d:1}, cols:[{k:'stt', l:'STT', r:1, f:v => esc(v === '' || v == null ? '—' : v)}, {k:'ten', l:'Nhân viên', f:(v, r) => `<b>${esc(v)}</b>${r.chu ? ' <span class="pill neu">chủ</span>' : ''}`},
     {k:'id', l:'Telegram ID', f:v => `<span class="muted">${esc(v)}</span>`},
-    {k:'chucVu', l:'Chức vụ', f:(v, r) => esc(v || r.vaiTro) + (/^th(ử|u) vi(ệ|e)c$/i.test(v || '') ? ' <span class="pill warn" title="Thử việc: 100.000đ/ngày làm, chưa tính chuyên cần; đạt thì đổi chức vụ sang Nhân viên">100k/ngày</span>' : '')}, {k:'bac', l:'Level hiện tại', f:(v, r) => esc(v || '—') + (r.lvTay ? ` <span class="pill warn" title="Level đặt tay ở Sheet">đặt tay ${esc(r.lvTay)}</span>` : '')},
+    {k:'chucVu', l:'Chức vụ', f:(v, r) => esc(v || r.vaiTro) + (/^th(ử|u) vi(ệ|e)c$/i.test(v || '') ? ' <span class="pill warn" title="Thử việc: 100.000đ/ngày làm, chưa tính chuyên cần; đạt thì đổi chức vụ sang Nhân viên">100k/ngày</span>' : r.pt ? ' <span class="pill neu" title="Part time: ca 06:00–11:00, chỉ lương giờ, không phụ cấp / chuyên cần / thưởng ly">chỉ lương giờ</span>' : '')}, {k:'bac', l:'Level hiện tại', f:(v, r) => esc(v || '—') + (r.lvTay ? ` <span class="pill warn" title="Level đặt tay ở Sheet">đặt tay ${esc(r.lvTay)}</span>` : '')},
     {k:'luong', l:'Lương nền / giờ', r:1, f:fmt}, {k:'pcTN', l:'Phụ cấp thâm niên / giờ', r:1, f:v => v ? '+' + fmt(v) : '0'}, {k:'luongNay', l:'Lương / giờ hiện tại', r:1, f:v => `<b>${fmt(v)}</b>`},
     {k:'gioTN', l:'Giờ thâm niên', r:1, f:v => so(v)}, {k:'conLen', l:'Còn … giờ lên level', r:1, f:v => so(v)},
     {k:'dau', l:'Làm từ ngày', f:v => v ? dShort(v) + '/' + v.slice(0, 4) : '—'}, {k:'soCa', l:'Tổng ca', r:1, f:fmt}, {k:'gio', l:'Tổng giờ', r:1, f:v => so(v)},
@@ -5540,6 +5547,7 @@ const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca
   'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
+  {ngay:'26/12/2026', nd:['Thêm nhân viên Part time: ca 06:00–11:00, chỉ tính lương giờ, không phụ cấp và thưởng tự động. Nhân viên khác không đổi.']},
   {ngay:'15/11/2026', nd:['Dừng đồng giá 15K cuối tuần (CN 15/11 là ngày cuối): từ T7 21/11, T7 và CN bán giá menu như ngày thường; thẻ thành viên, mua 5 tặng 1, mua 3 free upsize áp cả T7, CN. Khi mở lại chủ sẽ báo.']},
   {ngay:'13/11/2026', nd:['Lên bậc L3 🥇 Gold trở lên phải thi đạt bài Lên bậc: 20 câu, mỗi câu 1 phút (hết giờ tính sai), đúng từ 14/20 (70%). Tạm 1 bài chung cho các bậc từ Gold.']},
   {ngay:'12/11/2026', nd:['Check-in trễ quá 30 phút (ca 05:30 → sau 06:00): trừ 50% lương 1 giờ (căn bản + thâm niên), bot tự trừ vào tiền công và phiếu lương.', 'Cuối ca: 10:00 bắt đầu dọn quầy và /kiemxe, 10:30 dọn xong.']},
@@ -5887,11 +5895,11 @@ function renderCuaToi(){
     + o('Tháng này', th.length + ' ca', f1t(gioCa) + ' giờ công' + (lyT ? ' · ' + fmt(lyT) + ' ly trong ca' + (gioCa ? ' · ' + f1t(lyT / gioCa) + ' ly/giờ' : '') : ''))
     + o('Lương tháng này', th.length ? fmt(luongT) + ' đ' : '—', th.length ? (gioCa ? '<span class="chip">≈ ' + fmt(luongT / gioCa) + ' đ/giờ</span>' : '') + '<span class="s">' + gioCa.toLocaleString('vi-VN', {maximumFractionDigits:1}) + ' giờ công' + (tamL ? ' · tạm tính' : '') + '</span>' : '<span class="s">chưa có ca</span>', 'toiL')
     + o('Lương giờ', th.length ? fmt(luongGioT) + ' đ' : '—', th.length ? f1t(gioCa) + ' giờ công × lương/giờ' : 'chưa có ca')
-    + o('Dậy sớm', somN ? dauT(somT) : '—', somN ? somN + ' ca × ' + fmt(PHU_CAP.som) + ' đ' : 'chưa có ca nào')
+    + o('Dậy sớm', somN ? dauT(somT) : '—', somN ? somN + ' ca × ' + fmt(PHU_CAP.som) + ' đ' : me.pt ? 'part time không tính' : 'chưa có ca nào')
     + (() => { const lan = cc ? cc.thuong.filter(k => String(k).slice(0, 7) === m0).length : 0;   /* v1.7.209 (chủ 12/11): ô chuyên cần nổi bật + chip */
         return o('Chuyên cần', cc ? cc.chuoi + '/' + CC.soCa + ' ca' : '—', cc ? '<span class="chip">' + 'còn ' + (CC.soCa - cc.chuoi) + ' ca → +' + fmt(CC.tien) + ' đ' + '</span>'
-          + '<span class="s">' + (lan ? 'đạt ' + lan + ' lần tháng này · ' + dauT(ccT || lan * CC.tien) : 'chưa đạt lần nào tháng này') + '</span>' : '<span class="s">chưa có ca</span>', 'toiC'); })()
-    + o('Thưởng ly', tlT ? dauT(tlT) : '—', tlT ? tlN + ' ngày đạt mốc' : 'mốc ' + THUONG_LY_NGAY.moc.map(m => m[0]).join(' / ') + ' ly một ngày')
+          + '<span class="s">' + (lan ? 'đạt ' + lan + ' lần tháng này · ' + dauT(ccT || lan * CC.tien) : 'chưa đạt lần nào tháng này') + '</span>' : '<span class="s">' + (me.pt ? 'part time không tính' : 'chưa có ca') + '</span>', 'toiC'); })()
+    + o('Thưởng ly', tlT ? dauT(tlT) : '—', tlT ? tlN + ' ngày đạt mốc' : me.pt ? 'part time không tính' : 'mốc ' + THUONG_LY_NGAY.moc.map(m => m[0]).join(' / ') + ' ly một ngày')
     + o('Thưởng / phạt', tpT || tpDs.length ? dauT(tpT) : '—', tpDs.length ? tpDs.slice(-4).map(x => dShort(x.k) + ' ' + dauT(x.tien) + (x.lyDo ? ' – ' + esc(x.lyDo) : '')).join('<br>') : 'chưa có khoản nào')
     + o('Ca sắp tới', lich.length ? lich.length + ' ca' : 'chưa đăng ký', lich.slice(0, 6).map(k => thu(k) + ' ' + dShort(k)).join(' · ') || 'đăng ký: /dangkyca')
     + '</div>';
@@ -5985,10 +5993,11 @@ function renderSoTay(){
 
   /* v1.7.198 (chủ nhờ 11/11): tài khoản nhân viên thấy "👉 bạn đang ở đây" ở bậc của mình (như bot khi tra chính sách); bậc lấy cột Bậc hiện tại tab NhanVien, không có thì tính theo giờ thâm niên */
   const chuanT = v => String(v || '').normalize('NFC').trim().toLowerCase(), meT = VAI === 'nhanvien' && (D.nhanVien || []).find(n => chuanT(n.ten) === chuanT(TEN_DN));
-  const meLv = !meT ? -1 : /L\s*(\d+)/i.test(meT.bac || '') ? +/L\s*(\d+)/i.exec(meT.bac)[1] : meT.gioTN != null ? CS_BOT.thamNien.filter(([g]) => meT.gioTN >= g).length : -1;
+  const meLv = !meT || meT.pt ? -1 : /L\s*(\d+)/i.test(meT.bac || '') ? +/L\s*(\d+)/i.exec(meT.bac)[1] : meT.gioTN != null ? CS_BOT.thamNien.filter(([g]) => meT.gioTN >= g).length : -1;
   const lv = [['L0 · ' + CS_BOT.tenLv[0], 'dưới ' + CS_BOT.thamNien[0][0] + ' giờ', 0]].concat(CS_BOT.thamNien.map(([g, c], i) => ['L' + (i + 1) + ' · ' + CS_BOT.tenLv[i + 1], 'từ ' + g + ' giờ', c]));
   $('hrCs').innerHTML =
     muc('1. Lương giờ', '<ul>' + li([
+      '<b>Part time</b>: chỉ lương giờ theo mức đã thoả thuận, ca <b>' + PART_TIME.bd + '–' + PART_TIME.kt + '</b>; không áp dụng thâm niên, dậy sớm, chuyên cần, thưởng ly bên dưới.',
       'Lương/giờ = <b>căn bản ' + d(CS_BOT.luong) + '</b> + <b>thâm niên</b> (bảng dưới). Tính đúng số phút thực tế. Căn bản chủ xét tăng định kỳ.',
       '<b>Phụ cấp dậy sớm: +' + d(CS_BOT.som.tien) + '/ca</b> nếu check-in đến hết phút ' + CS_BOT.som.han + ' (tức trước ' + CS_BOT.som.han.replace(/30$/, '31') + '). Check-in sau đó không có.',
       '<b>Trễ quá ' + CS_BOT.treTru.phut + ' phút</b> (check-in sau 06:00): trừ ' + CS_BOT.treTru.tyLe * 100 + '% lương 1 giờ, vd L1 trừ ' + d(Math.round((CS_BOT.luong + CS_BOT.thamNien[0][1]) * CS_BOT.treTru.tyLe)) + ' (từ ' + dShort(CS_BOT.treTru.tu) + ', bot tự trừ).',
@@ -6458,13 +6467,13 @@ function renderHr(){
     /* v1.7.213 (chủ 12/11): tài khoản nhân viên — khối này luôn là của CHÍNH người đăng nhập (bỏ qua bộ lọc nhân viên, không hiện số cả quán) */
     const meT = VAI === 'nhanvien' ? NV.find(n => chuanT(n.ten) === chuanT(TEN_DN)) : null, rMe = meT ? rows.find(r => r.id === meT.id) : null;
     const nvF = meT || (S.nv ? NV.find(n => n.ten === S.nv || D.nhanNv({nv:n.ten, id:n.id}) === S.nv) : null);
-    const tv = NV.filter(n => /^th(ử|u) vi(ệ|e)c$/i.test(n.chucVu || '')), sap = NV.filter(n => !n.chu && n.conLen != null && n.conLen > 0 && n.conLen <= 20), dan = NV.filter(n => !n.chu).sort((a, b) => (b.gioTN || 0) - (a.gioTN || 0))[0];   /* v1.7.204 (chủ 12/11): dẫn đầu thâm niên chỉ tính nhân viên */
+    const tv = NV.filter(n => /^th(ử|u) vi(ệ|e)c$/i.test(n.chucVu || '')), sap = NV.filter(n => !n.chu && n.conLen != null && n.conLen > 0 && n.conLen <= 20), dan = NV.filter(n => !n.chu && !n.pt).sort((a, b) => (b.gioTN || 0) - (a.gioTN || 0))[0];   /* v1.7.204 (chủ 12/11): dẫn đầu thâm niên chỉ tính nhân viên */
     const tienNV = tnNV, dnNV = rows.filter(r => !r.chu).reduce((a, r) => a + r.gioDNt, 0), mtNV = rows.filter(r => !r.chu).reduce((a, r) => a + r.gioMt, 0);
     const f1 = v => (v || 0).toLocaleString('vi-VN', {maximumFractionDigits:1}), ky = S.from === S.to ? dShort(S.from) : `${dShort(S.from)} – ${dShort(S.to)}`;
     $('hrTop').innerHTML = (nvF ? `
     <div class="kpi main"><span class="lb">${esc(nvF.ten)}</span><span class="v">${esc(nvF.bac || '—')}</span><span class="s">${(() => { /* v1.7.217 (chủ 12/11): thay chữ chức vụ bằng ngày bắt đầu làm = ca chấm công đầu tiên (theo ID); thử việc vẫn ghi kèm */ const k0 = D.cong.filter(c => c.id ? c.id === nvF.id : c.nv === nvF.ten).map(c => c.k).sort()[0], tv = /^th(ử|u) vi(ệ|e)c$/i.test(nvF.chucVu || '');
       return (k0 ? 'Bắt đầu làm ' + k0.slice(8, 10) + '/' + k0.slice(5, 7) + '/' + k0.slice(0, 4) : 'chưa có ca') + (tv ? ' · thử việc' : ''); })()}${meT ? '' : ' · lương/giờ hiện tại ' + fmt(nvF.luongNay)}</span></div>
-    <div class="kpi tn"><span class="lb">Thâm niên</span><span class="v">${f1(nvF.gioTN)} giờ</span><span class="s">${nvF.conLen != null ? `còn ${f1(nvF.conLen)} giờ lên level` : 'level cao nhất / đặt tay'}</span></div>`
+    <div class="kpi tn"><span class="lb">Thâm niên</span><span class="v">${f1(nvF.gioTN)} giờ</span><span class="s">${nvF.conLen != null ? `còn ${f1(nvF.conLen)} giờ lên level` : nvF.pt ? 'part time, không xếp bậc' : 'level cao nhất / đặt tay'}</span></div>`
     : `
     <div class="kpi main"><span class="lb">Đang làm</span><span class="v">${NV.filter(n => !n.chu).length}</span><span class="s">nhân viên${NV.some(n => n.chu) ? ' · không tính chủ' : ''}</span></div>
     <div class="kpi main"><span class="lb">Thử việc</span><span class="v">${tv.length}</span><span class="s">${tv.length ? tv.map(n => esc(n.ten)).join(', ') + ' · 100k/ngày' : 'không ai'}</span></div>
