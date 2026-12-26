@@ -1564,8 +1564,8 @@ html.mcap{background:var(--paper)}
         <ul class="qo-ul">
           <li>Cà phê bắt đầu bằng <code>c</code>, rồi chữ cái đầu của từng từ: <code>cdm</code> = <b>c</b>à phê <b>đ</b>en <b>m</b>áy, <code>csp</code> = <b>c</b>à phê <b>s</b>ữa <b>p</b>hin, <code>cst</code> = cà phê sữa tươi.</li>
           <li>Ngoại lệ: <code>cfm</code> = cà phê muối · <code>bx</code>, <code>bxm</code> = bạc xỉu, bạc xỉu muối · <code>cc</code>, <code>ccs</code>, <code>ccl</code> = cacao đường cát, cacao sữa, cacao latte · <code>mt</code>, <code>mtm</code> = matcha latte, matcha latte muối.</li>
-          <li>Món vị siro = <b>đầu mã</b> + <b>đuôi vị</b>. Đầu: <code>pd</code> Phindi · <code>cf</code> cà phê. Đuôi: <code>hn</code> hạnh nhân · <code>hp</code> hạt phỉ · <code>ch</code> chocolate · <code>c</code> caramel.</li>
-          <li>Phindi: <code>pdhn</code> · <code>pdhp</code> · <code>pdch</code> · <code>pdc</code> &nbsp;·&nbsp; Cà phê: <code>cfhn</code> · <code>cfhp</code> · <code>cfch</code> · <code>cfc</code>. Mã cũ <code>pdh</code>, <code>pdp</code> gõ vẫn được. Chỉ gõ <code>hạnh nhân</code> / <code>hạt phỉ</code> là Phindi; <code>cf hạnh nhân</code> là cà phê.</li>
+          <li>Món vị siro = <b>đầu mã</b> + <b>đuôi vị</b>. Đầu: <code>pd</code> Phindi · <code>cf</code> cà phê · <code>mt</code> matcha. Đuôi: <code>hn</code> hạnh nhân · <code>hp</code> hạt phỉ · <code>ch</code> chocolate · <code>c</code> caramel.</li>
+          <li>Phindi: <code>pdhn</code> · <code>pdhp</code> · <code>pdch</code> · <code>pdc</code> &nbsp;·&nbsp; Cà phê: <code>cfhn</code> · <code>cfhp</code> · <code>cfch</code> · <code>cfc</code> &nbsp;·&nbsp; Matcha: <code>mthn</code> · <code>mthp</code>. Mã cũ <code>pdh</code>, <code>pdp</code> gõ vẫn được. Chỉ gõ <code>hạnh nhân</code> / <code>hạt phỉ</code> là Phindi; <code>cf hạnh nhân</code> là cà phê, <code>mt hạnh nhân</code> là matcha.</li>
           <li>Oat Milk (sữa yến mạch thay sữa tươi) = mã món gốc + <code>o</code>: <code>cfo</code> · <code>ccso</code> · <code>cclo</code> · <code>mto</code>; gõ tắt <code>cso</code> = cà phê sữa oat, <code>cco</code> / <code>cc oat</code> = cacao sữa oat, <code>ccl oat</code> = cacao latte oat.</li>
           <li>Không nhớ mã cũng được: gõ tên món (có hoặc không dấu) hoặc cách gõ tắt ở bảng trên.</li>
         </ul>
@@ -4172,7 +4172,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.11.4';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.11.5';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4231,6 +4231,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.11.5', ngay:'26/12/2026', nd:['Món mới <b>Matcha hạnh nhân</b> (<code>mthn</code>) và <b>Matcha hạt phỉ</b> (<code>mthp</code>): quầy M 24K │ L 29K, cao hơn Matcha Oat Milk 2K.', 'Công thức mới ở Sổ tay › Công thức; giá vốn và kho siro tự tính theo Sheet.']},
   {v:'v1.11.4', ngay:'26/12/2026', nd:['Ảnh <b>cà phê đen máy, đen phin</b> đổi sang ly mới nhìn thật hơn: đá trong, crema mịn, thấy đá hiện nhẹ ở thân ly.']},
   {v:'v1.11.3', ngay:'26/12/2026', nd:['Thêm topping <b>thạch cà phê thêm</b>, giá bằng kem muối (quầy 3K). Gõ bot <code>csm +thach</code>. 1 phần = 1 thạch như ly Phindi, tính giá vốn và trừ kho thạch.']},
   {v:'v1.11.2', ngay:'26/12/2026', nd:['Thêm mã đăng nhập cho 1 tài khoản nhân viên mới.']},
@@ -5516,6 +5517,8 @@ const CONG_THUC_IN = [   // [tên, size M, size L, cách pha, mã món (chỉ m�
   ['Matcha & trà sữa · matcha đánh bằng máy với 30 ml nước nóng', [
     ['Matcha latte', '4 g matcha · 25 ml sữa đặc · 60 ml ST', '5 g matcha · 33 ml sữa đặc · 80 ml ST', 'đánh bằng máy · sữa trước · rưới matcha lên trên'],
     ['Matcha Oat Milk', '4 g matcha · 25 ml sữa đặc · 60 ml Oatside', '5 g matcha · 33 ml sữa đặc · 80 ml Oatside', 'như matcha latte, thay sữa tươi bằng Oatside'],
+    ['Matcha hạnh nhân', '4 g matcha · 15 ml sữa đặc · 60 ml ST · 10 ml siro hạnh nhân', '5 g matcha · 20 ml sữa đặc · 80 ml ST · 15 ml siro hạnh nhân', 'đánh bằng máy · khuấy siro + sữa đặc + sữa tươi · thêm đá · rưới matcha lên trên'],
+    ['Matcha hạt phỉ', '4 g matcha · 15 ml sữa đặc · 60 ml ST · 10 ml siro hạt phỉ', '5 g matcha · 20 ml sữa đặc · 80 ml ST · 15 ml siro hạt phỉ', 'như matcha hạnh nhân, thay siro hạt phỉ'],
     ['Matcha coffee', 'Matcha latte + 20 ml cf máy', 'Matcha latte L + 30 ml cf máy', 'đánh bằng máy · sữa · rưới matcha · rưới cf trên cùng', 'mtc'],
     ['Matcha latte muối', 'Matcha latte + 2 muỗng', 'Matcha latte L + 2,5 muỗng', 'đánh bằng máy · sữa · rưới matcha · kem trên cùng · rắc cacao'],
   ]],
@@ -5537,7 +5540,7 @@ const ddLuc = r => { const d = toDate(r[0]); return d ? d.toLocaleString('vi-VN'
 function renderSt(){ renderSoTay(); renderDaDoc(); renderQuizLs(); renderDanhBa(); }
 const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca-phe-sua-may', 'Cà phê đen phin':'ca-phe-den-phin', 'Cà phê sữa phin':'ca-phe-sua-phin', 'Bạc xỉu':'bac-xiu', 'Cà phê sữa tươi':'ca-phe-sua-tuoi', 'Cà phê caramel':'ca-phe-caramel',
   'Cà phê chocolate':'ca-phe-chocolate', 'Cà phê hạnh nhân':'ca-phe-hanh-nhan', 'Cà phê hạt phỉ':'ca-phe-hat-phi', 'Cà phê muối':'ca-phe-muoi', 'Bạc xỉu muối':'bac-xiu-muoi', 'Cacao muối':'cacao-muoi', 'Matcha latte muối':'matcha-muoi', 'Cacao sữa':'cacao-sua', 'Cacao đường cát':'cacao-sua',
-  'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
+  'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk', 'Matcha hạnh nhân':'matcha-hanh-nhan', 'Matcha hạt phỉ':'matcha-hat-phi'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
   {ngay:'26/12/2026', nd:['Thêm nhân viên Part time: ca 06:00–11:00, chỉ tính lương giờ, không phụ cấp và thưởng tự động. Nhân viên khác không đổi.']},
@@ -7853,7 +7856,7 @@ const ANH_V = 7;   // v1.7.194: đổi số này mỗi lần thay ảnh tai-lieu
 const ANH_MON = {csm:'ca-phe-sua-may', cfm:'ca-phe-muoi', cdm:'ca-phe-den-may', csp:'ca-phe-sua-phin', cdp:'ca-phe-den-phin', cst:'ca-phe-sua-tuoi', bx:'bac-xiu', bxm:'bac-xiu-muoi',
   ccs:'cacao-sua', cc:'cacao-sua', ccl:'cacao-latte', ccm:'cacao-muoi', mt:'matcha-latte-2-tang', mtm:'matcha-muoi', pdhn:'phindi-hanh-nhan', pdhp:'phindi-hat-phi', pdch:'phindi-chocolate', pdc:'phindi-caramel',
   cfc:'ca-phe-caramel', cfch:'ca-phe-chocolate', cfhn:'ca-phe-hanh-nhan', cfhp:'ca-phe-hat-phi', mtc:'matcha-coffee', tsg:'tra-sua-gao-rang',
-  cfo:'ca-phe-sua-oat-milk', ccso:'cacao-sua-oat-milk', cclo:'cacao-latte-oat-milk', mto:'matcha-oat-milk'};   // v1.7.413: món Oat Milk = ly món gốc + hộp Oatside (cắt 128 px từ ảnh 1:1 của 42_anh-mon-oat-milk)   // món mới bán từ 10/11
+  cfo:'ca-phe-sua-oat-milk', ccso:'cacao-sua-oat-milk', cclo:'cacao-latte-oat-milk', mto:'matcha-oat-milk', mthn:'matcha-hanh-nhan', mthp:'matcha-hat-phi'};   // v1.7.413: món Oat Milk = ly món gốc + hộp Oatside (cắt 128 px từ ảnh 1:1 của 42_anh-mon-oat-milk)   // món mới bán từ 10/11
 function tenMonAnh(){
   if (tenMonAnh.d === D) return tenMonAnh.ds;
   const m = {}; Object.entries((D && D.menu) || {}).forEach(([ten, x]) => { if (x && ANH_MON[x.ma]) m[ten.toLowerCase()] = x.ma; });
