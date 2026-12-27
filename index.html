@@ -165,6 +165,8 @@ details.guide p{margin:4px 0;max-width:110ch}
 .kpi .lb{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
 .kpi .v{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,2.6vw,32px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi .s{font-size:11.5px;opacity:.85}
+.qchip{justify-self:start;margin-top:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;background:var(--beige);border:1px solid var(--line);color:var(--ink)}
+.qchip.loi{background:var(--warn-bg);border-color:var(--warn)}   /* v1.12.5: giờ quét đơn app */
 .dl{font-weight:700;font-size:11.5px}
 .dl.up{color:var(--lx)} .dl.dn{color:var(--bad)}
 .kpi.main .dl.up{color:#9FE8B8} .kpi.main .dl.dn{color:#FFC2B8}
@@ -2307,9 +2309,25 @@ function canhBaoGhiTrung(list){
         mo = d => `<b>${esc(d.nv)}</b> ${gio(d.t)} · đơn ${esc(d.id)} · ${esc(d.mon.join(', '))} · ${fmt(d.dt)}`;
   $('tdTrung').innerHTML = cap.length ? `<div class="cmt" style="border-left-color:var(--bad);background:var(--bad-bg);margin-top:6px">⚠️ <b>Có thể ghi trùng</b> — ${cap.length} cặp đơn do 2 người khác nhau ghi cách nhau dưới 5 giây. Kiểm lại, trùng thật thì huỷ 1 đơn trên bot:${cap.map(([a, b]) => `<div style="margin-top:4px">• ${mo(a)}<br>&nbsp;&nbsp;và ${mo(b)} <span class="muted">(cách ${Math.round((b.t - a.t) / 1000)} giây)</span></div>`).join('')}</div>` : '';
 }
-function appKpi(list, nhan){
+/* v1.12.5 (chủ 27/12: "thẻ app trong tab hôm nay hiện chip thời gian quét app") — lượt quét đơn app = dòng NHIP tab DonAppCho (Dashboard.gs quetapp-v1).
+   docQuet → Map ngày → [{gio, loi:[sàn chưa đọc được]}] theo giờ. Xe chưa từng quét hoặc ngày cũ không có lượt nào thì không hiện chip. Chỉ dash. */
+let QUET = new Map();
+function docQuet(a){
+  const m = new Map();
+  (a || []).forEach(r => { const x = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec((r && r[0]) || ''); if (!x) return;
+    const loi = String(r[1] || '').normalize('NFC').split('\n').filter(t => /LỖI/i.test(t)).map(t => t.trim().split(/\s+/)[0]);
+    m.set(x[1], (m.get(x[1]) || []).concat({gio:x[2], loi})); });
+  m.forEach(l => l.sort((p, q) => p.gio < q.gio ? -1 : p.gio > q.gio ? 1 : 0));
+  return m;
+}
+function chipQuet(q, k, homNay){
+  const l = q.get(k) || [], c = l[l.length - 1];
+  if (!c) return homNay && q.size ? '<span class="qchip loi">🔎 Hôm nay chưa quét app</span>' : '';
+  return `<span class="qchip${c.loi.length ? ' loi' : ''}" title="Các lượt quét: ${esc(l.map(x => x.gio).join(' · '))}">🔎 Quét app lúc <b>${c.gio}</b>${l.length > 1 ? ` · ${l.length} lượt` : ''}${c.loi.length ? ' · ⚠️ chưa đọc được ' + esc(c.loi.join(', ')) : ''}</span>`;
+}
+function appKpi(list, nhan, chip){
   const all = agg(list), ap = agg(list.filter(laApp)), den = list.reduce((m, o) => o.k > m ? o.k : m, '') || today(), apBe = agg(list.filter(o => o.pt === 'BE')), apX = agg(list.filter(o => o.pt === 'XANH')), apS = agg(list.filter(o => o.pt === 'SHOPEE')), apG = agg(list.filter(o => o.pt === 'GRAB'));
-  return `<div class="kpi tgt"><span class="lb">🛵 Đơn app · ${esc(nhan)}</span><span class="v">${fmt(ap.app)}</span><span class="s">${ap.don ? `<b>${fmt(ap.don)} đơn · ${fmt(ap.ly)} ly</b> · ${pct(all.dt ? ap.app / all.dt : null, 0)} doanh thu<br>${LOGO_APP.BE}${fmt(apBe.app)} (${apBe.don} đơn)${hienXanh(apX.don, den) ? ` · ${LOGO_APP.XANH}${fmt(apX.app)} (${apX.don} đơn)` : ''}${apS.don ? ` · ${LOGO_APP.SHOPEE}${fmt(apS.app)} (${apS.don} đơn)` : ''}${apG.don ? ` · ${LOGO_APP.GRAB}${fmt(apG.app)} (${apG.don} đơn)` : ''} · thực nhận` : `chưa có đơn be / ${hienXanh(0, today()) ? 'Xanh SM / ' : ''}Shopee / Grab`}</span></div>`;
+  return `<div class="kpi tgt"><span class="lb">🛵 Đơn app · ${esc(nhan)}</span><span class="v">${fmt(ap.app)}</span><span class="s">${ap.don ? `<b>${fmt(ap.don)} đơn · ${fmt(ap.ly)} ly</b> · ${pct(all.dt ? ap.app / all.dt : null, 0)} doanh thu<br>${LOGO_APP.BE}${fmt(apBe.app)} (${apBe.don} đơn)${hienXanh(apX.don, den) ? ` · ${LOGO_APP.XANH}${fmt(apX.app)} (${apX.don} đơn)` : ''}${apS.don ? ` · ${LOGO_APP.SHOPEE}${fmt(apS.app)} (${apS.don} đơn)` : ''}${apG.don ? ` · ${LOGO_APP.GRAB}${fmt(apG.app)} (${apG.don} đơn)` : ''} · thực nhận` : `chưa có đơn be / ${hienXanh(0, today()) ? 'Xanh SM / ' : ''}Shopee / Grab`}</span>${chip || ''}</div>`;
 }
 function agg(list){
   const a = {ly:0, dt:0, tm:0, ck:0, app:0, be:0, xanh:0, shopee:0, grab:0, ids:new Set(), days:new Set()};
@@ -3249,7 +3267,7 @@ function renderToday(){
     <div class="kpi tgt"><span class="lb">%Đạt mục tiêu ngày</span><span class="v ${A.ly >= S.tgt ? 'up' : ''}">${pct(A.ly / S.tgt)}</span>
       <div class="meter"><i style="width:${Math.min(100, A.ly / S.tgt * 100)}%"></i></div><span class="s">${fmt(A.ly)} / ${S.tgt} ly${A.ly < S.tgt ? ` · còn ${S.tgt - A.ly} ly` : ' · đã đạt'}</span></div>
 `;
-  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(L, isToday ? 'hôm nay' : 'ngày này') + quayLaiKpi(L, isToday ? 'hôm nay' : 'ngày này', hasW ? D.orders.filter(o => o.k === addDays(k, -7)) : null, thu(addDays(k, -7)) + ' tuần trước'));   // v1.7.149: thẻ đơn app — nhân viên không báo vẫn thấy hôm nay bán app ra sao
+  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(L, isToday ? 'hôm nay' : 'ngày này', chipQuet(QUET, k, isToday)) + quayLaiKpi(L, isToday ? 'hôm nay' : 'ngày này', hasW ? D.orders.filter(o => o.k === addDays(k, -7)) : null, thu(addDays(k, -7)) + ' tuần trước'));   // v1.7.149: thẻ đơn app — nhân viên không báo vẫn thấy hôm nay bán app ra sao
 
   /* money */
   const chiK = D.botChi.filter(c => c.k === k), chiKet = chiK.filter(c => c.nguon !== 'CK').reduce((s, c) => s + c.tien, 0);
@@ -4186,7 +4204,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.4';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.5';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4245,6 +4263,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.5', ngay:'27/12/2026', nd:['Hôm nay: thẻ 🛵 Đơn app có chip <b>giờ quét app gần nhất</b> và số lượt quét trong ngày. Sàn nào lượt đó chưa đọc được thì chip đổi màu và ghi tên sàn.']},
   {v:'v1.12.4', ngay:'27/12/2026', nd:['App khách: hạng <b>Kim Cương giảm 3.000 đ/ly</b> (hạng khác 2.000 đ). Tiền ưu đãi, đơn lệch giá menu và chip size L tính theo đúng mức của từng đơn.', 'Sổ tay ghi thêm mức giảm của hạng Kim Cương.']},
   {v:'v1.12.3', ngay:'27/12/2026', nd:['App khách đổi 5 hạng: <b>Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000</b> điểm. Lên hạng được voucher giảm 50%, ly size M hoặc ly size L.', 'Mục «Quà & voucher app khách» tính thêm ly tặng lên hạng, ly size L tính đủ giá size L (cùng cách tính với bot).', 'Sổ tay thêm cách bấm nút 🙅 Khách không lấy (boom).']},
   {v:'v1.12.2', ngay:'27/12/2026', nd:['Sổ tay: hạng thẻ khách trong app đổi tên thành <b>Bạc · Vàng · Bạch Kim</b>, mốc điểm giữ nguyên. Bậc của nhân viên không đổi.']},
@@ -4715,6 +4734,11 @@ function tuKiem(){
       const thuc = dotTienMatCore(nguonTien(), D.cong, D.chot, laChu).reduce((a, x) => a + x.tm, 0), goc = Object.values(nguonTien()).reduce((a, d) => a + (d.chot && (d.tt || d.bot) ? d.tm : 0), 0);
       ok('Tiền mặt theo đợt làm việc: Duy 15–18/11 gộp 1 đợt (nghỉ bán 16/11 không cắt, 18/11 chưa chốt không cộng, chủ chấm công / chốt hộ không tính), 20/11 không nhân viên chấm công → người chốt, 21/11 hai người → "Duy + Nga"; tổng mọi đợt = tổng tiền mặt các ngày đã chốt; lọc tháng chỉ tính ngày trong tháng (đợt 31/10–01/11 tách 70 + 80)',
         dmTxt === 'Nga 14-14 170/1 | Duy 15-18 389/3 | Nga 20-20 283/1 | Duy + Nga 21-21 60/1' && dm[1].chua.join() === '2026-11-18' && thuc === goc && dmTh === '150 70 80', `${dmTxt} · tổng ${fmt(thuc)} / ${fmt(goc)}`); }
+    // 98c. Chip giờ quét đơn app (v1.12.5)
+    { const q = docQuet([['2026-12-26 10:18', 'Grab OK\nShopee OK\nbe OK'], ['2026-12-26 08:34', 'Grab LỖI mất đăng nhập\nShopee OK\nbe OK'], ['2026-12-27 08:09', 'Grab LỖI mất đăng nhập\nShopee OK\nbe OK'], ['sai', '']]);
+      const a = chipQuet(q, '2026-12-26', false), b = chipQuet(q, '2026-12-27', true), c = chipQuet(q, '2026-12-28', true), d = chipQuet(q, '2026-12-20', false), e = chipQuet(new Map(), '2026-12-28', true);
+      ok('Chip giờ quét app: lấy lượt muộn nhất trong ngày (10:18 · 2 lượt), sàn lỗi thì ghi tên Grab, hôm nay chưa quét thì báo, ngày cũ / xe chưa từng quét thì ẩn',
+        a.includes('<b>10:18</b> · 2 lượt') && !a.includes('loi') && b.includes('<b>08:09</b>') && b.includes('chưa đọc được Grab') && c.includes('chưa quét') && d === '' && e === '', [...q.keys()].join(' · ')); }
     // 98b. Ô tick Đã nhận tiền mặt theo đợt (v1.7.420)
     { const dx = {ngay:[{k:'2026-12-01', tm:100}, {k:'2026-12-02', tm:200}, {k:'2026-12-03', tm:50}], chua:['2026-12-04']}, l1 = new Date(2026, 11, 2, 11), l2 = new Date(2026, 11, 3, 11);
       const nm = docNtm([['2026-12-01', 100, 'Duy', 'D:2026-12-02 11:00:00'], ['2026-12-02', 180, 'Duy', 'D:2026-12-03 11:00:00'], ['sai', 1, '', ''], ['2026-11-30', 999, 'Nga', '']]);
@@ -8194,7 +8218,7 @@ function onData(res, manual, offlineAt, xemTruoc){   // xemTruoc (v1.7.102): v�
   KHO_TONG = res.khoTong || null;
   if (!XE_NAY){ XE_KHAC = res.vai === 'nhanvien' ? [] : (res.xeKhac || []).filter(x => x && x.ma && /^https:\/\/script\.google\.com\/.+\/exec$/.test(x.api || '')); if (res.xe) XE_GOC = res.xe; }
   if (!xemTruoc && !offlineAt) XE_RES[XE_NAY] = {at:Date.now(), res};
-  NK = res.vai === 'nhanvien' ? [] : (res.nk || []); TEN_DN = res.ten || ''; DD = res.dd || []; QZ = res.qz || []; NTM = docNtm(res.ntm);   /* v1.7.420: ngày đã nhận tiền mặt */   // v1.7.188: xác nhận đã đọc sổ tay · kết quả kiểm tra công thức
+  NK = res.vai === 'nhanvien' ? [] : (res.nk || []); TEN_DN = res.ten || ''; DD = res.dd || []; QZ = res.qz || []; NTM = docNtm(res.ntm); QUET = docQuet(res.qa);   /* v1.7.420: ngày đã nhận tiền mặt */   // v1.7.188: xác nhận đã đọc sổ tay · kết quả kiểm tra công thức
   if (res.vai === 'nhanvien' && !xemTruoc && !onData._nhacSt && !DD.some(x => x[3] === SO_TAY_BAN)){ onData._nhacSt = 1; setTimeout(() => toast('📌 Nội quy & chính sách bản ' + SO_TAY_BAN + ' cần bạn đọc và xác nhận — mở tab <b>Sổ tay</b>.'), 1800); }   // v1.7.185: nhật ký (server chỉ gửi cho chủ) · tên cho lời chào
   const R = res.vai !== 'nhanvien' && XEM_NV ? locNV(res) : res;   // R = số đem vẽ; res (bản gốc) mới là bản lưu trên máy
   apVaiTro(res.vai === 'nhanvien' ? 'nhanvien' : XEM_NV ? 'xem' : 'chu', res.ten);
