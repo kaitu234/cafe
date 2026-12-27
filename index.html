@@ -1980,7 +1980,7 @@ function parseWorkbook(wb){
     const t = toDate(r[1]);
     if (txt(r[10]).toUpperCase() !== 'OK'){ if (txt(r[10]).toUpperCase() === 'HUY') D.cancel.push({id:txt(r[0]), k, tt:num(r[8]), sl:num(r[6]), nv:txt(r[3])}); return; }
     D.orders.push({id:txt(r[0]), k, t, min: t ? t.getHours() * 60 + t.getMinutes() : null, h: t ? t.getHours() : null, nv:txt(r[3]) || '—', ma:txt(r[4]), mon:txt(r[5]) || txt(r[4]), sl:num(r[6]), gia:num(r[7]), tt:num(r[8]), pt: (p => p === 'CK' || p === 'BE' || p === 'XANH' || p === 'SHOPEE' || p === 'GRAB' ? p : 'TM')(txt(r[9]).toUpperCase()),   // v1.7.134 (bot apptv-v1 @205): J = BE / XANH là đơn app — đơn giá đã là thực nhận; tiền app để riêng, không vào TM/CK/chốt ca/quỹ
-      hs: num(r[12]) > 0 ? num(r[12]) : 1, tv: /th[aà]nh\s*vi[eê]n/i.test(txt(r[11])), ml: /mang\s*ly/i.test(txt(r[11])), tang: /t[ặa]ng \((mua 5|l[êe]n h[ạa]ng|9 ly trong app|qu[àa] sinh nh[ậa]t)/i.test(txt(r[11])), ...docGhiKhach(txt(r[11])),   /* v1.11.9 (bot hangthe-v1): qua = ly tặng khi khách lên hạng Gold / Platinum, cũng là ly tặng 0đ */
+      hs: num(r[12]) > 0 ? num(r[12]) : 1, tv: /th[aà]nh\s*vi[eê]n/i.test(txt(r[11])), tvG: giamTvTu(txt(r[11])), ml: /mang\s*ly/i.test(txt(r[11])), tang: /t[ặa]ng \((mua 5|l[êe]n h[ạa]ng|9 ly trong app|qu[àa] sinh nh[ậa]t)/i.test(txt(r[11])), ...docGhiKhach(txt(r[11])),   /* v1.11.9 (bot hangthe-v1): qua = ly tặng khi khách lên hạng Gold / Platinum, cũng là ly tặng 0đ */
       dtg: (m => m ? (/kai/i.test(m[1]) ? 'kai' : 'lau') : '')(/gi[aá] (nh[aâ]n vi[eê]n kai|nh[aà] h[aà]ng l[aẩ]u)/i.exec(txt(r[11]))),   /* v1.7.275: đơn giá riêng bot GIA_DOI_TUONG (kai 10K, lau 15K) */ up: /free\s*upsize/i.test(txt(r[11])), gop: +((/g[ộo]p (\d+) ly/i.exec(txt(r[11])) || [])[1]) || 1, sz: /size l[ớo]n/i.test(txt(r[11])), oat: txt(r[11]).normalize('NFC').includes(DOI_SUA.ghi), tp: topDoc(txt(r[11])), ...docGhiApp(txt(r[11]))});   /* v1.7.421 (bot topping-v1): đổi sữa Oatside + topping ghi ở cột L */   /* v1.7.290: gộp N ly (thẻ TV giảm N lần như bot) · size lớn khách trả */   // v1.7.262: bot km-v1 ghi "Tặng (mua 5 tặng 1)" (ly tặng 0đ, L thì +5K) / "Free upsize (mua 3)" (công thức L, giá M)   // v1.7.221: đơn khách mang ly / bình (bot mangly-v1 ghi "Mang ly −2.000/ly", 1 ly mang = −2.000)   // v1.7.110: đơn thẻ thành viên (bot ghi chú "Thành viên −2.000/ly")   // v1.7.66: cột M = hệ số công thức (size lớn 1,3; trống = 1)
   });
   rowsOf(wb, 'Menu').slice(1).forEach(r => { if (txt(r[0])) D.menu[txt(r[1])] = {ma:txt(r[0]), gia:num(r[2]), nhom:txt(r[3]), ban: r[4] !== false && String(r[4]).toUpperCase() !== 'FALSE', tat:tatMon(r[5])}; });
@@ -3031,7 +3031,7 @@ const chipDon = l => { const n = l.reduce((a, x) => a + x.sl, 0); return n >= 2 
 const chipLy = o => { const hs = o.hs || 1; if (!(hs > 1)) return ''; if (hs >= 2 && Number.isInteger(hs)) return ` <span class="pill neu" title="Ly gộp hệ số ${hs}">gộp ${hs}</span>`;
   /* v1.7.211: chip L kèm phụ thu thật so với giá M ở Menu (cộng lại −2K thẻ thành viên; đơn app không so) → L +5K chuẩn, L +2K / +3K là bán lệch */
   if (o.up || o.tang) return ` <span class="pill neu" title="${o.up ? 'Free upsize: công thức ly lớn, tính giá size nhỏ' : 'Ly tặng size lớn'}" style="font-weight:700">L ${o.up ? 'free' : 'tặng'}</span>`;   // v1.7.262
-  const m = D && D.menu[o.mon], pt = m && m.gia && !laApp(o) && !o.qua ? Math.round((o.gia + (o.tv ? 2000 : 0) + (o.ml ? 2000 : 0) - m.gia) / 1000) : null;
+  const m = D && D.menu[o.mon], pt = m && m.gia && !laApp(o) && !o.qua ? Math.round((o.gia + (o.tv ? o.tvG || 2000 : 0) + (o.ml ? 2000 : 0) - m.gia) / 1000) : null;
   return ` <span class="pill ${pt != null && pt !== 5 ? 'warn' : 'neu'}" title="Size lớn (hệ số ${String(hs).replace('.', ',')})${pt != null ? ' · ' + fmt(o.gia) + ' đ/ly so với giá M ' + fmt(m.gia) + ' đ' : ''}" style="font-weight:700">L${pt != null && pt > 0 ? ' +' + pt + 'K' : ''}</span>`; };
 /* v1.7.257 (chủ 13/11/2026): thẻ Thành viên & mang ly ở tab Hôm nay — 2 cột / ngày (ly tv · ly mang ly) + đường tiền đã giảm (trục phải).
    Cùng cờ o.tv / o.ml và cùng 2.000đ/ly như bảng tTv tab Bán hàng. ds = các ngày vẽ (bỏ ngày không bán), tom = đơn của kỳ đang xem cho dòng tóm tắt. Chỉ dash. */
@@ -3048,9 +3048,12 @@ function docGhiKhach(g){
 const tienQuaKhach = o => { const g = (D.menu[o.mon] || {}).gia || 0, z = o.sz ? CS_BOT.sizeL : 0;   /* cùng cách tính uuDai_ của bot */
   return (o.qk === 't8' || o.qk === 'hang' ? g * o.sl : o.qk === 'sn' || o.qk === 'hl' ? (g + z) * o.sl : o.qk === 'q50' ? Math.floor((g + z) / 2) * o.sl : o.qk === 'qup' ? CS_BOT.sizeL * o.sl : 0) + o.vqT; };
 const lyTvUD = o => o.sl * (o.gop || 1);
+/* v1.12.4: tiền thẻ bớt mỗi ly: hạng Kim Cương của app khách 3.000 (bot THANH_VIEN_KC, ghi chú «Thành viên Kim Cương −3.000/ly»), còn lại 2.000 */
+function giamTvTu(g){ return /kim c[ưu][ơo]ng −3\.000/i.test(g.normalize('NFC')) ? 3000 : 2000; }
+const tienTvUD = l => l.reduce((x, o) => x + (o.tv ? lyTvUD(o) * (o.tvG || 2000) : 0), 0);
 /* v1.7.292: phần đếm tách riêng — uuDaiTomHtml (Bán hàng + Hôm nay chế độ kỳ) và bảng so sánh chế độ ngày (uuDaiNgay) cùng 1 cách đếm */
 function uuDaiDem(list){
-  const L = list.filter(o => o.tv), A = agg(list), ly = L.reduce((x, o) => x + lyTvUD(o), 0), don = new Set(L.map(o => o.id)).size, giam = ly * 2000;
+  const L = list.filter(o => o.tv), A = agg(list), ly = L.reduce((x, o) => x + lyTvUD(o), 0), don = new Set(L.map(o => o.id)).size, giam = tienTvUD(L);
     const nhom = f => { const l = list.filter(f); return {l, ly: l.reduce((x, o) => x + o.sl, 0), don: new Set(l.map(o => o.id)).size}; };
     const M = nhom(o => o.ml), T = nhom(o => o.tang && !o.qua), Q = nhom(o => o.qua), U = nhom(o => o.up && !o.qk), K = nhom(o => o.dtg === 'kai'), H = nhom(o => o.dtg === 'lau'), Z = nhom(o => o.sz && !o.up);
     const tMenu = l => l.reduce((x, o) => x + ((D.menu[o.mon] || {}).gia || 0) * o.sl, 0), tienT = tMenu(T.l), tienQ = Q.l.reduce((x, o) => x + tienQuaKhach(o), 0), tong = giam + M.ly * 2000 + tienT + tienQ + U.ly * CS_BOT.sizeL;
@@ -3070,9 +3073,9 @@ function uuDaiBang(id, list){
   const L = list.filter(o => o.tv), ly = L.reduce((x, o) => x + lyTvUD(o), 0), don = new Set(L.map(o => o.id)).size;
     /* v1.7.256 (chủ 13/11/2026): bảng theo ngày có cả mang ly + tỉ lệ thành viên / mang ly trên tổng ly ngày đó (mọi ngày có bán trong kỳ; dòng Tổng = cùng tỉ lệ dòng tóm tắt trên) */
     const byK = [...groupBy(list, o => o.k)].map(([k, l]) => { const tl = l.filter(o => o.tv), ml = l.filter(o => o.ml), tong = agg(l).ly, n = tl.reduce((x, o) => x + lyTvUD(o), 0), m = ml.reduce((x, o) => x + o.sl, 0);
-      return {k, tong, ly:n, ptv:tlTvLy(l), lyM:m, pml:tong ? m / tong : 0, don:new Set(tl.map(o => o.id)).size, dt:tl.reduce((x, o) => x + o.tt, 0), giam:(n + m) * 2000}; });
+      return {k, tong, ly:n, ptv:tlTvLy(l), lyM:m, pml:tong ? m / tong : 0, don:new Set(tl.map(o => o.id)).size, dt:tl.reduce((x, o) => x + o.tt, 0), giam:tienTvUD(tl) + m * 2000}; });
     const sT = byK.reduce((x, r) => x + r.tong, 0), sM = byK.reduce((x, r) => x + r.lyM, 0);
-    table({id, rows:byK, sortDefault:{k:'k', d:-1}, total:byK.length ? {tong:sT, ly, ptv:tlTvLy(list), lyM:sM, pml:sT ? sM / sT : 0, don, dt:L.reduce((x, o) => x + o.tt, 0), giam:(ly + sM) * 2000} : null, cols:[{k:'k', l:'Ngày', f:v => `${thu(v)} ${dShort(v)}`},
+    table({id, rows:byK, sortDefault:{k:'k', d:-1}, total:byK.length ? {tong:sT, ly, ptv:tlTvLy(list), lyM:sM, pml:sT ? sM / sT : 0, don, dt:L.reduce((x, o) => x + o.tt, 0), giam:tienTvUD(L) + sM * 2000} : null, cols:[{k:'k', l:'Ngày', f:v => `${thu(v)} ${dShort(v)}`},
       {k:'tong', l:'Tổng ly', r:1, f:fmt}, {k:'ly', l:'Ly thành viên', r:1, f:fmt}, {k:'ptv', l:'Tỉ lệ thành viên (ngày giá menu, tại quầy)', r:1, f:v => v == null ? '—' : pct(v, 1)}, {k:'lyM', l:'Ly mang ly', r:1, f:fmt}, {k:'pml', l:'Tỉ lệ mang ly', r:1, f:v => pct(v, 1)},
       {k:'don', l:'Đơn thành viên', r:1, f:fmt}, {k:'dt', l:'Doanh thu thành viên (sau giảm)', r:1, f:fmt}, {k:'giam', l:'Tiền đã giảm (tv + mang ly)', r:1, f:fmt}]});
 }
@@ -3095,7 +3098,7 @@ function uuDaiNgay(k, nowMin, isToday){
 }
 function tdTvMl(ds, tom, nhanTom, ngay){
   const by = groupBy(D.orders.filter(o => ds.includes(o.k)), o => o.k), sl = l => l.reduce((x, o) => x + o.sl, 0);
-  let cot = ds.filter(k => by.has(k)).map(k => { const l = by.get(k), tv = l.filter(o => o.tv).reduce((x, o) => x + lyTvUD(o), 0), ml = sl(l.filter(o => o.ml)), tong = agg(l).ly; return {k, tv, ml, tong, ptv:tlTvLy(l), pml:tong ? ml / tong : 0, giam:(tv + ml) * 2000}; });
+  let cot = ds.filter(k => by.has(k)).map(k => { const l = by.get(k), tv = l.filter(o => o.tv).reduce((x, o) => x + lyTvUD(o), 0), ml = sl(l.filter(o => o.ml)), tong = agg(l).ly; return {k, tv, ml, tong, ptv:tlTvLy(l), pml:tong ? ml / tong : 0, giam:tienTvUD(l) + ml * 2000}; });
   while (cot.length > 1 && !cot[0].tv && !cot[0].ml) cot.shift();   // v1.7.258: bỏ các ngày đầu chưa có tv / mang ly (trước khi phát thẻ)
   if (!ngay) $('tdTvTom').innerHTML = uuDaiTomHtml(tom);   // v1.7.291: chế độ kỳ y chang tab Bán hàng; v1.7.292 chế độ ngày → uuDaiNgay
   const c1 = css('--c1'), c2 = css('--c2'), c3 = css('--c3'), k1 = v => v >= 1000 ? Math.round(v / 1000) + 'k' : String(v);
@@ -4183,7 +4186,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.3';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.4';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4242,6 +4245,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.4', ngay:'27/12/2026', nd:['App khách: hạng <b>Kim Cương giảm 3.000 đ/ly</b> (hạng khác 2.000 đ). Tiền ưu đãi, đơn lệch giá menu và chip size L tính theo đúng mức của từng đơn.', 'Sổ tay ghi thêm mức giảm của hạng Kim Cương.']},
   {v:'v1.12.3', ngay:'27/12/2026', nd:['App khách đổi 5 hạng: <b>Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000</b> điểm. Lên hạng được voucher giảm 50%, ly size M hoặc ly size L.', 'Mục «Quà & voucher app khách» tính thêm ly tặng lên hạng, ly size L tính đủ giá size L (cùng cách tính với bot).', 'Sổ tay thêm cách bấm nút 🙅 Khách không lấy (boom).']},
   {v:'v1.12.2', ngay:'27/12/2026', nd:['Sổ tay: hạng thẻ khách trong app đổi tên thành <b>Bạc · Vàng · Bạch Kim</b>, mốc điểm giữ nguyên. Bậc của nhân viên không đổi.']},
   {v:'v1.12.1', ngay:'27/12/2026', nd:['Sổ tay › Bán hàng tại quầy: đơn app khách nay có 2 cách trả, chuyển khoản trước hoặc tiền mặt khi lấy. Đơn tiền mặt chỉ vào sổ khi nhân viên bấm «Đã thu tiền mặt».']},
@@ -4320,7 +4324,7 @@ function gvTheoNL(L){
   return {nl, lyDung, ly, gv, G};
 }
 /** v1.7.274: giá 1 ly theo menu sau giảm thành viên (CS_BOT.thanhVien) và mang ly (QZ_ML) — cùng luật bot luuDon_ (ngày giá menu, size nhỏ) */
-const giaMenuDon = o => (D.menu[o.mon] || {}).gia - (o.tv ? CS_BOT.thanhVien : 0) - (o.ml ? QZ_ML : 0);
+const giaMenuDon = o => (D.menu[o.mon] || {}).gia - (o.tv ? o.tvG || CS_BOT.thanhVien : 0) - (o.ml ? QZ_ML : 0);
 /** "Data sẵn sàng?": mỗi mục nghiêm trọng 0 ổn · 1 cảnh báo · 2 lỗi */
 function kiemData(){
   const out = [], add = (muc, ng, ct, cach) => out.push({muc, ng, ct, cach}), tk = today(), G = giaNL();
@@ -4476,6 +4480,8 @@ function tuKiem(){
     { const ctMa = {}; CONG_THUC_IN.forEach(([, ds]) => ds.forEach(r => { if (r[4]) ctMa[r[4]] = mlCfIn(r[2]) / mlCfIn(r[1]); }));
       const lech = Object.keys(SIZE_L_CF.mon).filter(m => !(Math.abs((ctMa[m] || 0) - SIZE_L_CF.mon[m]) < 1e-9));
       ok('Công thức sổ tay: ml cà phê L ÷ M của ' + Object.keys(SIZE_L_CF.mon).length + ' món = hệ số SIZE_L_CF (bot)', !lech.length && Object.keys(ctMa).length === Object.keys(SIZE_L_CF.mon).length, lech.length ? 'lệch: ' + lech.join(', ') : 'khớp đủ'); }
+    { const g1 = giamTvTu('Thành viên −2.000/ly'), g2 = giamTvTu('Thành viên Kim Cương −3.000/ly · Thẻ K0001 · Đặt trước A1'), t = tienTvUD([{tv:true, sl:2, tvG:g1}, {tv:true, sl:3, tvG:g2}, {tv:false, sl:5, tvG:2000}]);
+      ok('v1.12.4: tiền thẻ đã giảm: Kim Cương 3.000/ly, hạng khác 2.000/ly (cùng cách tính với bot)', g1 === 2000 && g2 === 3000 && t === 13000, fmt(t)); }
     // 19. Phiên bản ghi đủ chỗ: hằng BAN_DASH = bản đầu "Có gì mới" = chip thanh bên = tiêu đề thẻ "Có gì mới"
     ok('Phiên bản: BAN_DASH = bản đầu "Có gì mới" = chip thanh bên = tiêu đề thẻ "Có gì mới" (bump đủ chỗ)', CHANGELOG[0].v === BAN_DASH && ($('verChip').textContent || '').includes(BAN_DASH) && ($('kcVerNt').textContent || '').includes(BAN_DASH), `${BAN_DASH} · ${CHANGELOG[0].v} · ${($('verChip').textContent || '').trim()} · ${($('kcVerNt').textContent || '').trim()}`);
     // 20. Xe + kho tính tại chỗ khớp ca biết trước (cùng đáp án với bot, test/t-kho.js)
@@ -5546,7 +5552,7 @@ const SO_CHE_IN = [
 const mlCfIn = t => { const m = /(\d+(?:,\d+)?) ml cf/.exec(t); return m ? +m[1].replace(',', '.') : null; };
 /* v1.7.188 — xác nhận đã đọc (dadoc-v1, Dashboard.gs): nhân viên tick + bấm → server ghi tab DaDocNoiQuy [lúc, tên đăng nhập, tên, bản].
    Nhân viên nhận lại dòng của mình, chủ nhận tất cả (res.dd). Sửa nội dung Nội quy / Chính sách thì đổi SO_TAY_BAN → mọi người phải xác nhận lại. */
-const SO_TAY_BAN = '27/12/2026-3';   // lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
+const SO_TAY_BAN = '27/12/2026-4';   // lần 4: Kim Cương giảm 3K/ly trong app · lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
 let DD = [];
 const ddLuc = r => { const d = toDate(r[0]); return d ? d.toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'}) : esc(r[0]); };
 function renderSt(){ renderSoTay(); renderDaDoc(); renderQuizLs(); renderDanhBa(); }
@@ -5555,7 +5561,7 @@ const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca
   'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk', 'Matcha hạnh nhân':'matcha-hanh-nhan', 'Matcha hạt phỉ':'matcha-hat-phi', 'Matcha caramel':'matcha-caramel', 'Matcha chocolate':'matcha-chocolate'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
-  {ngay:'27/12/2026', nd:['Khách đặt trong Kai Café MiniApp (kaicafe429.web.app), chuyển khoản trước hoặc trả tiền mặt khi lấy, nhân viên xác nhận bằng nút trong group. Đơn tiền mặt thu tiền xong mới tính doanh thu. Thẻ tính theo app: 1.000 đ = 1 điểm, Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000, đủ 9 ly tặng 1. Khách đặt mà không tới thì bấm 🙅 Khách không lấy (boom). Bỏ cách gõ <code>tv 4821</code> và <code>qua</code> ở quầy; <code>tv</code> giảm 2K vẫn như cũ.']},
+  {ngay:'27/12/2026', nd:['Khách đặt trong Kai Café MiniApp (kaicafe429.web.app), chuyển khoản trước hoặc trả tiền mặt khi lấy, nhân viên xác nhận bằng nút trong group. Đơn tiền mặt thu tiền xong mới tính doanh thu. Thẻ tính theo app: 1.000 đ = 1 điểm, Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000, đủ 9 ly tặng 1. Đặt trong app: Kim Cương giảm 3.000 đ/ly, hạng khác 2.000 đ/ly. Khách đặt mà không tới thì bấm 🙅 Khách không lấy (boom). Bỏ cách gõ <code>tv 4821</code> và <code>qua</code> ở quầy; <code>tv</code> giảm 2K vẫn như cũ.']},
   {ngay:'26/12/2026', nd:['Thẻ khách quen: gõ <code>csm tv 4821</code> (4 số cuối điện thoại khách) để tích điểm lên hạng Silver 0 · Gold 30 · Platinum 100. Lên hạng tặng 1 ly, gõ <code>qua</code> + món. Giảm giá thẻ thành viên không đổi.']},
   {ngay:'26/12/2026', nd:['Thêm nhân viên Part time: ca 06:00–11:00, chỉ tính lương giờ, không phụ cấp và thưởng tự động. Nhân viên khác không đổi.']},
   {ngay:'15/11/2026', nd:['Dừng đồng giá 15K cuối tuần (CN 15/11 là ngày cuối): từ T7 21/11, T7 và CN bán giá menu như ngày thường; thẻ thành viên, mua 5 tặng 1, mua 3 free upsize áp cả T7, CN. Khi mở lại chủ sẽ báo.']},
@@ -6050,7 +6056,7 @@ function renderSoTay(){
       '<b>Đơn app ghi 📲 CHUYỂN KHOẢN · CHƯA KIỂM</b>: tìm trong MoMo quán đúng số tiền và nội dung KAI A…, <b>thấy đủ tiền rồi mới bấm</b> ✅ Đã nhận tiền, pha (lúc này đơn vào sổ); chưa thấy thì bấm ⏳. Pha xong bấm 🔔, khách tới đọc số A… thì đưa ly rồi bấm 🤝 Khách đã lấy.',
       '<b>Đơn app ghi 💵 TIỀN MẶT · CHƯA THU</b>: bấm ✅ Nhận đơn rồi pha trước, xong bấm 🔔. Khách tới thì <b>thu tiền rồi mới bấm</b> 💵 Đã thu (lúc này đơn mới vào sổ). ',
       '<b>Khách đặt mà không tới</b>: bấm 🙅 Khách không lấy (boom). Đơn tiền mặt thì huỷ, không vào sổ, ly đã pha ghi <code>/dungnoibo</code>. Đơn đã chuyển khoản vẫn giữ trong sổ, khách tới muộn thì bấm 🤝 Khách tới lấy rồi.',
-      '<b>Điểm và quà của app khách</b>: chỉ tính khi khách đặt trong app, 1.000 đ = 1 điểm (Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000), đủ 9 ly tặng 1 ly M. Quà lên hạng: Bạc giảm 50% 1 ly · Vàng 1 ly M · Bạch Kim 1 ly L · Kim Cương 1 ly L và quà đặc biệt do quán trao. App tự trừ quà và voucher, tin group có ghi sẵn, quầy không cần gõ 4 số điện thoại nữa. Quán đông hoặc hết đồ thì chủ gõ <code>/appkhach tat</code> để ngừng nhận đơn app.',
+      '<b>Điểm và quà của app khách</b>: chỉ tính khi khách đặt trong app, 1.000 đ = 1 điểm (Member 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000), đủ 9 ly tặng 1 ly M. Quà lên hạng: Bạc giảm 50% 1 ly · Vàng 1 ly M · Bạch Kim 1 ly L · Kim Cương 1 ly L và quà đặc biệt do quán trao. Kim Cương đặt trong app giảm 3.000 đ/ly; gọi tại quầy gõ <code>tv</code> vẫn giảm 2.000 đ/ly. App tự trừ quà và voucher, tin group có ghi sẵn, quầy không cần gõ 4 số điện thoại nữa. Quán đông hoặc hết đồ thì chủ gõ <code>/appkhach tat</code> để ngừng nhận đơn app.',
       '<b>Mua 5 tặng 1</b>: mỗi 5 ly trả tiền trong 1 đơn tặng 1 ly tự chọn size nhỏ — gõ <code>tang</code> + món, vd <code>5 csm tang bx</code>; khách muốn ly tặng size L thì <code>tang bx l</code> (+' + d(CS_BOT.sizeL) + '). Ly tặng không giảm thành viên / mang ly.',
       '<b>Mua 3 free upsize</b>: đơn từ 3 ly, 1 ly được làm size L giá size nhỏ — gõ <code>up</code> + món đã có trong đơn, vd <code>csm 2 cdm up cdm</code>.',
       'Mỗi đơn chỉ 1 trong 2 chương trình (đủ 5 ly thì tặng). Ngày đồng giá, đơn app, đơn kai / lẩu không áp dụng — bot tự tính, có gõ cũng không giảm.',
