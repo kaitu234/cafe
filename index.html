@@ -1801,17 +1801,19 @@ function caCuaCong(c){
   const ca = ds.filter(x => x.bd).sort((a, b) => Math.abs(p - ph(a.bd)) - Math.abs(p - ph(b.bd)))[0];
   const c2 = ca && CA_GIO_CU[ca.ma] && c.k < CS_MOI_TU ? Object.assign({}, ca, CA_GIO_CU[ca.ma]) : ca;
   const r = c2 && CA_KT_RIENG.find(x => x.id === String(c.id) && c.k >= x.tu && c.k <= x.den), c3 = c2 && laPT(c.id) ? Object.assign({}, c2, PART_TIME) : r ? Object.assign({}, c2, {kt:r.kt}) : c2;
-  return caTheoRa(c3, c.k, c.vao, c.ra, c.nv);
+  const c4 = caTheoRa(c3, c.k, c.vao, c.ra), thay = lamThayTu(c.note); return c4 && thay ? Object.assign({}, c4, {bd:thay}) : c4;
 }
 /* v1.7.409 (bot catheora-v1, chủ chốt 08/12/2026): chủ không báo ai làm ca nào nữa — nhận ca theo giờ check-out / chốt ca.
    Từ CA_THEO_RA.tu: giờ ra THẬT ≥ moc (11:30) → ca tới kt (12:00); ra trước 11:30 → ca thường 10:30. Luật trả như cũ (vào sớm ≤ 30p, sau giờ hết ca không trả trừ khi chủ duyệt OT).
    Ca chưa check-out vẫn tạm tới 10:30. Mốc 11:30: ca 10:30 dọn dẹp thường ra 10:30–11:17, ca 12:00 ra 12:10–12:39. Cùng CA_THEO_RA / caTheoRa_ ở bot */
 const CA_THEO_RA = {tu:'2026-12-01', moc:'11:30', kt:'12:00'};
-/* v1.12.13 (bot cachieu-v1, chủ chốt 28/12/2026): người trong CA_CHIEU bán luôn ca chiều, giờ ra THẬT ≥ moc → tính lương tới đúng giờ check-out / chốt ca. Bot so theo ID, ở đây theo tên */
-const CA_CHIEU = {tu:'2026-12-01', moc:'13:00', ten:['Bảo Duy']};
-function caTheoRa(ca, k, vao, ra, nv){
+/* v1.12.14 (bot cachieu-v2, chủ chốt 28/12/2026): mọi thành viên, giờ ra THẬT ≥ moc → tính lương tới đúng giờ check-out / chốt ca.
+   Ghi chú ChamCong «Làm thay từ 11:00» → ca bắt đầu từ giờ đó, không trừ trễ, không vào chuỗi chuyên cần (bot lamThayTu_) */
+const CA_CHIEU = {tu:'2026-12-01', moc:'13:00'};
+function lamThayTu(ghi){ const m = /làm thay từ (\d{1,2}:\d{2})/i.exec(String(ghi || '').normalize('NFC')); return m ? ('0' + m[1]).slice(-5) : ''; }
+function caTheoRa(ca, k, vao, ra){
   const ph = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-  if (ca && ca.kt && ra instanceof Date && vao instanceof Date && k >= CA_CHIEU.tu && CA_CHIEU.ten.includes(String(nv || '').normalize('NFC').trim()) && ra.toDateString() === vao.toDateString()){
+  if (ca && ca.kt && ra instanceof Date && vao instanceof Date && k >= CA_CHIEU.tu && ra.toDateString() === vao.toDateString()){
     const p = ra.getHours() * 60 + ra.getMinutes();
     if (p >= ph(CA_CHIEU.moc) && p > ph(ca.kt)) return Object.assign({}, ca, {kt:String(ra.getHours()).padStart(2, '0') + ':' + String(ra.getMinutes()).padStart(2, '0')});
   }
@@ -4210,7 +4212,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.13';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.14';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4269,6 +4271,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.14', ngay:'28/12/2026', nd:['Lương ca chiều áp dụng cho <b>mọi thành viên</b>: ra từ 13:00 trở đi tính tới đúng giờ check-out. Sổ tay và câu hỏi kiểm tra sửa theo.', 'Ca làm thay giữa ngày (ghi chú «Làm thay từ 11:00») không bị trừ trễ, không ảnh hưởng chuỗi chuyên cần.']},
   {v:'v1.12.13', ngay:'28/12/2026', nd:['Lương ca chiều: <b>Bảo Duy ra từ 13:00 trở đi được tính lương tới đúng giờ check-out / chốt ca</b>, áp dụng từ 01/12, thay cho thưởng tay. Ra trước 13:00 vẫn tính như cũ (tới 12:00).']},
   {v:'v1.12.12', ngay:'27/12/2026', nd:['App khách: đủ 9 ly, <b>hạng Kim Cương được tặng 1 ly size L</b>, hạng khác vẫn ly size M. Mục «Quà & voucher app khách» tính đúng giá ly L.', 'Sổ tay ghi thêm quyền lợi này.']},
   {v:'v1.12.11', ngay:'27/12/2026', nd:['Sổ tay: <b>mua 5 tặng 1 áp dụng cả đơn đặt trong app khách</b>, app tự trừ ly tặng, tin ở group Kai Café Order có dòng 🎁.']},
@@ -5353,7 +5356,7 @@ const CHUYEN_CAN = {gio:'05:30', soCa:7, tien:50000, muonPhut:10, muonThang:2, m
 function chuyenCanCore(cong, dkQua, laChuFn, CC, loi){
   const key = x => x.id || ('n:' + x.nv), ngayLam = {}, ev = {}, ten = {}, buNgay = {};   // buNgay: v1.7.32 — chủ tick "Cho bù chuyên cần" (ChamCong cột T, bot ccbu-v1): ca đi trễ vẫn tính đúng giờ, tick dòng nào trong ngày cũng được; không cứu ca vắng
   const chuId = {}, ca0 = {};
-  cong.forEach(c => { if (!c.vao || (laChuFn(c) && !CC.chuGom)) return;
+  cong.forEach(c => { if (!c.vao || lamThayTu(c.note) || (laChuFn(c) && !CC.chuGom)) return;
     const id = key(c); if (laChuFn(c)) chuId[id] = 1;
     const  g = `${p2(c.vao.getHours())}:${p2(c.vao.getMinutes())}`, d = ngayLam[id] = ngayLam[id] || {};
     ten[id] = c.nv; if (!d[c.k] || g < d[c.k]) d[c.k] = g; if (c.bu) (buNgay[id] = buNgay[id] || {})[c.k] = true; if (c.tien === 0) (ca0[id] = ca0[id] || {})[c.k] = true; });   // v1.7.140 (bot cc0-v1 @213): ca lương 0 đ
@@ -5584,7 +5587,7 @@ const SO_CHE_IN = [
 const mlCfIn = t => { const m = /(\d+(?:,\d+)?) ml cf/.exec(t); return m ? +m[1].replace(',', '.') : null; };
 /* v1.7.188 — xác nhận đã đọc (dadoc-v1, Dashboard.gs): nhân viên tick + bấm → server ghi tab DaDocNoiQuy [lúc, tên đăng nhập, tên, bản].
    Nhân viên nhận lại dòng của mình, chủ nhận tất cả (res.dd). Sửa nội dung Nội quy / Chính sách thì đổi SO_TAY_BAN → mọi người phải xác nhận lại. */
-const SO_TAY_BAN = '27/12/2026-9';   // lần 9: đủ 9 ly, Kim Cương được ly size L · lần 8: mua 5 tặng 1 áp cả đơn app khách · lần 7: đơn app khách báo ở group Kai Café Order · lần 6: quà hằng tháng Bạch Kim, Kim Cương · lần 5: topping để riêng trong đơn app khách · lần 4: Kim Cương giảm 3K/ly trong app · lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
+const SO_TAY_BAN = '28/12/2026-1';   // 28/12: ra từ 13:00 tính lương tới giờ check-out · 27/12 lần 9: đủ 9 ly, Kim Cương được ly size L · lần 8: mua 5 tặng 1 áp cả đơn app khách · lần 7: đơn app khách báo ở group Kai Café Order · lần 6: quà hằng tháng Bạch Kim, Kim Cương · lần 5: topping để riêng trong đơn app khách · lần 4: Kim Cương giảm 3K/ly trong app · lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
 let DD = [];
 const ddLuc = r => { const d = toDate(r[0]); return d ? d.toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'}) : esc(r[0]); };
 function renderSt(){ renderSoTay(); renderDaDoc(); renderQuizLs(); renderDanhBa(); }
@@ -5593,6 +5596,7 @@ const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca
   'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk', 'Matcha hạnh nhân':'matcha-hanh-nhan', 'Matcha hạt phỉ':'matcha-hat-phi', 'Matcha caramel':'matcha-caramel', 'Matcha chocolate':'matcha-chocolate'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
+  {ngay:'28/12/2026', nd:['Bán luôn ca chiều: ra từ <b>13:00</b> trở đi được tính lương tới đúng giờ check-out / chốt ca, áp dụng cho mọi thành viên, tính từ 01/12.']},
   {ngay:'27/12/2026', nd:['Khách đặt trong Kai Café MiniApp (kaicafe429.web.app), chuyển khoản trước hoặc trả tiền mặt khi lấy, nhân viên xác nhận bằng nút trong <b>group Kai Café Order</b>. Đơn tiền mặt thu tiền xong mới tính doanh thu. Thẻ tính theo app: 1.000 đ = 1 điểm, Thành viên 0 · Bạc 300 · Vàng 500 · Bạch Kim 1.000 · Kim Cương 2.000, đủ 9 ly tặng 1 ly M (Kim Cương được size L). Đặt trong app: Kim Cương giảm 3.000 đ/ly, hạng khác 2.000 đ/ly. Mua 5 tặng 1 áp dụng cả trong app, app tự trừ. Quá 3 phút chưa ai nhận thì khách bấm được Nhắc quán, group có tin 🔔: mở tin đơn rồi bấm nhận. Khách đặt mà không tới thì bấm 🙅 Khách không lấy (boom). Bỏ cách gõ <code>tv 4821</code> và <code>qua</code> ở quầy; <code>tv</code> giảm 2K vẫn như cũ.']},
   {ngay:'26/12/2026', nd:['Thẻ khách quen: gõ <code>csm tv 4821</code> (4 số cuối điện thoại khách) để tích điểm lên hạng Silver 0 · Gold 30 · Platinum 100. Lên hạng tặng 1 ly, gõ <code>qua</code> + món. Giảm giá thẻ thành viên không đổi.']},
   {ngay:'26/12/2026', nd:['Thêm nhân viên Part time: ca 06:00–11:00, chỉ tính lương giờ, không phụ cấp và thưởng tự động. Nhân viên khác không đổi.']},
@@ -5740,7 +5744,7 @@ function qzNQ(muc){
     tb:[
       ['LƯƠNG: dậy sớm', 'Check-in lúc mấy giờ thì vẫn được phụ cấp dậy sớm?', 'Đến hết phút ' + C.som.han + ' (trước 05:31)', ['Đến 05:35', 'Trước 05:30 (05:30 là mất)', 'Đến 05:45'], ''],
       ['LƯƠNG: vào sớm', 'Vào sớm trước giờ ca được trả thế nào?', 'Tối đa ' + OT_TOI_DA + ' phút/ca', ['Trả hết số phút vào sớm', 'Không trả', 'Tối đa 60 phút/ca'], ''],
-      ['LƯƠNG: ở lại', 'Ở lại sau 10:30 (sau giờ ca) có được trả lương không?', 'Không trả', ['Trả theo phút', 'Trả tối đa 30 phút', 'Trả gấp 1,5'], 'Chốt ca trước 10:30 thì bot vẫn ghi giờ ra 10:30.'],
+      ['LƯƠNG: ở lại', 'Bán luôn ca chiều, check-out lúc 16:00 thì tính lương tới mấy giờ?', 'Tới 16:00', ['Tới 10:30', 'Tới 12:00', 'Tới 13:00'], 'Ra từ 13:00 trở đi tính tới đúng giờ check-out. Ra từ 11:30 tới trước 13:00 tính tối đa tới 12:00. Chốt ca trước 10:30 thì bot vẫn ghi giờ ra 10:30.'],
       ['LƯƠNG: chốt sớm', '/chotca lúc 10:15 thì bot ghi giờ ra là mấy giờ?', '10:30', ['10:15', '10:00', 'Giờ /checkout sau đó'], 'Chốt ca = check-out; trước 10:30 ghi 10:30.'],
       ['LƯƠNG: trễ nặng', 'Check-in sau 06:00 (trễ quá ' + C.treTru.phut + ' phút) bị gì?', 'Trừ ' + C.treTru.tyLe * 100 + '% lương 1 giờ (căn bản + thâm niên)', ['Trừ ' + qzD(C.loi) + ' như lỗi quy trình', 'Trừ 1 giờ công', 'Không trừ, chỉ mất phụ cấp dậy sớm'], 'Bot tự trừ; còn mất phụ cấp dậy sớm hôm đó.'],
       ['LƯƠNG: chuyên cần', 'Thưởng chuyên cần tính thế nào?', CC.soCa + ' ca liên tiếp check-in đến hết phút ' + CC.gio + ' → +' + qzD(CC.tien), [(CC.soCa + 3) + ' ca liên tiếp → +' + qzD(CC.tien), CC.soCa + ' ca liên tiếp → +' + qzD(CC.tien / 2), 'Đủ ca cả tháng → +' + qzD(CC.tien * 2)], 'Đủ chuỗi thì đếm lại từ đầu; tháng đủ bao nhiêu chuỗi thưởng bấy nhiêu.'],
@@ -5995,7 +5999,7 @@ function renderSoTay(){
     muc('I. Thời gian làm việc', '<ol>' + li([
       'Ca làm việc <b>05:30–10:30</b>, mỗi ca 1 người. <b>10:00</b> bắt đầu dọn quầy và đếm xe (<code>/kiemxe</code>), <b>10:30</b> dọn xong.',
       '<b>/checkin</b> khi tới xe, <b>/checkout</b> khi xong hết việc cuối ca — gửi vị trí trong ' + CS_BOT.banKinh + ' m quanh xe.',
-      'Lương tính theo <b>từng phút</b> từ lúc check-in. Vào sớm được trả tối đa ' + OT_TOI_DA + ' phút/ca; <b>ở lại sau giờ ca không trả</b> (từ 01/11). /chotca trước 10:30 thì bot ghi giờ ra 10:30.',
+      'Lương tính theo <b>từng phút</b> từ lúc check-in. Vào sớm được trả tối đa ' + OT_TOI_DA + ' phút/ca; <b>ra từ ' + CA_CHIEU.moc + ' trở đi được tính tới đúng giờ check-out</b> (từ ' + dShort(CA_CHIEU.tu) + '); ra từ ' + CA_THEO_RA.moc + ' tính tối đa tới ' + CA_THEO_RA.kt + ', ra sớm hơn thì tính tới 10:30. /chotca trước 10:30 thì bot ghi giờ ra 10:30.',
       'Đi trễ: quá ' + CS_BOT.tre + ' phút bot ghi nhận. <b>Trễ quá ' + CS_BOT.treTru.phut + ' phút</b> (check-in sau 06:00): báo chủ và <b>trừ ' + CS_BOT.treTru.tyLe * 100 + '% lương 1 giờ</b> (căn bản + thâm niên), từ ' + dShort(CS_BOT.treTru.tu) + '. Check-in sau ' + CS_BOT.som.han + ' còn mất phụ cấp dậy sớm hôm đó và ảnh hưởng chuỗi chuyên cần.' + QT,
       'Xin nghỉ / đổi ca: <b>báo trước 2 ngày</b>. Nhờ người làm thay bằng <code>/doica T4 tên</code>; đổi chéo (người kia làm T4 của bạn, bạn làm T6 của họ) bằng <code>/doica T4 tên T6</code> — người kia đồng ý và chủ duyệt thì lịch mới đổi; trước đó ca vẫn là của bạn.',
       'Đăng ký ca mà không đến: ghi nhận vắng. Chủ huỷ bán (lễ, mưa bão…) thì không tính vắng.',
@@ -6413,7 +6417,7 @@ function plHtml(id, ky){
   <table class="pl-tb">${head}${tb(P.tru, 'Không có khoản khấu trừ trong kỳ')}<tr class="tong"><td></td><td colspan="4">Tổng khấu trừ (II)</td><td class="num">${P.II ? '−' + fmt(P.II) : '0'}</td></tr></table>
   <div class="pl-net"><div class="l">Thực lĩnh (I − II)<small>Net pay · số tiền nhận trong kỳ</small></div><div class="v">${fmt(P.net)}<span>VNĐ</span></div></div>
   <div class="pl-chu">Bằng chữ: <b>${plDocSo(P.net)}</b>.</div>
-  <p class="pl-nt"><b>Ghi chú:</b> Giờ tính công = giờ trong ca + phút vào sớm (tối đa 30 phút/ca) + OT chủ quán duyệt; ca chiều được chủ giao tính tới giờ check-out, còn lại về muộn không duyệt không tính. Tiền công từng ca gồm căn bản, thâm niên và phụ cấp; cột tiền công đã cộng thưởng chuyên cần (CC) và thưởng ly của ca đó.${P.tam ? ' Có ' + P.tam + ' ca chưa check-out đang tính tạm tới giờ ra dự kiến.' : ''}${P.chot && Math.abs((P.chot.thuc || 0) - P.net) > 1 && P.chot.thuc ? ' <b>Số lúc chốt: ' + fmt(P.chot.thuc) + ' đ.</b>' : ''} Thắc mắc về phiếu lương vui lòng phản hồi chủ quán trong <b>03 ngày</b> kể từ ngày nhận.</p>
+  <p class="pl-nt"><b>Ghi chú:</b> Giờ tính công = giờ trong ca + phút vào sớm (tối đa 30 phút/ca) + OT chủ quán duyệt; ra từ 13:00 tính tới giờ check-out, còn lại về muộn không duyệt không tính. Tiền công từng ca gồm căn bản, thâm niên và phụ cấp; cột tiền công đã cộng thưởng chuyên cần (CC) và thưởng ly của ca đó.${P.tam ? ' Có ' + P.tam + ' ca chưa check-out đang tính tạm tới giờ ra dự kiến.' : ''}${P.chot && Math.abs((P.chot.thuc || 0) - P.net) > 1 && P.chot.thuc ? ' <b>Số lúc chốt: ' + fmt(P.chot.thuc) + ' đ.</b>' : ''} Thắc mắc về phiếu lương vui lòng phản hồi chủ quán trong <b>03 ngày</b> kể từ ngày nhận.</p>
   <div class="pl-ky"><div><b>Người lập phiếu</b><i>(Ký, ghi rõ họ tên)</i>Kai Bot · hệ thống</div><div><b>Chủ quán duyệt</b><i>(Ký, ghi rõ họ tên)</i>${esc(chuTen)}</div><div><b>Người nhận lương</b><i>(Ký, ghi rõ họ tên)</i>${esc(nv.ten || '')}</div></div>
   <div class="pl-sec pl-pl">Phụ lục · Bảng chấm công chi tiết <i>ATTENDANCE</i></div>
   <table class="pl-cc"><tr><th class="c">#</th><th>Ngày</th><th class="c">Thứ</th><th class="c">Vào</th><th class="c">Ra</th><th class="num">Giờ công</th><th class="num">OT (phút)</th><th>Ghi chú</th><th class="num">Tiền công</th></tr>
