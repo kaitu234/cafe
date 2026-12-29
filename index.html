@@ -4212,7 +4212,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.15';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.16';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4271,6 +4271,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.16', ngay:'29/12/2026', nd:['Đơn app <b>chỉ có topping, không có ly</b> (khách đặt thêm sữa tươi, thạch…) được ghi thành 1 món riêng: doanh thu, giá vốn và kho tính đủ, bảng món xếp vào nhóm Khác, đếm như 1 ly.']},
   {v:'v1.12.15', ngay:'28/12/2026', nd:['App khách: sau 2.000 điểm, <b>cứ thêm 300 điểm tặng 1 ly size L</b> (trước là 500 điểm 1 voucher giảm 50%). Mục «Quà & voucher app khách» tính ly này chung với ly L tặng lên hạng. Sổ tay ghi theo.']},
   {v:'v1.12.14', ngay:'28/12/2026', nd:['Lương ca chiều áp dụng cho <b>mọi thành viên</b>: ra từ 13:00 trở đi tính tới đúng giờ check-out. Sổ tay và câu hỏi kiểm tra sửa theo.', 'Ca làm thay giữa ngày (ghi chú «Làm thay từ 11:00») không bị trừ trễ, không ảnh hưởng chuỗi chuyên cần.']},
   {v:'v1.12.13', ngay:'28/12/2026', nd:['Lương ca chiều: <b>Bảo Duy ra từ 13:00 trở đi được tính lương tới đúng giờ check-out / chốt ca</b>, áp dụng từ 01/12, thay cho thưởng tay. Ra trước 13:00 vẫn tính như cũ (tới 12:00).']},
@@ -4360,7 +4361,7 @@ function kiemData(){
   add('Độ mới của số liệu', tre == null ? 1 : tre > 60 ? 2 : tre > 15 ? 1 : 0, tre == null ? 'Không rõ giờ đọc sheet' : `Đọc sheet ${Math.round(tre)} phút trước (cache tối đa 10 phút)`, 'Bấm "Tải lại dữ liệu"');
   const dn = D.orders.length ? D.orders.reduce((a, o) => o.t && (!a || o.t > a) ? o.t : a, null) : null;
   add('Đơn gần nhất', !dn ? 2 : (Date.now() - dn.getTime()) / 36e5 > 30 ? 1 : 0, dn ? `Lúc ${p2(dn.getHours())}:${p2(dn.getMinutes())} ${dShort(dk(dn))}` : 'Chưa có đơn', 'Quán nghỉ thì bỏ qua');
-  const lạ = [...new Set(D.orders.filter(o => !D.menu[o.mon]).map(o => o.mon))];
+  const lạ = [...new Set(D.orders.filter(o => !D.menu[o.mon] && !TOPPING[String(o.ma).toLowerCase()]) /* v1.12.16 (bot topmon-v1): đơn app chỉ có topping ghi mã tp*, không nằm trong tab Menu */.map(o => o.mon))];
   add('Món bán nhưng không có trong tab Menu', lạ.length ? 2 : 0, lạ.length ? lạ.join(', ') : 'Khớp hết', 'Thêm món vào tab Menu');
   const lech = D.orders.filter(o => !laApp(o) /* v1.8.1: đơn app ghi tiền thực nhận, không so giá menu */ && !laNgayKM(o.k) && !KM_TAY.includes(o.k) && !o.tang && !o.qua && !o.dtg && (o.hs || 1) === 1 /* v1.7.93: size lớn (+5k) và ly gộp (giá × N) không phải lệch giá */ && D.menu[o.mon] && D.menu[o.mon].gia && o.gia !== giaMenuDon(o));   /* v1.7.274: đơn thành viên / mang ly đã giảm 2K/ly theo luật bot — giá đúng = menu − giảm, không phải lệch */
   add('Đơn lệch giá menu ngoài đợt khuyến mãi', lech.length ? 1 : 0, lech.length ? `${lech.length} dòng (vd ${dShort(lech[0].k)} ${lech[0].mon} ${fmt(lech[0].gia)} ≠ ${fmt(giaMenuDon(lech[0]))})` : 'Không có', 'Kiểm tra giá nhập hoặc cập nhật Menu');
