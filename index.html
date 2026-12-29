@@ -155,7 +155,7 @@ details.guide p{margin:4px 0;max-width:110ch}
 .lapp{width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px;object-fit:cover}.lapp-w{width:38px}
 .kpi .lb .ki.ki-app{width:auto;padding:0 3px;gap:3px;display:inline-flex;align-items:center;background:#fff}.ki-app .lapp{margin:0;width:18px;height:18px}.ki-app .lapp-w{width:43px}
 .amons .amon{width:22px;height:22px;margin:-2px 3px -2px 0}.amons .amon:last-child{margin-right:7px}
-.dbtn + .amon{margin-left:4px}
+.dbtn + .amon{margin-left:4px}.pill .amon{width:18px;height:18px;border-radius:5px;margin:-3px 4px -3px -3px}
 @media (pointer:coarse){.dbtn{width:28px;height:28px;font-size:15px;border-radius:6px}}   /* v1.7.296: nút ＋ trên điện thoại đủ to để bấm (16px → 28px) */
 .amon{width:26px;height:26px;border-radius:7px;object-fit:cover;vertical-align:middle;margin:-3px 8px -3px 0;background:#EAD9BE;box-shadow:0 0 0 1px var(--line)}
 .kpi.main .lb .ki{background:#FFF8EE;box-shadow:0 0 0 1px rgba(255,255,255,.35)}   /* v1.7.223 (chủ 12/11): ô icon trên thẻ nâu nền trắng kem — trước nền mờ tối, icon chìm */
@@ -4212,7 +4212,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.17';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.18';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4271,6 +4271,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.18', ngay:'29/12/2026', nd:['Icon topping đổi sang <b>ảnh topping đang dùng trên app food</b>: shot máy, shot phin, kem muối, thạch, shot matcha, shot cacao, sữa tươi, Mlekovita, Oatside, Oatside đậm vị.']},
   {v:'v1.12.17', ngay:'29/12/2026', nd:['Topping có <b>icon</b>: ☕ shot máy · 🟤 shot phin · 🧂 kem muối · 🍮 thạch · 🍵 shot matcha · 🍫 shot cacao · 🥛 sữa tươi · 🐄 Mlekovita · 🌾 Oatside. Danh sách đơn hiện topping và đổi sữa ngay cạnh món.', 'Thưởng ly theo ngày từ 29/12 chỉ tính cho <b>Bảo Duy và Quỳnh Nga</b>, ngày cả hai cùng có ca thì <b>chia đều</b>. Sổ tay và câu hỏi kiểm tra sửa theo.']},
   {v:'v1.12.16', ngay:'29/12/2026', nd:['Đơn app <b>chỉ có topping, không có ly</b> (khách đặt thêm sữa tươi, thạch…) được ghi thành 1 món riêng: doanh thu, giá vốn và kho tính đủ, bảng món xếp vào nhóm Khác, đếm như 1 ly.']},
   {v:'v1.12.15', ngay:'28/12/2026', nd:['App khách: sau 2.000 điểm, <b>cứ thêm 300 điểm tặng 1 ly size L</b> (trước là 500 điểm 1 voucher giảm 50%). Mục «Quà & voucher app khách» tính ly này chung với ly L tặng lên hạng. Sổ tay ghi theo.']},
@@ -7278,10 +7279,10 @@ const mlBoNL = (o, ma) => !!(o && o.ml) && ML_BO_NL.has(String(ma || '').toLower
    Tiền cộng vào đơn giá ly (không thêm dòng, không thêm ly). Ghi chú DonHang: «Topping +N <tên>» (tên = cột B dòng tp* tab CongThuc) · «Đổi sữa Oatside».
    Kho / giá vốn: topping = CongThuc dòng mã tp* × N (không nhân size) · đổi sữa = lượng sữa tươi (st) của món chuyển sang Oatside (oat), × hệ số size như st.
    Cùng Sheet: Giá vốn ly!E54 (dòng tp* = giá vốn × số phần đã bán; món + chênh oat − st), O13 các tab Chi, Bảng kho!D8. */
-const TOPPING = {tpm:{ic:'☕', ten:'shot cà phê máy', gia:5000, app:8000}, tpp:{ic:'🟤', ten:'shot cà phê phin', gia:5000, app:8000}, tpk:{ic:'🧂', ten:'kem muối thêm', gia:3000, app:5000}, tpth:{ic:'🍮', ten:'thạch cà phê thêm', gia:3000, app:5000}, tpmt:{ic:'🍵', ten:'shot matcha', gia:7000, app:10000}, tpcc:{ic:'🍫', ten:'shot cacao', gia:5000, app:8000}, tpst:{ic:'🥛', ten:'sữa tươi thêm', gia:5000, app:5000}, tpoat:{ic:'🌾', ten:'sữa Oatside thêm', gia:5000, app:5000}, tpml:{ic:'🐄', ten:'sữa tươi Mlekovita thêm', gia:5000, app:5000}, tpod:{ic:'🌾', ten:'sữa Oatside đậm vị thêm', gia:6000, app:6000}};   /* v1.11.3: +thach = thạch cà phê thêm, giá bằng kem muối (bot thach-v1, CongThuc tpth, kho thc) */   /* v1.7.432: Mlekovita 3,5% 5K + Oatside đậm vị 6K (bot suathem3-v1, CongThuc tpml/tpod) */   /* v1.7.431: sữa tươi thêm 5K (quầy + app) + sữa Oatside thêm 5K (bot suathem2-v1, CongThuc tpoat) */   /* v1.7.428: +sua = sữa tươi thêm 3K (bot suathem-v1) */
-/* v1.12.17 (chủ 29/12/2026): icon topping — đơn chỉ có topping: tên món «🍮 Thạch cà phê thêm»; topping gắn vào ly: nhãn nhỏ cạnh món ở danh sách đơn */
-const tenTop = ma => { const t = TOPPING[String(ma).toLowerCase()]; return t ? t.ic + ' ' + t.ten[0].toUpperCase() + t.ten.slice(1) : ''; };
-const chipTop = o => Object.entries(o.tp || {}).map(([ma, x]) => ` <span class="pill neu" title="Topping: ${esc(TOPPING[ma].ten)} × ${x}">${TOPPING[ma].ic} ${x > 1 ? x + ' ' : ''}${esc(TOPPING[ma].ten.replace(/ thêm$/, ''))}</span>`).join('') + (o.oat ? ' <span class="pill neu" title="Đổi sữa tươi sang Oatside">🌾 đổi Oatside</span>' : '');
+const TOPPING = {tpm:{ten:'shot cà phê máy', gia:5000, app:8000}, tpp:{ten:'shot cà phê phin', gia:5000, app:8000}, tpk:{ten:'kem muối thêm', gia:3000, app:5000}, tpth:{ten:'thạch cà phê thêm', gia:3000, app:5000}, tpmt:{ten:'shot matcha', gia:7000, app:10000}, tpcc:{ten:'shot cacao', gia:5000, app:8000}, tpst:{ten:'sữa tươi thêm', gia:5000, app:5000}, tpoat:{ten:'sữa Oatside thêm', gia:5000, app:5000}, tpml:{ten:'sữa tươi Mlekovita thêm', gia:5000, app:5000}, tpod:{ten:'sữa Oatside đậm vị thêm', gia:6000, app:6000}};   /* v1.11.3: +thach = thạch cà phê thêm, giá bằng kem muối (bot thach-v1, CongThuc tpth, kho thc) */   /* v1.7.432: Mlekovita 3,5% 5K + Oatside đậm vị 6K (bot suathem3-v1, CongThuc tpml/tpod) */   /* v1.7.431: sữa tươi thêm 5K (quầy + app) + sữa Oatside thêm 5K (bot suathem2-v1, CongThuc tpoat) */   /* v1.7.428: +sua = sữa tươi thêm 3K (bot suathem-v1) */
+/* v1.12.18 (chủ 29/12/2026): icon topping = ảnh topping trên app food (ANH_MON) — đơn chỉ có topping: ảnh như ảnh món; topping gắn vào ly: nhãn nhỏ cạnh món ở danh sách đơn */
+const tenTop = ma => { const t = TOPPING[String(ma).toLowerCase()]; return t ? t.ten[0].toUpperCase() + t.ten.slice(1) : ''; };
+const chipTop = o => Object.entries(o.tp || {}).map(([ma, x]) => ` <span class="pill neu" title="Topping: ${esc(TOPPING[ma].ten)} × ${x}">${anhMonImg(ma)}${x > 1 ? x + ' ' : ''}${esc(TOPPING[ma].ten.replace(/ thêm$/, ''))}</span>`).join('') + (o.oat ? ` <span class="pill neu" title="Đổi sữa tươi sang Oatside">${anhMonImg('tpoat')}đổi Oatside</span>` : '');
 const DOI_SUA = {ghi:'Đổi sữa Oatside', tu:'st', sang:'oat', gia:2000, app:3000};
 /** Ghi chú → {mã tp*: số phần / ly} hoặc null */
 function topDoc(gc){
@@ -7925,7 +7926,8 @@ const ANH_V = 7;   // v1.7.194: đổi số này mỗi lần thay ảnh tai-lieu
 const ANH_MON = {csm:'ca-phe-sua-may', cfm:'ca-phe-muoi', cdm:'ca-phe-den-may', csp:'ca-phe-sua-phin', cdp:'ca-phe-den-phin', cst:'ca-phe-sua-tuoi', bx:'bac-xiu', bxm:'bac-xiu-muoi',
   ccs:'cacao-sua', cc:'cacao-sua', ccl:'cacao-latte', ccm:'cacao-muoi', mt:'matcha-latte-2-tang', mtm:'matcha-muoi', pdhn:'phindi-hanh-nhan', pdhp:'phindi-hat-phi', pdch:'phindi-chocolate', pdc:'phindi-caramel',
   cfc:'ca-phe-caramel', cfch:'ca-phe-chocolate', cfhn:'ca-phe-hanh-nhan', cfhp:'ca-phe-hat-phi', mtc:'matcha-coffee', tsg:'tra-sua-gao-rang',
-  cfo:'ca-phe-sua-oat-milk', ccso:'cacao-sua-oat-milk', cclo:'cacao-latte-oat-milk', mto:'matcha-oat-milk', mthn:'matcha-hanh-nhan', mthp:'matcha-hat-phi', mtcr:'matcha-caramel', mtsc:'matcha-chocolate'};   // v1.7.413: món Oat Milk = ly món gốc + hộp Oatside (cắt 128 px từ ảnh 1:1 của 42_anh-mon-oat-milk)   // món mới bán từ 10/11
+  cfo:'ca-phe-sua-oat-milk', ccso:'cacao-sua-oat-milk', cclo:'cacao-latte-oat-milk', mto:'matcha-oat-milk', mthn:'matcha-hanh-nhan', mthp:'matcha-hat-phi', mtcr:'matcha-caramel', mtsc:'matcha-chocolate',
+  tpm:'top-shot-may', tpp:'top-shot-phin', tpk:'top-kem-muoi', tpth:'top-thach', tpmt:'top-shot-matcha', tpcc:'top-shot-cacao', tpst:'top-sua-tuoi', tpoat:'top-oatside', tpml:'top-mlekovita', tpod:'top-oatside-dam-vi' /* v1.12.18: topping — cắt 128 px từ ảnh topping trên app food (pdf-in/shopee-up-tay, topping-app), bỏ phần chữ */};   // v1.7.413: món Oat Milk = ly món gốc + hộp Oatside (cắt 128 px từ ảnh 1:1 của 42_anh-mon-oat-milk)   // món mới bán từ 10/11
 function tenMonAnh(){
   if (tenMonAnh.d === D) return tenMonAnh.ds;
   const m = {}; Object.entries((D && D.menu) || {}).forEach(([ten, x]) => { if (x && ANH_MON[x.ma]) m[ten.toLowerCase()] = x.ma; });
