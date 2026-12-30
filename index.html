@@ -1789,7 +1789,7 @@ function phutLuongCore(k, vao, ra, ca, duyet){
   return {phut:trong + ot, thuc, ot, otBo};
 }
 /** Ca của 1 lần chấm công (như bot caCuaCong_): ca đã đăng ký hôm đó, không có thì mọi ca; chọn ca có giờ bắt đầu gần giờ vào nhất; ca S trước 16/10 dùng giờ cũ 06:00–11:00 */
-/* v1.11.1 (bot parttime-v1, chủ chốt 26/12/2026): chức vụ "Part time" = chỉ lương giờ, ca riêng 06:00–11:00, không thâm niên / dậy sớm / chuyên cần / thưởng ly. Cùng PART_TIME ở bot */
+/* v1.11.1 (bot parttime-v1, chủ chốt 26/12/2026): chức vụ "Part time" = chỉ lương giờ, ca riêng 06:00–11:00, không thâm niên / dậy sớm / chuyên cần (thưởng ly thì có, từ 30/12/2026). Cùng PART_TIME ở bot */
 const PART_TIME = {bd:'06:00', kt:'11:00'};
 const laPartTime = cv => /^part[\s-]*time$/i.test(String(cv || '').trim());
 const laPT = id => !!id && (D.nhanVien || []).some(n => n.pt && n.id === String(id));
@@ -4221,7 +4221,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.20';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.21';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4280,6 +4280,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.21', ngay:'30/12/2026', nd:['Thưởng ly theo ngày từ 30/12 <b>chia đều cho mọi người có ca</b>, cả part time và full time. Mốc 40 / 50 / 60 ly không đổi, ngày 29/12 trở về trước giữ như đã tính. Sổ tay và câu hỏi kiểm tra sửa theo.']},
   {v:'v1.12.20', ngay:'30/12/2026', nd:['Thêm tài khoản dashboard cho <b>Ngọc Thảo</b> (part time): đăng nhập được trên máy mới.']},
   {v:'v1.12.19', ngay:'30/12/2026', nd:['Kho: lấy hàng từ kho thì <b>xe tăng đủ số vừa lấy</b>. Trước đây mục lâu chưa đếm xe (sữa đặc, kem muối…) bị ước âm, lấy 2 hộp mà xe chỉ hiện 0,97. Bot, Sheet và dashboard sửa cùng lúc.']},
   {v:'v1.12.18', ngay:'29/12/2026', nd:['Icon topping đổi sang <b>ảnh topping đang dùng trên app food</b>: shot máy, shot phin, kem muối, thạch, shot matcha, shot cacao, sữa tươi, Mlekovita, Oatside, Oatside đậm vị.']},
@@ -5356,7 +5357,7 @@ function renderLichDot(){
  *  cong = D.cong · dkQua = lịch đã nhận (DangKyCa OK) của các ngày đã qua · laChuFn(x) → true nếu x ({id, nv}) là chủ.  Trả { id: {nv, chuoi, thuong:[ngày đạt], ds:[{k, tt:'dung'|'tre'|'vang', gio, chuoi, dat, bu}]} } */
 /* v1.7.199 (bot thuongly-v1, chủ chốt 11/11/2026): thưởng ly theo ngày từ 12/11 — tổng ly cả quán trong ngày (gồm đơn app, bỏ đơn huỷ) đạt mốc → mỗi người có chấm công nhận đủ tiền MỐC CAO NHẤT (không cộng dồn, không chia); chủ quán, thử việc không nhận.
    Tiền thật lấy từ ChamCong cột V (bot ghi) — hằng này chỉ để Sổ tay và Tự kiểm; đổi mốc thì đổi cả THUONG_LY_NGAY của bot. */
-const THUONG_LY_NGAY = {tu:'2026-11-12', chia:'2026-12-29' /* v1.12.17 (bot chiathuong-v1): từ ngày này chỉ Bảo Duy + Quỳnh Nga nhận, cùng ngày có ca thì chia đều */, moc:[[40, 10000], [50, 20000], [60, 30000]]};
+const THUONG_LY_NGAY = {tu:'2026-11-12', chia:'2026-12-29' /* v1.12.17 (bot chiathuong-v1): từ ngày này chia đều: 29/12 chỉ Bảo Duy + Quỳnh Nga, từ 30/12 mọi người có ca kể cả part time (bot chiatatca-v1) */, moc:[[40, 10000], [50, 20000], [60, 30000]]};
 const thuongLyNgay = (ly, k) => !k || k < THUONG_LY_NGAY.tu ? 0 : THUONG_LY_NGAY.moc.reduce((t, [m, tien]) => (ly || 0) >= m ? Math.max(t, tien) : t, 0);
 const CHUYEN_CAN = {gio:'05:30', soCa:7, tien:50000, muonPhut:10, muonThang:2, muonThangCu:3, bo:'2026-10-25', moiTu:'2026-10-16', quenTu:'2026-10-25', loiMax:3, chuGom:true, muonThangChu:3, t11:'2026-11-01', chuHet:'2026-11-01'};   // v1.7.88 (bot chukhongluong-v1, chủ chốt 03/11/2026): chủ quán không tính lương từ chuHet → chuyên cần của chủ từ ngày này không còn thưởng (chuỗi vẫn hiện)   // v1.7.86 (bot cs11-v1, chủ chốt 02/11/2026): từ t11 check-in hết phút 05:30, mỗi CHUỖI được trễ 1 lần không đứt (ca trễ không đếm), bỏ miễn muộn theo tháng   // v1.7.79 (bot chuchuyencan-v1): chủ quán cũng hưởng chuyên cần, được muộn ≤10p tối đa muonThangChu lần/tháng   // v1.7.77 (bot bosom-v1): từ 25/10/2026 chỉ 2 lần muộn/tháng (trước đó muonThangCu = 3). nguồn: bot CHUYEN_CAN + CS_MOI_TU — đổi bên đó thì đổi cả ở đây. v1.7.52: từ 16/10/2026 mỗi THÁNG được muộn tối đa muonThang lần, mỗi lần ≤ muonPhut phút mà không đứt chuỗi
 /** v1.7.78 (bot vipham-v2): loi = { id: { 'yyyy-MM': số lỗi bị phạt tiền } } — tháng quá CC.loiMax lỗi thì thưởng đạt từ CC.quenTu trở đi bị chặn (o.chan), cùng chuyenCanTatCa_ của bot */
@@ -5429,7 +5430,7 @@ function renderHoSo(){
   const so = (v, d = 1) => v == null ? '—' : (+v).toLocaleString('vi-VN', {maximumFractionDigits:d});
   table({id:'tHoSo', rows, sortDefault:{k:'stt', d:1}, cols:[{k:'stt', l:'STT', r:1, f:v => esc(v === '' || v == null ? '—' : v)}, {k:'ten', l:'Nhân viên', f:(v, r) => `<b>${esc(v)}</b>${r.chu ? ' <span class="pill neu">chủ</span>' : ''}`},
     {k:'id', l:'Telegram ID', f:v => `<span class="muted">${esc(v)}</span>`},
-    {k:'chucVu', l:'Chức vụ', f:(v, r) => esc(v || r.vaiTro) + (/^th(ử|u) vi(ệ|e)c$/i.test(v || '') ? ' <span class="pill warn" title="Thử việc: 100.000đ/ngày làm, chưa tính chuyên cần; đạt thì đổi chức vụ sang Nhân viên">100k/ngày</span>' : r.pt ? ' <span class="pill neu" title="Part time: ca 06:00–11:00, chỉ lương giờ, không phụ cấp / chuyên cần / thưởng ly">chỉ lương giờ</span>' : '')}, {k:'bac', l:'Level hiện tại', f:(v, r) => esc(v || '—') + (r.lvTay ? ` <span class="pill warn" title="Level đặt tay ở Sheet">đặt tay ${esc(r.lvTay)}</span>` : '')},
+    {k:'chucVu', l:'Chức vụ', f:(v, r) => esc(v || r.vaiTro) + (/^th(ử|u) vi(ệ|e)c$/i.test(v || '') ? ' <span class="pill warn" title="Thử việc: 100.000đ/ngày làm, chưa tính chuyên cần; đạt thì đổi chức vụ sang Nhân viên">100k/ngày</span>' : r.pt ? ' <span class="pill neu" title="Part time: ca 06:00–11:00, lương giờ + thưởng ly chia đều, không phụ cấp / chuyên cần">chỉ lương giờ</span>' : '')}, {k:'bac', l:'Level hiện tại', f:(v, r) => esc(v || '—') + (r.lvTay ? ` <span class="pill warn" title="Level đặt tay ở Sheet">đặt tay ${esc(r.lvTay)}</span>` : '')},
     {k:'luong', l:'Lương nền / giờ', r:1, f:fmt}, {k:'pcTN', l:'Phụ cấp thâm niên / giờ', r:1, f:v => v ? '+' + fmt(v) : '0'}, {k:'luongNay', l:'Lương / giờ hiện tại', r:1, f:v => `<b>${fmt(v)}</b>`},
     {k:'gioTN', l:'Giờ thâm niên', r:1, f:v => so(v)}, {k:'conLen', l:'Còn … giờ lên level', r:1, f:v => so(v)},
     {k:'dau', l:'Làm từ ngày', f:v => v ? dShort(v) + '/' + v.slice(0, 4) : '—'}, {k:'soCa', l:'Tổng ca', r:1, f:fmt}, {k:'gio', l:'Tổng giờ', r:1, f:v => so(v)},
@@ -5594,7 +5595,7 @@ const SO_CHE_IN = [
 const mlCfIn = t => { const m = /(\d+(?:,\d+)?) ml cf/.exec(t); return m ? +m[1].replace(',', '.') : null; };
 /* v1.7.188 — xác nhận đã đọc (dadoc-v1, Dashboard.gs): nhân viên tick + bấm → server ghi tab DaDocNoiQuy [lúc, tên đăng nhập, tên, bản].
    Nhân viên nhận lại dòng của mình, chủ nhận tất cả (res.dd). Sửa nội dung Nội quy / Chính sách thì đổi SO_TAY_BAN → mọi người phải xác nhận lại. */
-const SO_TAY_BAN = '29/12/2026';   // 29/12: thưởng ly chỉ Bảo Duy + Quỳnh Nga, cùng ngày thì chia đều · 28/12 lần 2: app khách sau 2.000 điểm, cứ 300 điểm tặng 1 ly L · 28/12: ra từ 13:00 tính lương tới giờ check-out · 27/12 lần 9: đủ 9 ly, Kim Cương được ly size L · lần 8: mua 5 tặng 1 áp cả đơn app khách · lần 7: đơn app khách báo ở group Kai Café Order · lần 6: quà hằng tháng Bạch Kim, Kim Cương · lần 5: topping để riêng trong đơn app khách · lần 4: Kim Cương giảm 3K/ly trong app · lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
+const SO_TAY_BAN = '30/12/2026';   // 30/12: thưởng ly chia đều mọi người có ca, cả part time · 29/12: thưởng ly chỉ Bảo Duy + Quỳnh Nga, cùng ngày thì chia đều · 28/12 lần 2: app khách sau 2.000 điểm, cứ 300 điểm tặng 1 ly L · 28/12: ra từ 13:00 tính lương tới giờ check-out · 27/12 lần 9: đủ 9 ly, Kim Cương được ly size L · lần 8: mua 5 tặng 1 áp cả đơn app khách · lần 7: đơn app khách báo ở group Kai Café Order · lần 6: quà hằng tháng Bạch Kim, Kim Cương · lần 5: topping để riêng trong đơn app khách · lần 4: Kim Cương giảm 3K/ly trong app · lần 3: hạng + quà mới của app khách, nút Khách không lấy · lần 2: đơn app khách trả tiền mặt · 27/12: đơn đặt trong app khách · 26/12: thẻ khách quen tv 4821 + hạng + qua · 15/11: dừng đồng giá 15K cuối tuần, tv / tặng / upsize áp cả T7, CN · 14/11: mua 5 tặng 1 (tang) + mua 3 free upsize (up), mỗi đơn 1 chương trình · 13/11: thi Lên bậc từ L3 Gold · 12/11: trừ tiền trễ quá 30p + giờ dọn quầy → nhân viên xác nhận lại
 let DD = [];
 const ddLuc = r => { const d = toDate(r[0]); return d ? d.toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'}) : esc(r[0]); };
 function renderSt(){ renderSoTay(); renderDaDoc(); renderQuizLs(); renderDanhBa(); }
@@ -5603,6 +5604,7 @@ const ANH_CT = {'Cà phê đen máy':'ca-phe-den-may', 'Cà phê sữa máy':'ca
   'Cacao latte':'cacao-latte', 'Matcha latte':'matcha-latte-2-tang', 'Matcha coffee':'matcha-coffee', 'Trà sữa gạo rang':'tra-sua-gao-rang', 'Phindi':'phindi-hanh-nhan', 'Phindi hạnh nhân · caramel · hạt phỉ':'phindi-hanh-nhan', 'Phindi chocolate':'phindi-chocolate', 'Cà phê sữa Oat Milk':'ca-phe-sua-oat-milk', 'Cacao sữa Oat Milk':'cacao-sua-oat-milk', 'Cacao latte Oat Milk':'cacao-latte-oat-milk', 'Matcha Oat Milk':'matcha-oat-milk', 'Matcha hạnh nhân':'matcha-hanh-nhan', 'Matcha hạt phỉ':'matcha-hat-phi', 'Matcha caramel':'matcha-caramel', 'Matcha chocolate':'matcha-chocolate'};   // ảnh trong tai-lieu/mon (v1.7.191: 128×128 cắt từ ảnh vuông 1:1 nguyên ly ở 05_Anh mon - anh ly/31_anh-mon-1x1; cà phê phin có ảnh riêng từ 04/12)
 /* Lịch sử thay đổi chính sách (nguồn: chú thích hằng trong bot + bộ nhớ chốt của chủ). Thêm bản mới lên ĐẦU; đổi nội quy / chính sách thì tăng SO_TAY_BAN. */
 const LS_CS = [
+  {ngay:'30/12/2026', nd:['Thưởng số ly theo ngày <b>chia đều cho mọi người có ca hôm đó</b>, cả part time và full time. Mốc 40 / 50 / 60 ly không đổi. Ngày 29/12 trở về trước giữ như đã tính.']},
   {ngay:'29/12/2026', nd:['Thưởng số ly theo ngày áp dụng cho <b>Bảo Duy và Quỳnh Nga</b>. Ngày cả hai cùng có ca thì chia đều tiền thưởng. Mốc 40 / 50 / 60 ly không đổi, các ngày trước 29/12 giữ như đã tính.']},
   {ngay:'28/12/2026', nd:['Khách đặt trong app, sau mốc 2.000 điểm <b>cứ thêm 300 điểm được tặng 1 ly size L</b>, thay cho voucher giảm 50% mỗi 500 điểm.']},
   {ngay:'28/12/2026', nd:['Bán luôn ca chiều: ra từ <b>13:00</b> trở đi được tính lương tới đúng giờ check-out / chốt ca, áp dụng cho mọi thành viên, tính từ 01/12.']},
@@ -5757,7 +5759,7 @@ function qzNQ(muc){
       ['LƯƠNG: chốt sớm', '/chotca lúc 10:15 thì bot ghi giờ ra là mấy giờ?', '10:30', ['10:15', '10:00', 'Giờ /checkout sau đó'], 'Chốt ca = check-out; trước 10:30 ghi 10:30.'],
       ['LƯƠNG: trễ nặng', 'Check-in sau 06:00 (trễ quá ' + C.treTru.phut + ' phút) bị gì?', 'Trừ ' + C.treTru.tyLe * 100 + '% lương 1 giờ (căn bản + thâm niên)', ['Trừ ' + qzD(C.loi) + ' như lỗi quy trình', 'Trừ 1 giờ công', 'Không trừ, chỉ mất phụ cấp dậy sớm'], 'Bot tự trừ; còn mất phụ cấp dậy sớm hôm đó.'],
       ['LƯƠNG: chuyên cần', 'Thưởng chuyên cần tính thế nào?', CC.soCa + ' ca liên tiếp check-in đến hết phút ' + CC.gio + ' → +' + qzD(CC.tien), [(CC.soCa + 3) + ' ca liên tiếp → +' + qzD(CC.tien), CC.soCa + ' ca liên tiếp → +' + qzD(CC.tien / 2), 'Đủ ca cả tháng → +' + qzD(CC.tien * 2)], 'Đủ chuỗi thì đếm lại từ đầu; tháng đủ bao nhiêu chuỗi thưởng bấy nhiêu.'],
-      ['LƯƠNG: thưởng ly', 'Thưởng số ly theo ngày: mốc nào?', M.map(([m, t]) => m + ' ly +' + K(t)).join(' · '), [M.map(([m, t]) => (m - 10) + ' ly +' + K(t)).join(' · '), M.map(([m, t]) => m + ' ly +' + K(t / 2)).join(' · '), M.map(([m, t], i) => m + ' ly +' + K(t + 10000 * i)).join(' · ')], 'Tính ly cả quán (gồm đơn app). Áp dụng cho Bảo Duy và Quỳnh Nga, ngày cả hai cùng có ca thì chia đều.'],
+      ['LƯƠNG: thưởng ly', 'Thưởng số ly theo ngày: mốc nào?', M.map(([m, t]) => m + ' ly +' + K(t)).join(' · '), [M.map(([m, t]) => (m - 10) + ' ly +' + K(t)).join(' · '), M.map(([m, t]) => m + ' ly +' + K(t / 2)).join(' · '), M.map(([m, t], i) => m + ' ly +' + K(t + 10000 * i)).join(' · ')], 'Tính ly cả quán (gồm đơn app). Chia đều cho mọi người có ca hôm đó, cả part time.'],
       ['LƯƠNG: thử việc', 'Lương thử việc?', qzD(C.thuViec) + '/ngày; đạt thì tính lại như chính thức', [qzD(C.thuViec) + '/ngày; đạt cũng giữ nguyên', qzD(L) + '/giờ như chính thức', qzD(C.thuViec * 0.8) + '/ngày'], ''],
       ['NQ: quên công', 'Quên check-in / out, bù ngay trong ngày bằng /quencong thì sao?', 'Không tính lỗi', ['Phạt ' + qzD(C.loi), 'Trừ 1 giờ công', 'Mất phụ cấp dậy sớm'], 'Sang hôm sau mới bù: ' + C.quenMien + ' lần đầu/tháng chỉ ghi nhận, từ lần ' + (C.quenMien + 1) + ' trừ 1 giờ công.'],
       ['NQ: mất chuyên cần', 'Trường hợp nào mất thưởng chuyên cần cả tháng?', 'Trên ' + C.loiMax + ' lỗi bị phạt, hoặc bàn giao tiền sai quy trình', ['Trễ 1 lần bất kỳ', 'Nghỉ 1 ca có báo trước', 'Đổi ca bằng /doica'], ''],
@@ -5801,7 +5803,7 @@ function qzCauThuongLy(){
   const M = THUONG_LY_NGAY.moc, ly = 30 + Math.floor(Math.random() * 40), dat = M.filter(([m]) => ly >= m), dung = dat.length ? dat[dat.length - 1][1] : 0;
   const sai = qzDu3(qzD(dung), [dat.reduce((s, x) => s + x[1], 0)].concat(qzTron(M.map(x => x[1]).concat(0))).map(qzD));
   return {nhan:'thưởng ' + ly + ' ly', hoi:'Hôm nay cả quán bán <b>' + ly + ' ly</b> (đã gồm đơn app). Tổng tiền thưởng ly hôm đó là bao nhiêu?', dung:qzD(dung), chon:qzTron([qzD(dung)].concat(sai)),
-    giai:'Mốc ' + M.map(([m, x]) => m + ' ly +' + qzK(x)).join(' · ') + ' — chỉ lấy mốc cao nhất đã đạt, không cộng dồn. Bảo Duy và Quỳnh Nga cùng có ca thì chia đều.'};
+    giai:'Mốc ' + M.map(([m, x]) => m + ' ly +' + qzK(x)).join(' · ') + ' — chỉ lấy mốc cao nhất đã đạt, không cộng dồn. Tiền này chia đều cho mọi người có ca hôm đó.'};
 }
 /* v1.7.254 (chủ nhờ 13/11): câu Checklist ca & lệnh bot (theo thẻ Checklist ca & lệnh bot + Xử lý sự cố). Dễ 1 · Trung bình 2 · Khó 2 (cú pháp lệnh, tình huống). */
 function qzCL(muc){
@@ -5960,7 +5962,7 @@ function renderCuaToi(){
     + (() => { const lan = cc ? cc.thuong.filter(k => String(k).slice(0, 7) === m0).length : 0;   /* v1.7.209 (chủ 12/11): ô chuyên cần nổi bật + chip */
         return o('Chuyên cần', cc ? cc.chuoi + '/' + CC.soCa + ' ca' : '—', cc ? '<span class="chip">' + 'còn ' + (CC.soCa - cc.chuoi) + ' ca → +' + fmt(CC.tien) + ' đ' + '</span>'
           + '<span class="s">' + (lan ? 'đạt ' + lan + ' lần tháng này · ' + dauT(ccT || lan * CC.tien) : 'chưa đạt lần nào tháng này') + '</span>' : '<span class="s">' + (me.pt ? 'part time không tính' : 'chưa có ca') + '</span>', 'toiC'); })()
-    + o('Thưởng ly', tlT ? dauT(tlT) : '—', tlT ? tlN + ' ngày đạt mốc' : me.pt ? 'part time không tính' : 'mốc ' + THUONG_LY_NGAY.moc.map(m => m[0]).join(' / ') + ' ly một ngày')
+    + o('Thưởng ly', tlT ? dauT(tlT) : '—', tlT ? tlN + ' ngày đạt mốc' : 'mốc ' + THUONG_LY_NGAY.moc.map(m => m[0]).join(' / ') + ' ly một ngày')
     + o('Thưởng / phạt', tpT || tpDs.length ? dauT(tpT) : '—', tpDs.length ? tpDs.slice(-4).map(x => dShort(x.k) + ' ' + dauT(x.tien) + (x.lyDo ? ' – ' + esc(x.lyDo) : '')).join('<br>') : 'chưa có khoản nào')
     + o('Ca sắp tới', lich.length ? lich.length + ' ca' : 'chưa đăng ký', lich.slice(0, 6).map(k => thu(k) + ' ' + dShort(k)).join(' · ') || 'đăng ký: /dangkyca')
     + '</div>';
@@ -6058,11 +6060,11 @@ function renderSoTay(){
   const lv = [['L0 · ' + CS_BOT.tenLv[0], 'dưới ' + CS_BOT.thamNien[0][0] + ' giờ', 0]].concat(CS_BOT.thamNien.map(([g, c], i) => ['L' + (i + 1) + ' · ' + CS_BOT.tenLv[i + 1], 'từ ' + g + ' giờ', c]));
   $('hrCs').innerHTML =
     muc('1. Lương giờ', '<ul>' + li([
-      '<b>Part time</b>: chỉ lương giờ theo mức đã thoả thuận, ca <b>' + PART_TIME.bd + '–' + PART_TIME.kt + '</b>; không áp dụng thâm niên, dậy sớm, chuyên cần, thưởng ly bên dưới.',
+      '<b>Part time</b>: lương giờ theo mức đã thoả thuận, ca <b>' + PART_TIME.bd + '–' + PART_TIME.kt + '</b>; có chia thưởng số ly theo ngày; không áp dụng thâm niên, dậy sớm, chuyên cần bên dưới.',
       'Lương/giờ = <b>căn bản ' + d(CS_BOT.luong) + '</b> + <b>thâm niên</b> (bảng dưới). Tính đúng số phút thực tế. Căn bản chủ xét tăng định kỳ.',
       '<b>Phụ cấp dậy sớm: +' + d(CS_BOT.som.tien) + '/ca</b> nếu check-in đến hết phút ' + CS_BOT.som.han + ' (tức trước ' + CS_BOT.som.han.replace(/30$/, '31') + '). Check-in sau đó không có.',
       '<b>Trễ quá ' + CS_BOT.treTru.phut + ' phút</b> (check-in sau 06:00): trừ ' + CS_BOT.treTru.tyLe * 100 + '% lương 1 giờ, vd L1 trừ ' + d(Math.round((CS_BOT.luong + CS_BOT.thamNien[0][1]) * CS_BOT.treTru.tyLe)) + ' (từ ' + dShort(CS_BOT.treTru.tu) + ', bot tự trừ).',
-      '<b>Thưởng số ly theo ngày</b> (từ ' + dShort(THUONG_LY_NGAY.tu) + '): tổng ly cả quán bán trong ngày (gồm đơn app, không tính đơn huỷ) đạt ' + THUONG_LY_NGAY.moc.map(([m, t]) => '<b>' + m + ' ly +' + d(t) + '</b>').join(' · ') + ' — chỉ lấy mốc cao nhất đã đạt (60 ly = ' + d(thuongLyNgay(60, THUONG_LY_NGAY.tu)) + ', không cộng dồn). Từ 29/12 áp dụng cho <b>Bảo Duy và Quỳnh Nga</b>: ngày một bạn đi làm thì bạn đó nhận đủ, ngày cả hai cùng có ca thì chia đều; cộng vào lương cuối tháng. Bot báo vào nhóm khi đạt mốc, xem tiến độ: <code>/canhan</code>.',
+      '<b>Thưởng số ly theo ngày</b> (từ ' + dShort(THUONG_LY_NGAY.tu) + '): tổng ly cả quán bán trong ngày (gồm đơn app, không tính đơn huỷ) đạt ' + THUONG_LY_NGAY.moc.map(([m, t]) => '<b>' + m + ' ly +' + d(t) + '</b>').join(' · ') + ' — chỉ lấy mốc cao nhất đã đạt (60 ly = ' + d(thuongLyNgay(60, THUONG_LY_NGAY.tu)) + ', không cộng dồn). Từ 30/12 <b>chia đều cho mọi người có ca hôm đó</b>, cả part time (thử việc chưa nhận): một bạn đi làm thì nhận đủ, hai bạn thì mỗi bạn một nửa; cộng vào lương cuối tháng. Bot báo vào nhóm khi đạt mốc, xem tiến độ: <code>/canhan</code>.',
       'Không phụ cấp ca 1 người (từ 01/11).',
       'Ví dụ L1, check-in 05:30, ra 10:30 (5 giờ): (' + d(CS_BOT.luong) + ' + ' + d(CS_BOT.thamNien[0][1]) + ') × 5 = ' + d((CS_BOT.luong + CS_BOT.thamNien[0][1]) * 5) + ' + dậy sớm ' + d(CS_BOT.som.tien) + ' = <b>' + d((CS_BOT.luong + CS_BOT.thamNien[0][1]) * 5 + CS_BOT.som.tien) + '</b>.',
     ]) + '</ul>', true) +
