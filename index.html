@@ -1005,7 +1005,7 @@ html.mcap{background:var(--paper)}
       </div>
     </div>
     <div class="card" id="sec-td-dot">   <!-- v1.7.323 -->
-      <div class="ct">💵 Tiền mặt theo đợt làm việc <span class="nt">· <b data-dottmth></b> · chỉ ngày trong tháng đang xem (đợt vắt 2 tháng tính riêng từng tháng) · cộng tiền mặt các ngày bán liên tiếp của cùng người làm ca</span></div>
+      <div class="ct">💵 Tiền mặt theo đợt làm việc <span class="nt">· <b data-dottmth></b> · chỉ ngày trong tháng đang xem (đợt vắt 2 tháng tính riêng từng tháng) · cộng tiền mặt các ngày bán liên tiếp của cùng người giữ tiền · ca nhiều người: Duy giữ, không có Duy thì Nga, rồi tới Thảo · Trang không giữ</span></div>
       <div data-dotgiu style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px"></div>
       <div class="tblwrap" style="max-height:320px" data-dottm></div>
     </div>
@@ -1115,7 +1115,7 @@ html.mcap{background:var(--paper)}
       <div class="cmt" id="dttCmt"></div>
     </div>
     <div class="card" id="sec-dtt-dot">   <!-- v1.7.323 -->
-      <div class="ct">💵 Tiền mặt theo đợt làm việc <span class="nt">· <b data-dottmth></b> · chỉ ngày trong tháng đang xem (đợt vắt 2 tháng tính riêng từng tháng) · cộng tiền mặt các ngày bán liên tiếp của cùng người làm ca</span></div>
+      <div class="ct">💵 Tiền mặt theo đợt làm việc <span class="nt">· <b data-dottmth></b> · chỉ ngày trong tháng đang xem (đợt vắt 2 tháng tính riêng từng tháng) · cộng tiền mặt các ngày bán liên tiếp của cùng người giữ tiền · ca nhiều người: Duy giữ, không có Duy thì Nga, rồi tới Thảo · Trang không giữ</span></div>
       <div data-dotgiu style="display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px"></div>
       <div class="tblwrap" style="max-height:320px" data-dottm></div>
     </div>
@@ -4222,7 +4222,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.25';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.26';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4281,6 +4281,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.26', ngay:'31/12/2026', nd:['Tiền mặt theo đợt: ca nhiều người thì ghi <b>một người giữ tiền</b>, ưu tiên <b>Duy → Nga → Thảo</b>, Trang không giữ. Đợt và chip «đang giữ» gộp theo người đó, áp dụng cả các ngày cũ.']},
   {v:'v1.12.25', ngay:'31/12/2026', nd:['Túi quai T, bịch đựng đá, trà sâm dứa: <b>thôi theo dõi kho</b>, từ 01/01/2027 tính bằng dòng <b>phân bổ (PB)</b> mỗi tháng theo mức dùng, không còn trừ theo từng ly hay theo số đếm kho. Ly bán tới hết 31/12/2026 vẫn tính 1 túi như cũ.']},
   {v:'v1.12.24', ngay:'30/12/2026', nd:['Ca part time là <b>05:30–10:30</b> (trước ghi 06:00–11:00), vẫn 5 giờ, lương giờ không đổi. Giờ tính trễ, giờ ra tạm và Sổ tay sửa theo.']},
   {v:'v1.12.23', ngay:'30/12/2026', nd:['Phindi hạnh nhân, caramel, hạt phỉ size L: <b>5 ml sữa đặc</b>, bằng size M (Sổ tay trước ghi 10 ml). Phindi chocolate giữ nguyên. 2 ảnh công thức sửa theo.']},
@@ -4751,10 +4752,11 @@ function tuKiem(){
     { const nd = (k, tm, chot = true) => ({k, tt:tm + 50, bot:tm + 50, tm, chot}), NTd = {}; [nd('2026-11-14', 170), nd('2026-11-15', 145), nd('2026-11-17', 244), nd('2026-11-18', 99, false), nd('2026-11-20', 283), nd('2026-11-21', 60), {k:'2026-11-22', tt:0, bot:0, tm:0, chot:false}].forEach(d => { NTd[d.k] = d; });
       const cg = [['2026-11-14', 'Nga'], ['2026-11-15', 'Duy'], ['2026-11-15', 'Chủ'], ['2026-11-17', 'Duy'], ['2026-11-18', 'Duy'], ['2026-11-20', 'Chủ'], ['2026-11-21', 'Nga'], ['2026-11-21', 'Duy']].map(([k, nv]) => ({k, nv}));
       const dm = dotTienMatCore(NTd, cg, [{k:'2026-11-15', nv:'Chủ'}, {k:'2026-11-20', nv:'Nga'}], n => n === 'Chủ'), dmTxt = dm.map(x => `${x.nv} ${x.tu.slice(8)}-${x.den.slice(8)} ${x.tm}/${x.n}`).join(' | ');
+      const gt = [['Quỳnh Nga', 'Ngọc Thảo', 'Bảo Duy', 'Hồng Trang'], ['Ngọc Thảo', 'Quỳnh Nga'], ['Hồng Trang', 'Ngọc Thảo'], ['Hồng Trang', 'Quỳnh Nga'], ['Hồng Trang'], ['Như Quỳnh', 'bơ']].map(nguoiGiuTien).join('|');
       const dmT = {'2026-10-31':nd('2026-10-31', 70), '2026-11-01':nd('2026-11-01', 80)}, cgT = [{k:'2026-10-31', nv:'Nga'}, {k:'2026-11-01', nv:'Nga'}], dmTh = [undefined, '2026-10', '2026-11'].map(t => dotTienMatCore(dmT, cgT, [], () => false, t).map(x => x.tm).join('+')).join(' ');
       const thuc = dotTienMatCore(nguonTien(), D.cong, D.chot, laChu).reduce((a, x) => a + x.tm, 0), goc = Object.values(nguonTien()).reduce((a, d) => a + (d.chot && (d.tt || d.bot) ? d.tm : 0), 0);
-      ok('Tiền mặt theo đợt làm việc: Duy 15–18/11 gộp 1 đợt (nghỉ bán 16/11 không cắt, 18/11 chưa chốt không cộng, chủ chấm công / chốt hộ không tính), 20/11 không nhân viên chấm công → người chốt, 21/11 hai người → "Duy + Nga"; tổng mọi đợt = tổng tiền mặt các ngày đã chốt; lọc tháng chỉ tính ngày trong tháng (đợt 31/10–01/11 tách 70 + 80)',
-        dmTxt === 'Nga 14-14 170/1 | Duy 15-18 389/3 | Nga 20-20 283/1 | Duy + Nga 21-21 60/1' && dm[1].chua.join() === '2026-11-18' && thuc === goc && dmTh === '150 70 80', `${dmTxt} · tổng ${fmt(thuc)} / ${fmt(goc)}`); }
+      ok('Tiền mặt theo đợt làm việc: Duy 15–18/11 gộp 1 đợt (nghỉ bán 16/11 không cắt, 18/11 chưa chốt không cộng, chủ chấm công / chốt hộ không tính), 20/11 không nhân viên chấm công → người chốt, 21/11 Nga + Duy → Duy giữ; ưu tiên Duy > Nga > Thảo, Trang không giữ; tổng mọi đợt = tổng tiền mặt các ngày đã chốt; lọc tháng chỉ tính ngày trong tháng (đợt 31/10–01/11 tách 70 + 80)',
+        dmTxt === 'Nga 14-14 170/1 | Duy 15-18 389/3 | Nga 20-20 283/1 | Duy 21-21 60/1' && gt === 'Bảo Duy|Quỳnh Nga|Ngọc Thảo|Quỳnh Nga||bơ + Như Quỳnh' && dm[1].chua.join() === '2026-11-18' && thuc === goc && dmTh === '150 70 80', `${dmTxt} · ${gt} · tổng ${fmt(thuc)} / ${fmt(goc)}`); }
     // 98c. Chip giờ quét đơn app (v1.12.5)
     { const q = docQuet([['2026-12-26 10:18', 'Grab OK\nShopee OK\nbe OK'], ['2026-12-26 08:34', 'Grab LỖI mất đăng nhập\nShopee OK\nbe OK'], ['2026-12-27 08:09', 'Grab LỖI mất đăng nhập\nShopee OK\nbe OK'], ['sai', '']]);
       const a = chipQuet(q, '2026-12-26', false), b = chipQuet(q, '2026-12-27', true), c = chipQuet(q, '2026-12-28', true), d = chipQuet(q, '2026-12-20', false), e = chipQuet(new Map(), '2026-12-28', true);
@@ -6667,14 +6669,22 @@ function docDtSheet(rv){
   return out;
 }
 /** v1.7.323 (chủ nhờ 23/11) — tiền mặt theo ĐỢT LÀM VIỆC: các ngày bán liên tiếp cùng người làm ca gộp 1 đợt (ngày nghỉ bán ở giữa không cắt đợt).
- *  Người làm ca = nhân viên có chấm công ngày đó (không tính chủ); không ai chấm công thì người chốt ca, rồi tới chủ. Nhiều nhân viên cùng ngày → "A + B".
+ *  Người làm ca = nhân viên có chấm công ngày đó (không tính chủ); không ai chấm công thì người chốt ca, rồi tới chủ. Nhiều nhân viên cùng ngày → 1 người giữ tiền (nguoiGiuTien).
  *  Tiền mặt = nguonTien().tm của ngày ĐÃ chốt ca (cùng số bảng doanh thu hằng ngày và tab Doanh thu của Sheet); ngày chưa chốt không cộng, liệt kê riêng. Hàm thuần (bất biến 98).
  *  v1.7.357 (chủ nhờ 23/11): th = 'YYYY-MM' → chỉ ngày trong tháng đó, đợt vắt 2 tháng bị cắt ở đầu tháng; bỏ trống = mọi ngày. */
+/* v1.12.26 (chủ chốt 31/12/2026): ca nhiều người thì 1 người giữ tiền mặt, ưu tiên Duy > Nga > Thảo; Trang không giữ. So theo tên gọi (chữ cuối). Không ai trong danh sách ưu tiên → "A + B" như cũ. */
+const GIU_TIEN = {uuTien:['duy', 'nga', 'thao'], khong:['trang']};
+const tenGoi = n => boDau(n).replace(/\s*\(.*\)\s*$/, '').trim().split(/\s+/).pop();
+function nguoiGiuTien(ds){
+  const co = ds.filter(n => !GIU_TIEN.khong.includes(tenGoi(n)));
+  for (const t of GIU_TIEN.uuTien){ const n = co.find(x => tenGoi(x) === t); if (n) return n; }
+  return co.sort((a, b) => a.localeCompare(b, 'vi')).join(' + ');
+}
 function dotTienMatCore(NT, cong, chot, laChuFn, th){
   const nvCa = {}, moi = {}, nguoiChot = {};
   cong.forEach(c => { const o = laChuFn(c.nv) ? moi : nvCa; (o[c.k] = o[c.k] || new Set()).add(c.nv); });
   chot.forEach(c => { nguoiChot[c.k] = c.nv; });
-  const ai = k => nvCa[k] ? [...nvCa[k]].sort((a, b) => a.localeCompare(b, 'vi')).join(' + ') : nguoiChot[k] || (moi[k] ? [...moi[k]][0] : 'Chưa rõ');
+  const ai = k => nguoiGiuTien([...(nvCa[k] || [])]) || nguoiGiuTien(nguoiChot[k] ? [nguoiChot[k]] : []) || (moi[k] ? [...moi[k]][0] : 'Chưa rõ');
   const out = [];
   Object.values(NT).filter(d => (d.tt || d.bot) && (!th || d.k.slice(0, 7) === th)).sort((a, b) => a.k.localeCompare(b.k)).forEach(d => {
     const nv = ai(d.k); let x = out[out.length - 1];
@@ -6690,7 +6700,7 @@ function thangDotTm(homNay){ const t = today(), k = homNay ? (S.tdKy === 'ngay' 
 function htmlDotTienMat(th){
   const ds = dotTienMatCore(nguonTien(), D.cong, D.chot, laChu, th).reverse(), T = ds.reduce((a, x) => { a.tm += x.tm; a.n += x.n; return a; }, {tm:0, n:0});
   const kh = x => x.tu === x.den ? dShort(x.tu) : x.tu.slice(0, 7) === x.den.slice(0, 7) ? `${x.tu.slice(8)}–${dShort(x.den)}` : `${dShort(x.tu)}–${dShort(x.den)}`;
-  return `<table><thead><tr><th>Đợt</th><th>Người làm ca</th><th class="r">Ngày bán</th><th class="r">Tiền mặt</th><th>Đã nhận</th><th>Từng ngày</th></tr></thead><tbody>${ds.length ? ds.map(x => `<tr><td style="white-space:nowrap">${kh(x)}</td><td><b>${esc(x.nv)}</b></td><td class="r num">${x.n}</td><td class="r num"><b>${fmt(x.tm)}</b></td><td style="white-space:nowrap">${oNhanTm(x)}</td><td class="muted" style="font-size:11.5px">${x.ngay.map(d => `${dShort(d.k)}: ${fmt(d.tm)}`).join(' · ')}${x.chua.length ? ` <span class="pill warn">chưa chốt ${x.chua.map(dShort).join(', ')}</span>` : ''}</td></tr>`).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:14px">Chưa có ngày bán trong tháng.</td></tr>'}</tbody>${ds.length ? `<tfoot><tr><td>Tổng</td><td></td><td class="r num">${T.n}</td><td class="r num">${fmt(T.tm)}</td><td style="white-space:nowrap">${VAI !== 'chu' ? '' : (c => c ? `<span class="dn" style="font-size:11.5px">Chưa nhận <b>${fmt(c)}</b></span>` : '<span class="up" style="font-size:11.5px">Đã nhận hết</span>')(ds.reduce((a, x) => a + nhanDotCore(x, NTM).conTm, 0))}</td><td></td></tr></tfoot>` : ''}</table>`;
+  return `<table><thead><tr><th>Đợt</th><th>Người giữ tiền</th><th class="r">Ngày bán</th><th class="r">Tiền mặt</th><th>Đã nhận</th><th>Từng ngày</th></tr></thead><tbody>${ds.length ? ds.map(x => `<tr><td style="white-space:nowrap">${kh(x)}</td><td><b>${esc(x.nv)}</b></td><td class="r num">${x.n}</td><td class="r num"><b>${fmt(x.tm)}</b></td><td style="white-space:nowrap">${oNhanTm(x)}</td><td class="muted" style="font-size:11.5px">${x.ngay.map(d => `${dShort(d.k)}: ${fmt(d.tm)}`).join(' · ')}${x.chua.length ? ` <span class="pill warn">chưa chốt ${x.chua.map(dShort).join(', ')}</span>` : ''}</td></tr>`).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:14px">Chưa có ngày bán trong tháng.</td></tr>'}</tbody>${ds.length ? `<tfoot><tr><td>Tổng</td><td></td><td class="r num">${T.n}</td><td class="r num">${fmt(T.tm)}</td><td style="white-space:nowrap">${VAI !== 'chu' ? '' : (c => c ? `<span class="dn" style="font-size:11.5px">Chưa nhận <b>${fmt(c)}</b></span>` : '<span class="up" style="font-size:11.5px">Đã nhận hết</span>')(ds.reduce((a, x) => a + nhanDotCore(x, NTM).conTm, 0))}</td><td></td></tr></tfoot>` : ''}</table>`;
 }
 /* v1.7.420 (chủ 09/12): ô tick ĐÃ NHẬN — nhân viên đã bàn giao tiền mặt của đợt. Chủ tick 1 đợt = nhận mọi ngày ĐÃ CHỐT trong đợt; lưu theo NGÀY ở tab NhanTienMat (Dashboard.gs nhantm-v1)
  * → đợt kéo dài thêm ngày mới thì ô thành "nhận 2/3 ngày" (ngày mới chưa nhận). Ngày đã nhận mà tiền mặt sửa sau đó → báo "số đổi". Chỉ là trạng thái bàn giao, không đổi số nào. */
