@@ -3101,6 +3101,14 @@ function khAppCore(list){
   const so = Object.values(donThe).map(s => s.size);
   return {rows:[dong('App khách', laAppKhach), dong('Tại quầy', o => !laApp(o) && !laAppKhach(o)), dong('App giao hàng', laApp)], tong:dong('', () => true), K, khach:so.length, lai:so.filter(n => n > 1).length};
 }
+/* v1.12.29 (chủ 01/01/2027: "cho hôm nay 1 thẻ app thành viên luôn"): thẻ ở tab Hôm nay, cùng cách đếm khAppCore; chỉ chủ thấy, bấm là sang mục App khách */
+function khKpi(list, nhan){
+  if (VAI !== 'chu') return '';
+  const R = khAppCore(list), a = R.rows[0], cuoi = a.don ? '' : khAppCore(D.orders).K.map(o => o.k).sort().pop();
+  return `<div class="kpi tgt" data-khapp role="button" tabindex="0" style="cursor:pointer" title="Bấm để xem mục App khách"><span class="lb">🪪 App khách thành viên · ${esc(nhan)}</span><span class="v">${fmt(a.dt)}</span><span class="s">${a.don ? `<b>${fmt(a.don)} đơn · ${fmt(a.ly)} ly</b> · ${pct(a.pDt, 1)} doanh thu toàn quán<br>${fmt(R.khach)} khách · TB ${fmt(a.aov)} đ/đơn` : `chưa có đơn đặt trong app khách${cuoi ? ' · đơn gần nhất ' + dShort(cuoi) : ''}`}</span></div>`;
+}
+const moKhKpi = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (!e.target.closest || !e.target.closest('[data-khapp]')) return; e.preventDefault(); setView('kh'); window.scrollTo(0, 0); };
+document.addEventListener('click', moKhKpi); document.addEventListener('keydown', moKhKpi);
 function renderKhApp(L){
   const R = khAppCore(L), [a, q] = R.rows, f1 = v => v == null ? '—' : (+v).toLocaleString('vi-VN', {maximumFractionDigits:1}), p1 = v => pct(v, 1);
   table({id:'tKhApp', rows:R.rows, sortDefault:{k:'dt', d:-1}, total:R.tong, cols:[{k:'ten', l:'Nhóm đơn', f:v => esc(v || '')}, {k:'don', l:'Đơn', r:1, f:fmt}, {k:'pDon', l:'% số đơn', r:1, f:p1},
@@ -3208,7 +3216,7 @@ function renderTdKy(){
     <div class="kpi main"><span class="lb">Giá TB / ly</span><span class="v">${fmt(A.asp)}</span><span class="s">AOV <b>${fmt(A.aov)} đ</b>/đơn · ${dlt(A.aov, KT.A.aov)} vs ${Q.nhanT} · ${A.don ? (A.ly / A.don).toLocaleString('vi-VN', {maximumFractionDigits:2}) : '—'} ly/đơn</span></div>
     <div class="kpi tgt"><span class="lb">%Đạt mục tiêu</span><span class="v ${muc && A.ly >= muc ? 'up' : ''}">${muc ? pct(A.ly / muc) : '—'}</span>
       <div class="meter"><i style="width:${muc ? Math.min(100, A.ly / muc * 100) : 0}%"></i></div><span class="s">${fmt(A.ly)} / ${fmt(muc)} ly (${K.nd} ngày bán × ${S.tgt})</span></div>`;
-  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(K.L, 'trong kỳ') + quayLaiKpi(K.L, 'trong kỳ', KT.L, Q.nhanT));
+  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(K.L, 'trong kỳ') + khKpi(K.L, 'trong kỳ') + quayLaiKpi(K.L, 'trong kỳ', KT.L, Q.nhanT));
 
   /* tiền & lãi */
   datCt('tdMoney', 'Tiền & lãi trong kỳ', '· lãi như tab PNL');
@@ -3321,7 +3329,7 @@ function renderToday(){
     <div class="kpi tgt"><span class="lb">%Đạt mục tiêu ngày</span><span class="v ${A.ly >= S.tgt ? 'up' : ''}">${pct(A.ly / S.tgt)}</span>
       <div class="meter"><i style="width:${Math.min(100, A.ly / S.tgt * 100)}%"></i></div><span class="s">${fmt(A.ly)} / ${S.tgt} ly${A.ly < S.tgt ? ` · còn ${S.tgt - A.ly} ly` : ' · đã đạt'}</span></div>
 `;
-  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(L, isToday ? 'hôm nay' : 'ngày này', chipQuet(QUET, k, isToday)) + quayLaiKpi(L, isToday ? 'hôm nay' : 'ngày này', hasW ? D.orders.filter(o => o.k === addDays(k, -7)) : null, thu(addDays(k, -7)) + ' tuần trước'));   // v1.7.149: thẻ đơn app — nhân viên không báo vẫn thấy hôm nay bán app ra sao
+  $('tdKpis').insertAdjacentHTML('beforeend', appKpi(L, isToday ? 'hôm nay' : 'ngày này', chipQuet(QUET, k, isToday)) + khKpi(L, isToday ? 'hôm nay' : 'ngày này') + quayLaiKpi(L, isToday ? 'hôm nay' : 'ngày này', hasW ? D.orders.filter(o => o.k === addDays(k, -7)) : null, thu(addDays(k, -7)) + ' tuần trước'));   // v1.7.149: thẻ đơn app — nhân viên không báo vẫn thấy hôm nay bán app ra sao
 
   /* money */
   const chiK = D.botChi.filter(c => c.k === k), chiKet = chiK.filter(c => c.nguon !== 'CK').reduce((s, c) => s + c.tien, 0);
@@ -4259,7 +4267,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.28';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.29';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4318,6 +4326,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.29', ngay:'01/01/2027', nd:['Hôm nay: thêm thẻ <b>App khách thành viên</b> (số đơn, số ly, doanh thu, tỉ trọng so với toàn quán), chỉ chủ thấy. Bấm thẻ là sang mục App khách.']},
   {v:'v1.12.28', ngay:'01/01/2027', nd:['App khách thành <b>mục riêng ở tab Bán hàng</b>, cạnh Món và Hiệu suất. Nút mở app Kai Chủ quán nằm ngay đầu mục, điện thoại cũng thấy.']},
   {v:'v1.12.27', ngay:'01/01/2027', nd:['Bán hàng: thêm bảng <b>App khách so với toàn quán</b> (số đơn, doanh thu, trung bình mỗi đơn), chỉ chủ thấy.', 'Thanh bên có nút <b>App khách</b> mở app Kai Chủ quán, chỉ chủ thấy.']},
   {v:'v1.12.26', ngay:'31/12/2026', nd:['Tiền mặt theo đợt: ca nhiều người thì ghi <b>một người giữ tiền</b>, ưu tiên <b>Duy → Nga → Thảo</b>, Trang không giữ. Đợt và chip «đang giữ» gộp theo người đó, áp dụng cả các ngày cũ.']},
@@ -4329,15 +4338,6 @@ const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều 
   {v:'v1.12.20', ngay:'30/12/2026', nd:['Thêm tài khoản dashboard cho <b>Ngọc Thảo</b> (part time): đăng nhập được trên máy mới.']},
   {v:'v1.12.19', ngay:'30/12/2026', nd:['Kho: lấy hàng từ kho thì <b>xe tăng đủ số vừa lấy</b>. Trước đây mục lâu chưa đếm xe (sữa đặc, kem muối…) bị ước âm, lấy 2 hộp mà xe chỉ hiện 0,97. Bot, Sheet và dashboard sửa cùng lúc.']},
   {v:'v1.12.18', ngay:'29/12/2026', nd:['Icon topping đổi sang <b>ảnh topping đang dùng trên app food</b>: shot máy, shot phin, kem muối, thạch, shot matcha, shot cacao, sữa tươi, Mlekovita, Oatside, Oatside đậm vị.']},
-  {v:'v1.12.17', ngay:'29/12/2026', nd:['Topping có <b>icon</b>: ☕ shot máy · 🟤 shot phin · 🧂 kem muối · 🍮 thạch · 🍵 shot matcha · 🍫 shot cacao · 🥛 sữa tươi · 🐄 Mlekovita · 🌾 Oatside. Danh sách đơn hiện topping và đổi sữa ngay cạnh món.', 'Thưởng ly theo ngày từ 29/12 chỉ tính cho <b>Bảo Duy và Quỳnh Nga</b>, ngày cả hai cùng có ca thì <b>chia đều</b>. Sổ tay và câu hỏi kiểm tra sửa theo.']},
-  {v:'v1.12.16', ngay:'29/12/2026', nd:['Đơn app <b>chỉ có topping, không có ly</b> (khách đặt thêm sữa tươi, thạch…) được ghi thành 1 món riêng: doanh thu, giá vốn và kho tính đủ, bảng món xếp vào nhóm Khác, đếm như 1 ly.']},
-  {v:'v1.12.15', ngay:'28/12/2026', nd:['App khách: sau 2.000 điểm, <b>cứ thêm 300 điểm tặng 1 ly size L</b> (trước là 500 điểm 1 voucher giảm 50%). Mục «Quà & voucher app khách» tính ly này chung với ly L tặng lên hạng. Sổ tay ghi theo.']},
-  {v:'v1.12.14', ngay:'28/12/2026', nd:['Lương ca chiều áp dụng cho <b>mọi thành viên</b>: ra từ 13:00 trở đi tính tới đúng giờ check-out. Sổ tay và câu hỏi kiểm tra sửa theo.', 'Ca làm thay giữa ngày (ghi chú «Làm thay từ 11:00») không bị trừ trễ, không ảnh hưởng chuỗi chuyên cần.']},
-  {v:'v1.12.13', ngay:'28/12/2026', nd:['Lương ca chiều: <b>Bảo Duy ra từ 13:00 trở đi được tính lương tới đúng giờ check-out / chốt ca</b>, áp dụng từ 01/12, thay cho thưởng tay. Ra trước 13:00 vẫn tính như cũ (tới 12:00).']},
-  {v:'v1.12.12', ngay:'27/12/2026', nd:['App khách: đủ 9 ly, <b>hạng Kim Cương được tặng 1 ly size L</b>, hạng khác vẫn ly size M. Mục «Quà & voucher app khách» tính đúng giá ly L.', 'Sổ tay ghi thêm quyền lợi này.']},
-  {v:'v1.12.11', ngay:'27/12/2026', nd:['Sổ tay: <b>mua 5 tặng 1 áp dụng cả đơn đặt trong app khách</b>, app tự trừ ly tặng, tin ở group Kai Café Order có dòng 🎁.']},
-  {v:'v1.12.10', ngay:'27/12/2026', nd:['Tài liệu: thêm <b>tờ in tải app khách khổ A6</b>, mặt trước mời tải app, mặt sau hướng dẫn 5 bước đặt món.']},
-  {v:'v1.12.9', ngay:'27/12/2026', nd:['Sổ tay: khách chờ quá 3 phút được bấm <b>Nhắc quán</b>, group Kai Café Order có tin 🔔. Mở tin đơn rồi bấm nhận.']},
 ];
 /** Còn treo: nhóm · việc (chuỗi hoặc hàm) · cần gì / từ ai · xong() tự kiểm theo dữ liệu (không có thì chỉ xoá tay khỏi danh sách này khi đã giải quyết) · tt() chữ trạng thái */
 const BACKLOG = [

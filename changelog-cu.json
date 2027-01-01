@@ -1,4 +1,13 @@
 [
+{"v":"v1.12.17","ngay":"29/12/2026","nd":["Topping có <b>icon</b>: ☕ shot máy · 🟤 shot phin · 🧂 kem muối · 🍮 thạch · 🍵 shot matcha · 🍫 shot cacao · 🥛 sữa tươi · 🐄 Mlekovita · 🌾 Oatside. Danh sách đơn hiện topping và đổi sữa ngay cạnh món.","Thưởng ly theo ngày từ 29/12 chỉ tính cho <b>Bảo Duy và Quỳnh Nga</b>, ngày cả hai cùng có ca thì <b>chia đều</b>. Sổ tay và câu hỏi kiểm tra sửa theo."]},
+{"v":"v1.12.16","ngay":"29/12/2026","nd":["Đơn app <b>chỉ có topping, không có ly</b> (khách đặt thêm sữa tươi, thạch…) được ghi thành 1 món riêng: doanh thu, giá vốn và kho tính đủ, bảng món xếp vào nhóm Khác, đếm như 1 ly."]},
+{"v":"v1.12.15","ngay":"28/12/2026","nd":["App khách: sau 2.000 điểm, <b>cứ thêm 300 điểm tặng 1 ly size L</b> (trước là 500 điểm 1 voucher giảm 50%). Mục «Quà & voucher app khách» tính ly này chung với ly L tặng lên hạng. Sổ tay ghi theo."]},
+{"v":"v1.12.14","ngay":"28/12/2026","nd":["Lương ca chiều áp dụng cho <b>mọi thành viên</b>: ra từ 13:00 trở đi tính tới đúng giờ check-out. Sổ tay và câu hỏi kiểm tra sửa theo.","Ca làm thay giữa ngày (ghi chú «Làm thay từ 11:00») không bị trừ trễ, không ảnh hưởng chuỗi chuyên cần."]},
+{"v":"v1.12.13","ngay":"28/12/2026","nd":["Lương ca chiều: <b>Bảo Duy ra từ 13:00 trở đi được tính lương tới đúng giờ check-out / chốt ca</b>, áp dụng từ 01/12, thay cho thưởng tay. Ra trước 13:00 vẫn tính như cũ (tới 12:00)."]},
+{"v":"v1.12.12","ngay":"27/12/2026","nd":["App khách: đủ 9 ly, <b>hạng Kim Cương được tặng 1 ly size L</b>, hạng khác vẫn ly size M. Mục «Quà & voucher app khách» tính đúng giá ly L.","Sổ tay ghi thêm quyền lợi này."]},
+{"v":"v1.12.11","ngay":"27/12/2026","nd":["Sổ tay: <b>mua 5 tặng 1 áp dụng cả đơn đặt trong app khách</b>, app tự trừ ly tặng, tin ở group Kai Café Order có dòng 🎁."]},
+{"v":"v1.12.10","ngay":"27/12/2026","nd":["Tài liệu: thêm <b>tờ in tải app khách khổ A6</b>, mặt trước mời tải app, mặt sau hướng dẫn 5 bước đặt món."]},
+{"v":"v1.12.9","ngay":"27/12/2026","nd":["Sổ tay: khách chờ quá 3 phút được bấm <b>Nhắc quán</b>, group Kai Café Order có tin 🔔. Mở tin đơn rồi bấm nhận."]},
 {"v":"v1.12.8","ngay":"27/12/2026","nd":["Sổ tay: đơn đặt trong app khách báo ở <b>group Kai Café Order</b>, bấm nút tại đó. Group Kai Café chỉ nhận tin khi đơn đã vào sổ."]},
 {"v":"v1.12.7","ngay":"27/12/2026","nd":["App khách: quà hằng tháng, <b>Bạch Kim 1 ly size M, Kim Cương 1 ly size L</b>. Mục «Quà & voucher app khách» tính đúng giá ly M / ly L.","Sổ tay: hạng đầu của khách đổi tên từ Member thành <b>Thành viên</b>, thêm quà hằng tháng."]},
 {"v":"v1.12.6","ngay":"27/12/2026","nd":["Sổ tay: đơn app khách có <b>topping để riêng</b> thì đựng riêng, không cho vào ly. Tiền và kho của topping nằm chung dòng với ly đầu tiên, ghi chú «để riêng»."]},
