@@ -870,6 +870,7 @@ html.mcap{background:var(--paper)}
       <button class="lnk" id="themeBtn" title="Đổi giao diện sáng / tối">🌓 Tự động</button>
       <button class="lnk" id="installBtn" hidden>📲 Cài app</button>
       <button class="lnk" id="openSheet" aria-haspopup="dialog">🔒 Mở sheet</button>
+      <button class="lnk" id="moAppChu" hidden title="Mở app Kai Chủ quán: thành viên, đơn, voucher của app khách">🪪 App khách</button>
       <button class="lnk" id="maNvBtn" hidden title="Tạo dòng mã hoá để nhân viên đăng nhập được trên máy mới">🔑 Mã đăng nhập nhân viên</button>
       <button class="lnk" id="xemNvBtn" hidden title="Xem dashboard y như tài khoản nhân viên (chỉ trên máy này)">👁 Xem như nhân viên</button>
       <button class="lnk" id="newBtn" title="Có gì mới · việc còn treo">🆕 Có gì mới</button>
@@ -1072,6 +1073,11 @@ html.mcap{background:var(--paper)}
     <div class="card" id="sec-sales-ins">
       <div class="ct">Khách trong kỳ <span class="nt">· theo bộ lọc đang chọn · thứ, giờ, đơn mấy ly, size L, ưu đãi · đơn app xem tab App giao hàng</span></div>
       <div class="ins-grid" id="salesIns"></div>
+    </div>
+    <div class="card" id="sec-sales-kh" hidden>
+      <div class="ct">App khách so với toàn quán <span class="nt">· đơn đặt trong Kai Café MiniApp · theo bộ lọc đang chọn · tiền = thực nhận</span></div>
+      <div class="tblwrap"><table id="tKhApp"></table></div>
+      <div class="cmt" id="khAppCmt"></div>
     </div>
 
     <div class="g2">
@@ -2774,6 +2780,7 @@ function banTheoMonCore(L, P, nd){
 }
 function renderSales(){
   { const el = $('salesIns'); if (el){ const L = sel(), c = kfQuanCards(L).concat(VAI === 'chu' ? [] : kfAppCards(L));   /* v1.10.0: chủ xem thẻ app ở tab App */ el.innerHTML = c.length ? kfPro(c) : '<p class="muted">Kỳ này chưa có đơn.</p>'; } }   /* v1.7.400 */
+  $('sec-sales-kh').hidden = VAI !== 'chu'; if (VAI === 'chu') renderKhApp(sel());
   { // v1.7.110: thẻ thành viên — số ly, đơn, tiền đã giảm (2.000đ/ly) trong kỳ
     /* v1.7.290 (chủ 16/11/2026, cùng bot uudai-v1 @276 — /checkca, tóm tắt 12:00, báo cáo ngày, /tuan): khối 🎁 Ưu đãi đã bán — thẻ TV · mang ly · tặng · free upsize · giá Kai / Lẩu · size lớn khách trả.
        Tiền quán nhường: TV 2.000đ × ly (gộp N ly vào 1 ly = N lần giảm, như bot luuDon_) · mang ly 2.000đ/ly · tặng = giá menu · upsize = CS_BOT.sizeL/ly. % = trên tổng ly kỳ (TV có thêm tỉ lệ ngày giá menu tại quầy). */
@@ -3078,7 +3085,34 @@ function docGhiKhach(g){
   g = g.normalize('NFC');
   const dat = (/Thẻ K\d{4,} · Đặt trước (A\d+)/.exec(g) || [])[1] || '', v = dat && /Voucher \S+ −([\d.]+)\s*đ/.exec(g), vqT = v ? +v[1].replace(/\./g, '') : 0;
   const qk = /Tặng \(9 ly trong app\)/i.test(g) ? 't8' : /Tặng \(9 ly trong app, ly L\)/i.test(g) ? 't9' : /Tặng \(quà sinh nhật\)/i.test(g) ? 'sn' : /Giảm 50% \(quà thẻ\)/i.test(g) ? 'q50' : /Free upsize \(quà thẻ\)/i.test(g) ? 'qup' : /Tặng \(lên hạng, ly L\)/i.test(g) ? 'hl' : /Tặng \(quà hằng tháng, ly L\)/i.test(g) ? 'tl' : /Tặng \(quà hằng tháng, ly M\)/i.test(g) ? 'tm' : /T[ặa]ng \(l[êe]n h[ạa]ng/i.test(g) ? 'hang' : '';   /* v1.12.3 (bot boom-v1): «lên hạng, ly L» = giá gồm size L · «lên hạng, ly M» và ly lên hạng bản cũ = giá M */
-  return {dat, qk, vqT, qua:!!(qk || vqT)};
+  return {dat, the:dat ? (/Thẻ (K\d{4,}) · Đặt trước/.exec(g) || [])[1] || '' : '', qk, vqT, qua:!!(qk || vqT)};
+}
+/* v1.12.27 (chủ 01/01/2027: nối app khách vào dashboard). Đơn app khách = dòng DonHang có ghi chú «Thẻ K… · Đặt trước A…» do bot ghi, không đọc Sheet khách.
+ * KH_DON_THU: 2 đơn bấm thử 27/12 (A4, A6) chủ dặn để nguyên trong sổ → vẫn nằm trong tổng quán nhưng không tính là đơn app khách. Hàm thuần (bất biến 30g) */
+const KH_DON_THU = ['261227-134621', '261227-140516'], LINK_APP_CHU = 'https://kaicafe429-chu.web.app';
+const laAppKhach = o => !!o.dat && !KH_DON_THU.includes(o.id);
+function khAppCore(list){
+  const all = agg(list), dong = (ten, f) => { const a = agg(list.filter(f));
+    return {ten, don:a.don, pDon:all.don ? a.don / all.don : null, ly:a.ly, lyDon:a.don ? a.ly / a.don : null, dt:a.dt, pDt:all.dt ? a.dt / all.dt : null, aov:a.aov, asp:a.asp}; };
+  const K = list.filter(laAppKhach), donThe = {}; K.forEach(o => { if (o.the) (donThe[o.the] ??= new Set()).add(o.id); });
+  const so = Object.values(donThe).map(s => s.size);
+  return {rows:[dong('App khách', laAppKhach), dong('Tại quầy', o => !laApp(o) && !laAppKhach(o)), dong('App giao hàng', laApp)], tong:dong('', () => true), K, khach:so.length, lai:so.filter(n => n > 1).length};
+}
+function renderKhApp(L){
+  const R = khAppCore(L), [a, q] = R.rows, f1 = v => v == null ? '—' : (+v).toLocaleString('vi-VN', {maximumFractionDigits:1}), p1 = v => pct(v, 1);
+  table({id:'tKhApp', rows:R.rows, sortDefault:{k:'dt', d:-1}, total:R.tong, cols:[{k:'ten', l:'Nhóm đơn', f:v => esc(v || '')}, {k:'don', l:'Đơn', r:1, f:fmt}, {k:'pDon', l:'% số đơn', r:1, f:p1},
+    {k:'ly', l:'Ly', r:1, f:fmt}, {k:'lyDon', l:'Ly/đơn', r:1, f:f1}, {k:'dt', l:'Doanh thu', r:1, f:fmt}, {k:'pDt', l:'% doanh thu', r:1, f:p1}, {k:'aov', l:'TB mỗi đơn', r:1, f:fmt}, {k:'asp', l:'TB mỗi ly', r:1, f:fmt}]});
+  const nx = [];
+  if (!a.don) nx.push('Kỳ và bộ lọc đang chọn chưa có đơn nào đặt trong app khách.');
+  else {
+    const qua = R.K.reduce((x, o) => x + tienQuaKhach(o), 0);
+    nx.push(`<b>${fmt(R.khach)} khách</b> đặt <b>${fmt(a.don)} đơn</b> trong app, ${fmt(R.lai)} khách đặt từ 2 đơn trở lên.`);
+    if (q.aov) nx.push(`Mỗi đơn app khách trung bình ${fmt(a.aov)} đ, đơn tại quầy ${fmt(q.aov)} đ.`);
+    if (qua) nx.push(`Quà và voucher đã giảm ${fmt(qua)} đ cho các đơn này.`);
+    if (a.don < 20) nx.push(`Mới có ${fmt(a.don)} đơn, số còn ít nên chưa nên kết luận.`);
+  }
+  if (L.some(o => KH_DON_THU.includes(o.id))) nx.push('<span class="muted">2 đơn bấm thử ngày 27/12 vẫn nằm trong tổng quán, không tính vào dòng App khách.</span>');
+  $('khAppCmt').innerHTML = nx.map(x => '<div>• ' + x + '</div>').join('');
 }
 const tienQuaKhach = o => { const g = (D.menu[o.mon] || {}).gia || 0, z = o.sz ? CS_BOT.sizeL : 0;   /* cùng cách tính uuDai_ của bot */
   return (o.qk === 't8' || o.qk === 'hang' || o.qk === 'tm' ? g * o.sl : o.qk === 'sn' || o.qk === 'hl' || o.qk === 'tl' || o.qk === 't9' ? (g + z) * o.sl : o.qk === 'q50' ? Math.floor((g + z) / 2) * o.sl : o.qk === 'qup' ? CS_BOT.sizeL * o.sl : 0) + o.vqT; };
@@ -4222,7 +4256,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.26';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.27';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4281,6 +4315,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.27', ngay:'01/01/2027', nd:['Bán hàng: thêm bảng <b>App khách so với toàn quán</b> (số đơn, doanh thu, trung bình mỗi đơn), chỉ chủ thấy.', 'Thanh bên có nút <b>App khách</b> mở app Kai Chủ quán, chỉ chủ thấy.']},
   {v:'v1.12.26', ngay:'31/12/2026', nd:['Tiền mặt theo đợt: ca nhiều người thì ghi <b>một người giữ tiền</b>, ưu tiên <b>Duy → Nga → Thảo</b>, Trang không giữ. Đợt và chip «đang giữ» gộp theo người đó, áp dụng cả các ngày cũ.']},
   {v:'v1.12.25', ngay:'31/12/2026', nd:['Túi quai T, bịch đựng đá, trà sâm dứa: <b>thôi theo dõi kho</b>, từ 01/01/2027 tính bằng dòng <b>phân bổ (PB)</b> mỗi tháng theo mức dùng, không còn trừ theo từng ly hay theo số đếm kho. Ly bán tới hết 31/12/2026 vẫn tính 1 túi như cũ.']},
   {v:'v1.12.24', ngay:'30/12/2026', nd:['Ca part time là <b>05:30–10:30</b> (trước ghi 06:00–11:00), vẫn 5 giờ, lương giờ không đổi. Giờ tính trễ, giờ ra tạm và Sổ tay sửa theo.']},
@@ -4620,6 +4655,12 @@ function tuKiem(){
       aS = Object.fromEntries(appSanCore(aO, aO, aC, () => 5000).map(r => [r.san, r])), aT = appTong(Object.values(aS)), aL = appSanCore([aO[0]], aO, [], () => 5000)[0];
     ok('Tab App: Grab sàn trả 16.000 trước quảng cáo − 6.000 (ghi chú) − 2.000 (sổ chi) − giá vốn 10.000 = −2.000; Shopee 14.000 − 5.000 = 9.000; tổng 7.000 / 2 đơn; phí + khuyến mãi Grab 60%; lọc 1 món thì lấy đúng 9.600',
       aG1.ga === 20000 && aG1.xq === 16000 && aG1.chotQC && aG0.xq === null && !aG0.chotQC && aS.GRAB.truoc === 16000 && aS.GRAB.qc === 8000 && aS.GRAB.lai === -2000 && Math.abs(aS.GRAB.giu - .6) < 1e-9 && aS.SHOPEE.lai === 9000 && aT.don === 2 && aT.lai === 7000 && Math.abs(aL.truoc - 9600) < 1e-6 && !aS.TM, `Grab ${fmt(aS.GRAB.lai)} · Shopee ${fmt(aS.SHOPEE.lai)} · tổng ${fmt(aT.lai)}`);
+    // 30g. v1.12.27 — App khách so với toàn quán: nhận đúng đơn đặt trong app, bỏ đơn bấm thử, 3 nhóm cộng lại = toàn quán
+    { const g = docGhiKhach('Size lớn +5k · Thành viên −2.000/ly · Thẻ K0013 · Đặt trước A7 · Voucher MOI5K −5.000đ'), g0 = docGhiKhach('Thành viên −2.000/ly'),
+        kO = [{id:'x1', k:'2031-01-02', pt:'CK', sl:2, tt:37000, ...g}, {id:'x2', k:'2031-01-03', pt:'CK', sl:1, tt:13000, ...g}, {id:KH_DON_THU[0], k:'2031-01-03', pt:'TM', sl:1, tt:10000, ...g}, {id:'x3', k:'2031-01-03', pt:'TM', sl:1, tt:20000, ...g0}, {id:'x4', k:'2031-01-03', pt:'GRAB', sl:2, tt:20000, ...g0}],
+        r = khAppCore(kO), th = khAppCore(D.orders), tg = (x, c) => x.rows.reduce((s, y) => s + y[c], 0);
+      ok('App khách: 2 đơn 50.000 đ / 100.000 đ toàn quán = 50%, 1 khách đặt lại, đơn bấm thử về nhóm tại quầy; số thật: 3 nhóm cộng lại = toàn quán',
+        g.the === 'K0013' && g.dat === 'A7' && g0.the === '' && r.rows[0].don === 2 && r.rows[0].aov === 25000 && r.rows[0].pDt === .5 && r.rows[1].dt === 30000 && r.khach === 1 && r.lai === 1 && ['don', 'ly', 'dt'].every(c => Math.abs(tg(th, c) - th.tong[c]) < .5), `${fmt(th.rows[0].don)} đơn app khách · ${fmt(th.rows[0].dt)} đ / ${fmt(th.tong.dt)} đ`); }
     // 30f. v1.11.0 — chương trình app: đọc KMApp, ghép đơn sổ (mã sàn trước, rồi tiền ≤ 200đ gần giờ nhất, 1 đơn sổ 1 lần), cộng theo sàn / chương trình; và KMApp thật: niêm yết − mọi khoản = sàn trả
     const fK = docKMApp([[], ['2031-01-02 08:00', 'GRAB', 'GF-1', 40000, 10000, 5000, 1000, 6000, 1000, 17000, 'A=10000; B=5000; S=1000', ''], ['2031-01-02 09:00', 'GRAB', 'GF-2', 30000, 0, 0, 0, 7000, 1000, 22000, '', ''], ['2031-01-02 10:00', 'GRAB', 'GF-3', 40000, 10000, 5000, 1000, 6000, 1000, 17000, 'A=10000; B=5000; S=1000', ''], ['x', 'GRAB']]),
       fO = [{id:'p', k:'2031-01-02', min:605, pt:'GRAB', sl:1, tt:17000, xq:null}, {id:'q', k:'2031-01-02', min:485, pt:'GRAB', sl:2, tt:16900, xq:null}, {id:'r', k:'2031-01-02', min:700, pt:'GRAB', sl:3, tt:22000, xq:null, maS:'GF-2'}, {id:'z', k:'2031-01-02', min:480, pt:'TM', sl:1, tt:17000}],
@@ -8177,7 +8218,7 @@ function apVaiTro(vai, ten){
   const nv = vai !== 'chu';
   $('xemNvBtn').hidden = vai === 'nhanvien';
   $('xemNvBtn').textContent = vai === 'xem' ? '👁 Thôi xem như nhân viên' : '👁 Xem như nhân viên';
-  $('openSheet').hidden = nv; $('maNvBtn').hidden = nv;
+  $('openSheet').hidden = $('moAppChu').hidden = $('sec-sales-kh').hidden = nv; $('maNvBtn').hidden = nv;
   $('vaiInfo').hidden = !nv;
   $('sec-plan-dx').hidden = $('sec-bc-dexuat').hidden = nv;   // v1.7.185
   $('sec-bc-nv').hidden = !nv;   // v1.7.199: Gợi ý bán hàng ở Báo cáo cho tài khoản nhân viên
@@ -8404,6 +8445,7 @@ $('installBtn').onclick = () => {
 function shOpen(){ $('shDlg').hidden = false; $('shOk').hidden = true; $('shForm').hidden = false; $('shMsg').textContent = 'Chỉ chủ quán. Nhập mật khẩu quản trị để lấy link sheet.'; $('shPw').value = ''; setTimeout(() => $('shPw').focus(), 30); }
 function shClose(){ $('shDlg').hidden = true; $('shPw').value = ''; $('shOk').innerHTML = ''; $('openSheet').focus(); }
 $('openSheet').onclick = shOpen;
+$('moAppChu').onclick = () => window.open(LINK_APP_CHU, '_blank', 'noopener');
 $('logoutBtn').onclick = logout;
 /* v1.7.183 — chủ tạo dòng API_ENC_NV ngay trên dashboard (máy chủ đã biết link API): gõ tên đăng nhập + mật khẩu giống tab TaiKhoanDash → ra 1 dòng, gửi Claude dán vào index.html.
    Dòng này chỉ là link API mã hoá bằng tài khoản đó, không chứa mật khẩu; chạy trên máy, không gửi đi đâu. */
