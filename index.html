@@ -3687,7 +3687,7 @@ function renderFin(){
 /* ============ render: PNL (lãi lỗ chi tiết) ============ */
 const CHO_KEM_RE = /^(ly tra da|ly pha tra|tra sam dua|ly hong|xop tui tra)(?![a-z0-9])/;   // v1.7.19: thêm ly hồng TKH + túi xốp trà tắc (bao bì ly trà, cùng nhóm với ly trà đá). Nắp đỏ lẻ là nắp ly BÁN (chủ chốt 16/10: 1 nắp / ly bán, nắp + ly trà cho kèm chưa tính) nên KHÔNG nằm ở đây
 const laChoKem = r => CHO_KEM_RE.test(boDau(r.desc));   // hàng cho kèm (ly trà, trà sâm dứa…): tính riêng theo tiền chi thực tế, không hao hụt, không nằm trong giá vốn/ly
-const PB_KHO = new Set(['tui', 'bd', 'txt', 'tsd']), PB_KHO_TU = '2027-01';   /* v1.12.25 (chủ 31/12): các mã này thôi đếm kho, từ T01/2027 chi phí nằm ở dòng PB trong sổ chi → không tính thêm theo kho thực */
+const PB_KHO = new Set(['tui', 'bd', 'txt', 'tsd', 'lyh', 'thc', 'ongt']), PB_KHO_TU = '2027-01';   /* v1.12.30 (chủ 01/01/2027): thêm ly trà lyh, thạch thc, ống hút to ongt */   /* v1.12.25 (chủ 31/12): các mã này thôi đếm kho, từ T01/2027 chi phí nằm ở dòng PB trong sổ chi → không tính thêm theo kho thực */
 const THANG_KHO_KEM = '2026-11';   // v1.7.280: từ T11/2026 hàng cho kèm tính theo KHO THỰC (đếm xe + kho), tháng trước đó theo tiền mua
 const ngDM = k => k.slice(8, 10) + '/' + k.slice(5, 7), soLe = x => (Math.round(x * 100) / 100).toLocaleString('vi-VN');
 /** v1.7.280 (chủ quán 14/11: "cho vào giá vốn") — dòng sổ chi khối Giá vốn không vào công thức món nào (giấy chống tràn, hũ xốt, túi đựng ly…): tính vào PNL theo tiền mua, cùng dòng hàng cho kèm */
@@ -3967,7 +3967,7 @@ function doiChieuPnlCore(P, from, to, R, tk){
 /** v1.3 — Dòng sổ chi khối Giá vốn KHÔNG vào PNL (PNL tính giá vốn theo công thức × ly, không theo tiền mua), chỉ để minh bạch, không đổi số:
  *  (a) không khớp nguyên liệu nào trong tab Kho = bao bì phụ (từ v1.7.280 VÀO PNL theo tiền mua, chỉ liệt kê); (b) khớp mã Kho nhưng mã đó chưa nằm trong công thức nào → tiền mua CHƯA vào lãi (v1.7.415: không còn tự tính là bao bì phụ) — cần thêm công thức. */
 function chiKhongVaoPnl(){
-  const dungCT = (ma, k) => Object.values(D.congThuc).some(ct => ct[ma]) || DINH_LUONG_CU.some(h => h.bo && h.nl === ma && k <= h.den), a = [], b = [], cu = [];
+  const dungCT = (ma, k) => (!quaPB(ma, k) && Object.values(D.congThuc).some(ct => ct[ma])) || DINH_LUONG_CU.some(h => h.bo && h.nl === ma && k <= h.den), a = [], b = [], cu = [];
   D.chi.filter(r => r.block === 'Giá vốn' && !laChoKem(r)).forEach(r => { if (laHdCu(r)) { cu.push(r); return; } const ks = D.khoAll.filter(k => khopNL(k, r));
     if (!ks.length) a.push(r); else if (!ks.some(k => dungCT(k.ma, r.k))) b.push(Object.assign({}, r, {nl: ks.map(k => k.ma).join(', ')})); });
   return {a, b, cu, tongA: a.reduce((s, r) => s + r.amt, 0), tongB: b.reduce((s, r) => s + r.amt, 0)};
@@ -4267,7 +4267,7 @@ function renderPlan(){
 
 /* ============ render: KIỂM CHỨNG (định lượng · công thức · dữ liệu cần thêm · tự kiểm) ============
  * Nguyên tắc: (1) "Data sẵn sàng?" trước khi tin số, (2) chỉ kết luận khi đủ mẫu, (3) giả định và điểm mù hiện ra ở UI, (4) tự kiểm bất biến bằng code chạy trên chính data đang xem. */
-const BAN_DASH = 'v1.12.29';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
+const BAN_DASH = 'v1.12.30';   // bump ĐỦ 3 chỗ: hằng này · dòng đầu CHANGELOG · (chip thanh bên và tiêu đề "Có gì mới" tự lấy từ đây); bất biến 19 kiểm điều này
 const KIEM_NL = {   // nguồn số đang dùng + độ tin cậy (1 ước tính · 2 Kai chốt · 3 có hoá đơn / ghi trên bao bì) + cách kiểm cho từng nguyên liệu (mã tab Kho)
   cf:{nguon:'Kai chốt 18g = 45ml, 1 kg ≈ 55 ly; giá 240.000 đ/kg (sổ chi ghi 0 đ vì được tặng 5kg → dùng giá tham chiếu)', tin:2, cach:'Cân 5 lần pha thực tế; sau 3 ngày gõ /kiemkho cf so với số ước tính'},
   cfb:{nguon:'Cà phê Phố Núi 1,5 kg · 375.000 đ – chưa có món nào dùng trong công thức', tin:1, cach:'Xác nhận món phin dùng cà phê hạt hay bột rồi điền cột cfb'},
@@ -4326,6 +4326,7 @@ const GLOSS_KAI = [   // định nghĩa & công thức mọi con số quan trọ
   ['Dự báo ngày mai', 'Chỉ lấy ngày cùng loại giá với ngày mai (giá thường / đồng giá 15K; chưa đủ 3 ngày thì bỏ ngày khai trương 10K) · TB các ngày cùng thứ gần nhất (≥ 2 ngày, thiếu thì TB 7 ngày) × hệ số khuyến mãi / mưa khi đủ dữ liệu', 'Đơn bot', 'Hiệu suất'],
 ];
 const CHANGELOG = [   // dòng đầu = bản hiện hành; mỗi bản nhiều ý ngắn · v1.7.176: chỉ giữ ~12 bản mới nhất ở đây, bản cũ hơn nằm ở changelog-cu.json (tải khi mở Kiểm chứng) — quá 20 bản thì chuyển bớt sang file đó (thêm vào ĐẦU mảng json)
+  {v:'v1.12.30', ngay:'01/01/2027', nd:['Ly trà, thạch cà phê, ống hút to Phindi: <b>thôi theo dõi kho</b>, từ 01/01/2027 tính bằng dòng <b>phân bổ (PB)</b> mỗi tháng theo mức dùng. Giá vốn mỗi ly Phindi và topping thạch không cộng thạch, ống hút to nữa. Ly bán tới hết 31/12/2026 vẫn tính như cũ.']},
   {v:'v1.12.29', ngay:'01/01/2027', nd:['Hôm nay: thêm thẻ <b>App khách thành viên</b> (số đơn, số ly, doanh thu, tỉ trọng so với toàn quán), chỉ chủ thấy. Bấm thẻ là sang mục App khách.']},
   {v:'v1.12.28', ngay:'01/01/2027', nd:['App khách thành <b>mục riêng ở tab Bán hàng</b>, cạnh Món và Hiệu suất. Nút mở app Kai Chủ quán nằm ngay đầu mục, điện thoại cũng thấy.']},
   {v:'v1.12.27', ngay:'01/01/2027', nd:['Bán hàng: thêm bảng <b>App khách so với toàn quán</b> (số đơn, doanh thu, trung bình mỗi đơn), chỉ chủ thấy.', 'Thanh bên có nút <b>App khách</b> mở app Kai Chủ quán, chỉ chủ thấy.']},
@@ -4822,6 +4823,9 @@ function tuKiem(){
     // 43. Lịch định lượng cacao theo ngày (mốc mới đứng trước) + đọc tab GoTatHoc theo tên cột
     { const t0 = {cf:18, ly:1}, t = (c, k) => ctTheoNgay(c, DINH_LUONG_CU, k, 'csm').tui, kB = {ma:'bd', ten:'Bịch', dv:'kg', quyDoi:500, hangMuc:'', noiDung:'xop tui'}, sB = {khoAll:[kB], gia:{bd:96}, chi:[{k:'2026-10-12', m:'2026-10', desc:'Xốp túi trà tắc', cat:'', qty:5, amt:1}], kiemKho:[], layKho:[]};
       ok('v1.12.25: túi quai T, bịch đá, trà sâm dứa qua phân bổ từ 01/01/2027 — ly bán tới 31/12 vẫn tính 1 túi, sau đó không; topping không có túi; kho thực T12 còn xét bịch, T01 không', t(t0, '2026-12-31') === 1 && t(t0, '2027-01-01') === undefined && t({cf:18}, '2026-12-31') === undefined && choKemKhoCore(sB, '2026-12').thieu.length === 1 && choKemKhoCore(sB, '2027-01').thieu.length === 0, ''); }
+    { const gK = {dvTinh:'ly'}, Gp = {thc:{gia:800, k:gK}, ongt:{gia:200, k:gK}, stz:{gia:25, k:gK}}, cu = D.congThuc; let a, b, c, d;
+      try { D.congThuc = {pdz:{stz:60, thc:1, ongt:1}, tpz:{thc:1}}; a = giaVonMon('pdz', Gp, '2026-12-31').nl; b = giaVonMon('pdz', Gp, '2027-01-01').gv; c = giaVonMon('pdz', Gp).gv; d = giaVonMon('tpz', Gp, '2027-01-01'); } finally { D.congThuc = cu; }
+      ok('v1.12.30: thạch, ống hút to Phindi qua phân bổ từ 01/01/2027 — ly bán tới 31/12 có thạch + ống hút, từ 01/01 chỉ còn sữa 1.500 đ; topping thạch giá vốn 0 chứ không lấy bình quân', 'thc' in a && 'ongt' in a && gan(b, 1500, 0.01) && gan(c, 1500, 0.01) && d.gv === 0 && d.coCT && Object.keys(d.nl).length === 1 && !d.thieu.length, `${Object.keys(a).join('+')} · ${b} · ${c} · ${d.gv}`); }
     { const n0 = {cf:18, ly:1}, tp = {cf:18}, n = (c, k) => ctTheoNgay(c, DINH_LUONG_CU, k, 'cdm').nap;
       ok('v1.7.436: nắp lẻ đã bỏ khỏi công thức — ly bán tới 30/11 vẫn tính 1 nắp (T10, T11 giữ nguyên), từ 01/12 không tính; topping không có nắp; công thức gốc không bị sửa', n(n0, '2026-10-15') === 1 && n(n0, '2026-11-30') === 1 && n(n0, '2026-12-01') === undefined && n(tp, '2026-11-30') === undefined && !('nap' in n0), ''); }
     const dlC = {cc:4.9, ly:1}, dlA = ['2026-10-12', '2026-10-13', '2026-10-15', '2026-10-16'].map(k => ctTheoNgay(dlC, DINH_LUONG_CU, k).cc), gtH = docGoTatHoc([['Cụm gõ', 'Mã món', 'Tên món', 'Học lúc', 'Số lần'], ['den da', 'CDM', 'Cà phê đen máy', '', 3], ['den nong', 'cdm', 'Cà phê đen máy', '', 3], ['', 'bx', '', '', '']]);
@@ -7394,12 +7398,15 @@ const SIZE_L_CF = {tu:"2026-11-10", nl:new Set(["cf", "cfb"]), mon:{cdm:60/45, c
 const heSoNL = (hs, dvTinh, ma, mon, k) => { if (!hs || hs === 1 || /^cái$/i.test(String(dvTinh || "").trim()) || NL_KHONG_SIZE.has(String(ma || "").toLowerCase())) return 1;
   const r = Math.abs(hs - 1.3) < 1e-6 && SIZE_L_CF.nl.has(String(ma || "").toLowerCase()) && SIZE_L_CF.mon[String(mon || "").toLowerCase()];
   return r && (!k || k >= SIZE_L_CF.tu) ? r : hs; };
+/* v1.12.30 (chủ 01/01/2027): thạch cà phê, ống hút to Phindi thôi đếm kho, từ 01/01/2027 chi phí nằm ở dòng PB trong sổ chi → giá vốn / ly không cộng nữa (gồm topping +thạch). CongThuc GIỮ nguyên vì là công thức pha; ly bán tới 31/12/2026 tính như cũ. Cùng Sheet Giá vốn ly!A112, D54, H54 */
+const PB_LY = new Set(['thc', 'ongt']), PB_LY_TU = '2027-01-01', quaPB = (nl, k) => PB_LY.has(nl) && (!k || k >= PB_LY_TU);
 function giaVonMon(ma, G, k, hs = 1){
   const ct = ctTheoNgay(D.congThuc[String(ma).toLowerCase()], DINH_LUONG_CU, k, ma);
   if (!ct || !Object.keys(ct).length) return {gv:null, thieu:[], coCT:false, nl:{}};
   let gv = 0; const thieu = [], tung = {};   // tung: tiền từng nguyên liệu cho 1 ly (tab PNL)
   // nguyên liệu có đơn vị tính bắt đầu bằng "ly" (kem muối, đường, đá: Kai chia từ số ly đã bán thực tế; cacao tính theo g) đã gồm hao hụt → không cộng thêm 5% (v1.3: "ly muối" cũng được miễn)
-  Object.entries(ct).forEach(([nl, l]) => { const g = giaChotNL(G, nl, k); if (g && g.gia != null){ const x = l * heSoNL(hs, g.k.dvTinh, nl, ma, k) * g.gia * heSoHaoHut(g.k.dvTinh); gv += x; tung[nl] = x; } else thieu.push(g ? g.k.ten : nl); });
+  Object.entries(ct).forEach(([nl, l]) => { if (quaPB(nl, k)) return; const g = giaChotNL(G, nl, k); if (g && g.gia != null){ const x = l * heSoNL(hs, g.k.dvTinh, nl, ma, k) * g.gia * heSoHaoHut(g.k.dvTinh); gv += x; tung[nl] = x; } else thieu.push(g ? g.k.ten : nl); });
+  if (!Object.keys(tung).length && !thieu.length) Object.keys(ct).forEach(nl => tung[nl] = 0);   /* topping chỉ có thạch: giá vốn 0 thật, không rơi về giá vốn bình quân */
   return {gv, thieu, coCT:true, nl:tung};
 }
 const lyTheoNgay = () => { const o = {}; D.orders.forEach(x => o[x.k] = (o[x.k] || 0) + x.sl); return o; };
